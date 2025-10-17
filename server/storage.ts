@@ -1,0 +1,192 @@
+// Storage implementation - adapted from javascript_database and javascript_log_in_with_replit blueprints
+import {
+  users,
+  profiles,
+  reviews,
+  verificationRequests,
+  type User,
+  type UpsertUser,
+  type Profile,
+  type InsertProfile,
+  type Review,
+  type InsertReview,
+  type VerificationRequest,
+  type InsertVerificationRequest,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, sql } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations (required for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Profile operations
+  getAllProfiles(): Promise<Profile[]>;
+  getProfile(id: string): Promise<Profile | undefined>;
+  createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(id: string, profile: Partial<InsertProfile>): Promise<Profile | undefined>;
+  
+  // Review operations
+  getProfileReviews(profileId: string): Promise<(Review & { user?: User })[]>;
+  getUserReviews(userId: string): Promise<Review[]>;
+  createReview(review: InsertReview): Promise<Review>;
+  
+  // Verification operations
+  getUserVerificationRequest(userId: string): Promise<VerificationRequest | undefined>;
+  createVerificationRequest(request: InsertVerificationRequest): Promise<VerificationRequest>;
+  getAllVerificationRequests(): Promise<(VerificationRequest & { user?: User })[]>;
+  updateVerificationRequest(
+    id: string,
+    data: Partial<VerificationRequest>
+  ): Promise<VerificationRequest | undefined>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Profile operations
+  async getAllProfiles(): Promise<Profile[]> {
+    return await db.select().from(profiles).orderBy(desc(profiles.createdAt));
+  }
+
+  async getProfile(id: string): Promise<Profile | undefined> {
+    const [profile] = await db.select().from(profiles).where(eq(profiles.id, id));
+    return profile;
+  }
+
+  async createProfile(profileData: InsertProfile): Promise<Profile> {
+    const [profile] = await db.insert(profiles).values(profileData).returning();
+    return profile;
+  }
+
+  async updateProfile(id: string, profileData: Partial<InsertProfile>): Promise<Profile | undefined> {
+    const [profile] = await db
+      .update(profiles)
+      .set({ ...profileData, updatedAt: new Date() })
+      .where(eq(profiles.id, id))
+      .returning();
+    return profile;
+  }
+
+  // Review operations
+  async getProfileReviews(profileId: string): Promise<(Review & { user?: User })[]> {
+    const results = await db
+      .select()
+      .from(reviews)
+      .leftJoin(users, eq(reviews.userId, users.id))
+      .where(eq(reviews.profileId, profileId))
+      .orderBy(desc(reviews.createdAt));
+
+    return results.map(row => ({
+      ...row.reviews,
+      user: row.users || undefined,
+    }));
+  }
+
+  async getUserReviews(userId: string): Promise<Review[]> {
+    return await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.userId, userId))
+      .orderBy(desc(reviews.createdAt));
+  }
+
+  async createReview(reviewData: InsertReview): Promise<Review> {
+    const [review] = await db.insert(reviews).values(reviewData).returning();
+    
+    // Update profile rating and review count
+    const profileReviews = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.profileId, reviewData.profileId));
+    
+    const totalRating = profileReviews.reduce((sum, r) => sum + r.rating, 0);
+    const avgRating = totalRating / profileReviews.length;
+    
+    await db
+      .update(profiles)
+      .set({
+        rating: avgRating,
+        reviewCount: profileReviews.length,
+        updatedAt: new Date(),
+      })
+      .where(eq(profiles.id, reviewData.profileId));
+    
+    return review;
+  }
+
+  // Verification operations
+  async getUserVerificationRequest(userId: string): Promise<VerificationRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(verificationRequests)
+      .where(eq(verificationRequests.userId, userId))
+      .orderBy(desc(verificationRequests.createdAt))
+      .limit(1);
+    return request;
+  }
+
+  async createVerificationRequest(requestData: InsertVerificationRequest): Promise<VerificationRequest> {
+    const [request] = await db
+      .insert(verificationRequests)
+      .values(requestData)
+      .returning();
+    return request;
+  }
+
+  async getAllVerificationRequests(): Promise<(VerificationRequest & { user?: User })[]> {
+    const results = await db
+      .select()
+      .from(verificationRequests)
+      .leftJoin(users, eq(verificationRequests.userId, users.id))
+      .orderBy(desc(verificationRequests.createdAt));
+
+    return results.map(row => ({
+      ...row.verification_requests,
+      user: row.users || undefined,
+    }));
+  }
+
+  async updateVerificationRequest(
+    id: string,
+    data: Partial<VerificationRequest>
+  ): Promise<VerificationRequest | undefined> {
+    const [request] = await db
+      .update(verificationRequests)
+      .set(data)
+      .where(eq(verificationRequests.id, id))
+      .returning();
+    
+    // If approved, update user verification status
+    if (data.status === 'approved' && request) {
+      await db
+        .update(users)
+        .set({ isVerified: true, updatedAt: new Date() })
+        .where(eq(users.id, request.userId));
+    }
+    
+    return request;
+  }
+}
+
+export const storage = new DatabaseStorage();

@@ -1,0 +1,45 @@
+// Replit Auth integration - App setup
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
+import NotFound from "@/pages/not-found";
+import Landing from "@/pages/Landing";
+import Home from "@/pages/Home";
+import Exclusive from "@/pages/Exclusive";
+import ProfileDetail from "@/pages/ProfileDetail";
+import Verify from "@/pages/Verify";
+import Admin from "@/pages/Admin";
+import Reviews from "@/pages/Reviews";
+
+function Router() {
+  return (
+    <Switch>
+      {/* Public routes - accessible to everyone */}
+      <Route path="/" component={Home} />
+      <Route path="/profile/:id" component={ProfileDetail} />
+      
+      {/* Protected routes - require authentication/verification */}
+      <Route path="/exclusive" component={Exclusive} />
+      <Route path="/verify" component={Verify} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/reviews" component={Reviews} />
+      
+      {/* 404 */}
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
