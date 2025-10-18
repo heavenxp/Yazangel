@@ -65,6 +65,7 @@ export const profiles = pgTable("profiles", {
   isExclusive: boolean("is_exclusive").default(false).notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(),
   tags: text("tags").array().default(sql`ARRAY[]::text[]`).notNull(), // ['GFE', 'Dinner', 'Travel', etc.]
+  services: jsonb("services").default(sql`'[]'::jsonb`).notNull(), // [{ name: "GF Experience", hourlyRate: 500 }]
   category: varchar("category", { length: 100 }),
   contactInfo: text("contact_info"),
   rating: real("rating").default(0).notNull(),
