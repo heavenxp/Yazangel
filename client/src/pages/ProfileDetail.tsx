@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import Header from "@/components/Header";
-import ReviewCard from "@/components/ReviewCard";
+import YachtingHeader from "@/components/YachtingHeader";
 import VerificationGate from "@/components/VerificationGate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,15 +13,15 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { MapPin, Star, Crown, ShieldCheck, MessageSquare } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft } from "lucide-react";
 import type { Profile, Review, User, InsertReview } from "@shared/schema";
 
 export default function ProfileDetail() {
   const { id } = useParams();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
-  const [selectedImage, setSelectedImage] = useState(0);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -90,8 +89,8 @@ export default function ProfileDetail() {
   if (isProfileLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
+        <YachtingHeader />
+        <div className="container mx-auto px-4 py-8 max-w-4xl">
           <Skeleton className="h-[600px]" />
         </div>
       </div>
@@ -101,8 +100,8 @@ export default function ProfileDetail() {
   if (!profile) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
+        <YachtingHeader />
+        <div className="container mx-auto px-4 py-8 max-w-4xl">
           <p className="text-center text-muted-foreground">Profile not found</p>
         </div>
       </div>
@@ -112,214 +111,278 @@ export default function ProfileDetail() {
   if (profile.isExclusive && (!isAuthenticated || !user?.isVerified)) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <YachtingHeader />
         <VerificationGate />
       </div>
     );
   }
 
   const allImages = [profile.imageUrl, ...profile.galleryImages];
-  const availabilityConfig = {
-    available_now: { label: "Available Now", color: "bg-available" },
-    available_tonight: { label: "Available Tonight", color: "bg-chart-2" },
-    unavailable: { label: "Unavailable", color: "bg-muted" },
-  };
-  const availability = availabilityConfig[profile.availability as keyof typeof availabilityConfig] || availabilityConfig.unavailable;
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <YachtingHeader />
       
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Gallery */}
-          <div className="space-y-4">
-            <div className="aspect-[3/4] rounded-lg overflow-hidden">
-              <img
-                src={allImages[selectedImage]}
-                alt={profile.name}
-                className="w-full h-full object-cover"
-                data-testid="img-profile-main"
-              />
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {allImages.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedImage(idx)}
-                  className={`aspect-square rounded-md overflow-hidden border-2 transition-all ${
-                    selectedImage === idx ? 'border-primary' : 'border-transparent'
-                  }`}
-                  data-testid={`button-gallery-${idx}`}
-                >
-                  <img src={img} alt={`${profile.name} ${idx + 1}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        {/* Back button */}
+        <Button
+          variant="ghost"
+          onClick={() => window.location.href = '/'}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
 
-          {/* Info */}
-          <div className="space-y-6">
+        {/* Profile Header */}
+        <div className="mb-6">
+          <div className="flex items-start justify-between gap-4 mb-3">
             <div>
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <h1 className="font-serif text-4xl font-bold" data-testid="text-profile-name">{profile.name}</h1>
-                <div className="flex gap-2">
-                  {profile.isExclusive && (
-                    <Badge className="bg-exclusive text-black border-0 gap-1">
-                      <Crown className="w-3 h-3" />
-                      Exclusive
-                    </Badge>
-                  )}
-                  <Badge className={`${availability.color} text-white border-0`}>
-                    {availability.label}
-                  </Badge>
-                </div>
-              </div>
-              
-              <div className="flex items-center gap-2 text-lg text-muted-foreground mb-4">
-                <MapPin className="w-5 h-5" />
+              <h1 className="text-3xl font-bold" data-testid="text-profile-name">
+                {profile.name}, {profile.age || '—'}
+              </h1>
+              <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                <MapPin className="w-4 h-4" />
                 <span data-testid="text-profile-location">{profile.city}, {profile.state}</span>
+                {profile.isOnline && (
+                  <>
+                    <span>•</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-online" />
+                      <span className="text-sm">Online</span>
+                    </div>
+                  </>
+                )}
               </div>
-
-              {profile.tagline && (
-                <p className="text-xl font-medium mb-4" data-testid="text-profile-tagline">{profile.tagline}</p>
-              )}
-
-              {profile.reviewCount > 0 && (
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.round(profile.rating)
-                            ? 'fill-exclusive text-exclusive'
-                            : 'fill-muted text-muted'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="font-semibold text-lg" data-testid="text-profile-rating">
-                    {profile.rating.toFixed(1)}
-                  </span>
-                  <span className="text-muted-foreground" data-testid="text-profile-review-count">
-                    ({profile.reviewCount} reviews)
-                  </span>
-                </div>
-              )}
             </div>
-
-            {profile.description && (
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-3">About</h3>
-                  <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
-                    {profile.description}
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-
-            {profile.category && (
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-2">Category</h3>
-                  <Badge variant="outline">{profile.category}</Badge>
-                </CardContent>
-              </Card>
-            )}
-
-            {profile.contactInfo && (
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="font-semibold text-lg mb-2">Contact Information</h3>
-                  <p className="text-muted-foreground" data-testid="text-contact-info">{profile.contactInfo}</p>
-                </CardContent>
-              </Card>
-            )}
-
-            {isAuthenticated && user?.isVerified && (
-              <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="w-full" size="lg" data-testid="button-write-review">
-                    <MessageSquare className="w-5 h-5 mr-2" />
-                    Write a Review
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Write a Review</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label>Rating</Label>
-                      <div className="flex gap-2 mt-2">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <button
-                            key={i}
-                            onClick={() => setRating(i + 1)}
-                            className="transition-transform hover:scale-110"
-                            data-testid={`button-rating-${i + 1}`}
-                          >
-                            <Star
-                              className={`w-8 h-8 ${
-                                i < rating
-                                  ? 'fill-exclusive text-exclusive'
-                                  : 'fill-muted text-muted'
-                              }`}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="comment">Your Review</Label>
-                      <Textarea
-                        id="comment"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        placeholder="Share your experience... (minimum 10 characters)"
-                        rows={5}
-                        className="mt-2"
-                        data-testid="textarea-review-comment"
-                      />
-                    </div>
-                    <Button
-                      onClick={handleSubmitReview}
-                      disabled={reviewMutation.isPending}
-                      className="w-full"
-                      data-testid="button-submit-review"
-                    >
-                      {reviewMutation.isPending ? "Posting..." : "Post Review"}
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            )}
+            <div className="flex gap-2 flex-wrap justify-end">
+              {profile.isExclusive && (
+                <Badge className="bg-exclusive text-black border-0 gap-1">
+                  <Crown className="w-3 h-3" />
+                  Exclusive
+                </Badge>
+              )}
+              {profile.tags && profile.tags.map((tag, index) => (
+                <Badge key={index} variant="secondary">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Reviews */}
-        <div className="mt-12">
-          <h2 className="font-serif text-3xl font-bold mb-6">Reviews</h2>
-          {isReviewsLoading ? (
-            <div className="space-y-4">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-32" />
-              ))}
-            </div>
-          ) : reviews.length === 0 ? (
-            <Card className="p-8 text-center">
-              <p className="text-muted-foreground">No reviews yet. Be the first to review!</p>
-            </Card>
-          ) : (
-            <div className="space-y-4" data-testid="list-reviews">
-              {reviews.map(review => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
+          {profile.tagline && (
+            <p className="text-lg text-muted-foreground" data-testid="text-profile-tagline">
+              {profile.tagline}
+            </p>
+          )}
+
+          {profile.reviewCount > 0 && (
+            <div className="flex items-center gap-2 mt-3">
+              <div className="flex items-center gap-1">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-4 h-4 ${
+                      i < Math.round(profile.rating)
+                        ? 'fill-primary text-primary'
+                        : 'fill-muted text-muted'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="font-semibold" data-testid="text-profile-rating">
+                {profile.rating.toFixed(1)}
+              </span>
+              <span className="text-muted-foreground text-sm" data-testid="text-profile-review-count">
+                ({profile.reviewCount} reviews)
+              </span>
             </div>
           )}
         </div>
+
+        {/* Tabs: Pictures & Reviews */}
+        <Tabs defaultValue="pictures" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="pictures" className="gap-2" data-testid="tab-pictures">
+              <Image className="w-4 h-4" />
+              Pictures
+            </TabsTrigger>
+            <TabsTrigger value="reviews" className="gap-2" data-testid="tab-reviews">
+              <Star className="w-4 h-4" />
+              Reviews
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Pictures Tab */}
+          <TabsContent value="pictures" className="mt-0">
+            <div className="space-y-4">
+              {profile.description && (
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-lg mb-3">About</h3>
+                    <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
+                      {profile.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                {allImages.map((img, idx) => (
+                  <div
+                    key={idx}
+                    className="aspect-square rounded-lg overflow-hidden"
+                    data-testid={`img-gallery-${idx}`}
+                  >
+                    <img
+                      src={img}
+                      alt={`${profile.name} ${idx + 1}`}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {profile.contactInfo && (
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-lg mb-2">Contact</h3>
+                    <p className="text-muted-foreground" data-testid="text-contact-info">
+                      {profile.contactInfo}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Reviews Tab */}
+          <TabsContent value="reviews" className="mt-0">
+            <div className="space-y-4">
+              {isAuthenticated && user?.isVerified && (
+                <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="w-full" data-testid="button-write-review">
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Write a Review
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Write a Review</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label>Rating</Label>
+                        <div className="flex gap-2 mt-2">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <button
+                              key={i}
+                              onClick={() => setRating(i + 1)}
+                              className="transition-transform hover:scale-110"
+                              data-testid={`button-rating-${i + 1}`}
+                            >
+                              <Star
+                                className={`w-8 h-8 ${
+                                  i < rating
+                                    ? 'fill-primary text-primary'
+                                    : 'fill-muted text-muted'
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="comment">Your Review</Label>
+                        <Textarea
+                          id="comment"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          placeholder="Share your experience... (minimum 10 characters)"
+                          rows={5}
+                          className="mt-2"
+                          data-testid="textarea-review-comment"
+                        />
+                      </div>
+                      <Button
+                        onClick={handleSubmitReview}
+                        disabled={reviewMutation.isPending}
+                        className="w-full"
+                        data-testid="button-submit-review"
+                      >
+                        {reviewMutation.isPending ? "Posting..." : "Post Review"}
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              )}
+
+              {!isAuthenticated && (
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <Lock className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
+                    <p className="text-muted-foreground mb-4">
+                      Login to view and post reviews
+                    </p>
+                    <Button onClick={() => window.location.href = '/api/login'}>
+                      Login
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {isReviewsLoading ? (
+                <div className="space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} className="h-32" />
+                  ))}
+                </div>
+              ) : reviews.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <p className="text-muted-foreground">
+                      No reviews yet. Be the first to review!
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4" data-testid="list-reviews">
+                  {reviews.map(review => (
+                    <Card key={review.id}>
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="flex">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-4 h-4 ${
+                                  i < review.rating
+                                    ? 'fill-primary text-primary'
+                                    : 'fill-muted text-muted'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-sm text-muted-foreground">
+                            {new Date(review.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <p className="text-sm leading-relaxed">{review.comment}</p>
+                        {review.user && (
+                          <p className="text-xs text-muted-foreground mt-2">
+                            by {review.user.firstName}
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
