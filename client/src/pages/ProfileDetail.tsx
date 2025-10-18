@@ -28,6 +28,7 @@ export default function ProfileDetail() {
   const [comment, setComment] = useState("");
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isServicesOpen, setIsServicesOpen] = useState(false);
 
   const { data: profile, isLoading: isProfileLoading } = useQuery<Profile>({
     queryKey: [`/api/profiles/${id}`],
@@ -252,44 +253,62 @@ export default function ProfileDetail() {
           <TabsContent value="pictures" className="mt-0">
             <div className="space-y-4">
               {profile.description && (
-                <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
-                  <Card>
-                    <CardContent className="p-6">
-                      <CollapsibleTrigger className="w-full" data-testid="button-about-toggle">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-lg">About</h3>
-                          <ChevronDown className={`w-5 h-5 transition-transform ${isAboutOpen ? 'rotate-180' : ''}`} />
-                        </div>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="mt-3">
-                        <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
-                          {profile.description}
-                        </p>
-                      </CollapsibleContent>
-                    </CardContent>
-                  </Card>
-                </Collapsible>
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-lg mb-3">About</h3>
+                    <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
+                      <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
+                        {isAboutOpen ? profile.description : `${profile.description.substring(0, 150)}${profile.description.length > 150 ? '...' : ''}`}
+                      </p>
+                      {profile.description.length > 150 && (
+                        <CollapsibleTrigger className="mt-3 text-primary hover:underline font-medium" data-testid="button-about-toggle">
+                          {isAboutOpen ? 'Read Less' : 'Read More'}
+                        </CollapsibleTrigger>
+                      )}
+                    </Collapsible>
+                  </CardContent>
+                </Card>
               )}
 
               {/* Services Section */}
               {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="font-semibold text-lg mb-4">Services & Rates</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {profile.services.map((service: Service, idx: number) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between p-4 rounded-lg bg-card border hover-elevate active-elevate-2 transition-all"
-                          data-testid={`service-${idx}`}
-                        >
-                          <span className="font-medium">{service.name}</span>
-                          <span className="text-lg font-bold text-primary">
-                            ${service.hourlyRate}/hr
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    <h3 className="font-semibold text-lg mb-4">Rate</h3>
+                    <Collapsible open={isServicesOpen} onOpenChange={setIsServicesOpen}>
+                      {/* Show minimum rate by default */}
+                      <div className="flex items-center justify-between p-4 rounded-lg bg-card border mb-3">
+                        <span className="font-medium">Starting Rate</span>
+                        <span className="text-lg font-bold text-primary">
+                          ${minRate}/hr
+                        </span>
+                      </div>
+                      
+                      {profile.services.length > 1 && (
+                        <>
+                          <CollapsibleContent>
+                            <div className="space-y-3 mb-3">
+                              {profile.services.map((service: Service, idx: number) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center justify-between p-4 rounded-lg bg-card border hover-elevate active-elevate-2 transition-all"
+                                  data-testid={`service-${idx}`}
+                                >
+                                  <span className="font-medium">{service.name}</span>
+                                  <span className="text-lg font-bold text-primary">
+                                    ${service.hourlyRate}/hr
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </CollapsibleContent>
+                          
+                          <CollapsibleTrigger className="text-primary hover:underline font-medium w-full text-left" data-testid="button-services-toggle">
+                            {isServicesOpen ? 'Hide All Services' : 'See All Services'}
+                          </CollapsibleTrigger>
+                        </>
+                      )}
+                    </Collapsible>
                   </CardContent>
                 </Card>
               )}
