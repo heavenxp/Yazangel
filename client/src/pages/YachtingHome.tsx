@@ -14,18 +14,18 @@ export default function YachtingHome() {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState<FilterState>({
-    ageMin: "",
-    ageMax: "",
-    height: "",
-    bodyType: "",
-    ethnicity: "",
-    hairColor: "",
-    eyeColor: "",
-    piercings: "",
-    tattoos: "",
-    smokes: "",
-    drinks: "",
-    education: "",
+    ageMin: undefined,
+    ageMax: undefined,
+    height: undefined,
+    bodyType: undefined,
+    ethnicity: undefined,
+    hairColor: undefined,
+    eyeColor: undefined,
+    piercings: undefined,
+    tattoos: undefined,
+    smokes: undefined,
+    drinks: undefined,
+    education: undefined,
   });
 
   const { data: profiles = [], isLoading, error } = useQuery<Profile[]>({
@@ -59,18 +59,18 @@ export default function YachtingHome() {
 
   const clearAdvancedFilters = () => {
     setAdvancedFilters({
-      ageMin: "",
-      ageMax: "",
-      height: "",
-      bodyType: "",
-      ethnicity: "",
-      hairColor: "",
-      eyeColor: "",
-      piercings: "",
-      tattoos: "",
-      smokes: "",
-      drinks: "",
-      education: "",
+      ageMin: undefined,
+      ageMax: undefined,
+      height: undefined,
+      bodyType: undefined,
+      ethnicity: undefined,
+      hairColor: undefined,
+      eyeColor: undefined,
+      piercings: undefined,
+      tattoos: undefined,
+      smokes: undefined,
+      drinks: undefined,
+      education: undefined,
     });
   };
 

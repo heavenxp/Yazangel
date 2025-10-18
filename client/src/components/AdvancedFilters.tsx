@@ -20,18 +20,18 @@ import {
 import { Label } from "@/components/ui/label";
 
 export interface FilterState {
-  ageMin: string;
-  ageMax: string;
-  height: string;
-  bodyType: string;
-  ethnicity: string;
-  hairColor: string;
-  eyeColor: string;
-  piercings: string;
-  tattoos: string;
-  smokes: string;
-  drinks: string;
-  education: string;
+  ageMin: string | undefined;
+  ageMax: string | undefined;
+  height: string | undefined;
+  bodyType: string | undefined;
+  ethnicity: string | undefined;
+  hairColor: string | undefined;
+  eyeColor: string | undefined;
+  piercings: string | undefined;
+  tattoos: string | undefined;
+  smokes: string | undefined;
+  drinks: string | undefined;
+  education: string | undefined;
 }
 
 interface AdvancedFiltersProps {
@@ -150,7 +150,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.bodyType.map((type) => (
                   <SelectItem key={type} value={type}>
                     {type}
@@ -171,7 +170,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.ethnicity.map((eth) => (
                   <SelectItem key={eth} value={eth}>
                     {eth}
@@ -192,7 +190,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.hairColor.map((color) => (
                   <SelectItem key={color} value={color}>
                     {color}
@@ -213,7 +210,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.eyeColor.map((color) => (
                   <SelectItem key={color} value={color}>
                     {color}
@@ -234,7 +230,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.piercings.map((p) => (
                   <SelectItem key={p} value={p}>
                     {p}
@@ -255,7 +250,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.tattoos.map((t) => (
                   <SelectItem key={t} value={t}>
                     {t}
@@ -276,7 +270,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.smokes.map((s) => (
                   <SelectItem key={s} value={s}>
                     {s}
@@ -297,7 +290,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.drinks.map((d) => (
                   <SelectItem key={d} value={d}>
                     {d}
@@ -318,7 +310,6 @@ export default function AdvancedFilters({
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any</SelectItem>
                 {filterOptions.education.map((edu) => (
                   <SelectItem key={edu} value={edu}>
                     {edu}
