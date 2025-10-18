@@ -242,106 +242,72 @@ export default function ProfileDetail() {
             </div>
           </div>
 
-          {/* Section Selector Dropdown - OnlyFans Style */}
-          <div className="mt-4">
-            <Select value={selectedSection} onValueChange={(value: "about" | "rate") => setSelectedSection(value)}>
-              <SelectTrigger className="w-full" data-testid="select-section-trigger">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="about" data-testid="select-about">About</SelectItem>
-                <SelectItem value="rate" data-testid="select-rate">Rate</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Dynamic Content Based on Selection */}
-          <Card className="mt-4">
-            <CardContent className="p-6">
-              {selectedSection === "about" && (
-                <div>
+          {/* About & Rate - Combined Collapsible */}
+          <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen} className="mt-4">
+            <CollapsibleTrigger asChild>
+              <Button 
+                variant="outline" 
+                className="w-full justify-between h-auto py-3"
+                data-testid="button-about-rate-toggle"
+              >
+                <span className="font-semibold">About & Rate</span>
+                <ChevronDown className={`w-5 h-5 transition-transform ${isAboutOpen ? 'rotate-180' : ''}`} />
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent>
+              <Card className="mt-2">
+                <CardContent className="p-6 space-y-6">
+                  {/* About Section */}
                   {profile.description && (
                     <div>
-                      <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
-                        <CollapsibleContent>
-                          <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
-                            {profile.description}
-                          </p>
-                        </CollapsibleContent>
-                        {!isAboutOpen && profile.description.length > 150 && (
-                          <p className="text-muted-foreground leading-relaxed">
-                            {profile.description.substring(0, 150)}...
-                          </p>
-                        )}
-                        {profile.description.length > 150 && (
-                          <CollapsibleTrigger className="text-primary hover:underline text-sm font-medium mt-3 block" data-testid="button-about-toggle">
-                            {isAboutOpen ? 'Show less' : 'Show more'}
-                          </CollapsibleTrigger>
-                        )}
-                      </Collapsible>
+                      <h3 className="font-semibold text-lg mb-3">About</h3>
+                      <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
+                        {profile.description}
+                      </p>
                     </div>
                   )}
-                  {!profile.description && (
-                    <p className="text-muted-foreground text-center py-4">No description available</p>
-                  )}
-                </div>
-              )}
 
-              {selectedSection === "rate" && (
-                <div>
-                  {profile.services && Array.isArray(profile.services) && profile.services.length > 0 ? (
-                    <Collapsible open={isServicesOpen} onOpenChange={setIsServicesOpen}>
-                      {/* Starting Rate - Always Visible */}
-                      <div className="flex items-center justify-between p-4 rounded-lg bg-primary/10 border border-primary/20 mb-3">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Starting at</p>
-                          <p className="font-semibold text-lg">{profile.services[0]?.name || 'Standard Rate'}</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-primary">
-                            ${minRate}
-                          </p>
-                          <p className="text-sm text-muted-foreground">per hour</p>
-                        </div>
-                      </div>
-
-                      {/* All Services - Collapsible */}
-                      {profile.services.length > 1 && (
-                        <>
-                          <CollapsibleContent>
-                            <div className="space-y-2 mb-3">
-                              {profile.services.slice(1).map((service: Service, idx: number) => (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between p-4 rounded-lg bg-muted/50 hover-elevate active-elevate-2 transition-all"
-                                  data-testid={`service-${idx + 1}`}
-                                >
-                                  <div>
-                                    <p className="font-medium">{service.name}</p>
-                                  </div>
-                                  <div className="text-right">
-                                    <p className="text-xl font-bold text-primary">
-                                      ${service.hourlyRate}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">per hour</p>
-                                  </div>
-                                </div>
-                              ))}
+                  {/* Rate Section */}
+                  {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
+                    <div className={profile.description ? 'border-t pt-6' : ''}>
+                      <h3 className="font-semibold text-lg mb-4">Rate</h3>
+                      
+                      {/* All Services */}
+                      <div className="space-y-2">
+                        {profile.services.map((service: Service, idx: number) => (
+                          <div
+                            key={idx}
+                            className={`flex items-center justify-between p-4 rounded-lg ${
+                              idx === 0 
+                                ? 'bg-primary/10 border border-primary/20' 
+                                : 'bg-muted/50 hover-elevate active-elevate-2'
+                            } transition-all`}
+                            data-testid={`service-${idx}`}
+                          >
+                            <div>
+                              {idx === 0 && <p className="text-xs text-muted-foreground mb-1">Starting at</p>}
+                              <p className={idx === 0 ? 'font-semibold text-lg' : 'font-medium'}>{service.name}</p>
                             </div>
-                          </CollapsibleContent>
-                          <CollapsibleTrigger className="text-primary hover:underline text-sm font-medium w-full text-left" data-testid="button-services-toggle">
-                            {isServicesOpen ? 'Show less' : 'See all services'}
-                          </CollapsibleTrigger>
-                        </>
-                      )}
-                    </Collapsible>
-                  ) : (
-                    <p className="text-muted-foreground text-center py-4">No rates available</p>
+                            <div className="text-right">
+                              <p className={idx === 0 ? 'text-2xl font-bold text-primary' : 'text-xl font-bold text-primary'}>
+                                ${service.hourlyRate}
+                              </p>
+                              <p className="text-xs text-muted-foreground">per hour</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+
+                  {!profile.description && (!profile.services || profile.services.length === 0) && (
+                    <p className="text-muted-foreground text-center py-4">No information available</p>
+                  )}
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
 
           {profile.reviewCount > 0 && (
             <div className="flex items-center gap-2 mt-4">
