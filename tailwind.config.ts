@@ -81,9 +81,10 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
-        verified: "hsl(142 70% 45%)",
-        exclusive: "hsl(45 95% 55%)",
-        available: "hsl(142 65% 50%)",
+        verified: "hsl(200 100% 50%)",
+        exclusive: "hsl(45 100% 55%)",
+        online: "hsl(142 70% 50%)",
+        offline: "hsl(0 0% 40%)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

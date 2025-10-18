@@ -42,6 +42,7 @@ export const users = pgTable("users", {
 export const profiles = pgTable("profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name", { length: 255 }).notNull(),
+  age: integer("age"),
   tagline: text("tagline"),
   description: text("description"),
   location: varchar("location", { length: 255 }).notNull(),
@@ -50,7 +51,10 @@ export const profiles = pgTable("profiles", {
   imageUrl: text("image_url").notNull(),
   galleryImages: text("gallery_images").array().default(sql`ARRAY[]::text[]`).notNull(),
   availability: varchar("availability", { length: 50 }).notNull().default('unavailable'), // 'available_now', 'available_tonight', 'unavailable'
+  isOnline: boolean("is_online").default(false).notNull(),
   isExclusive: boolean("is_exclusive").default(false).notNull(),
+  isFeatured: boolean("is_featured").default(false).notNull(),
+  tags: text("tags").array().default(sql`ARRAY[]::text[]`).notNull(), // ['GFE', 'Dinner', 'Travel', etc.]
   category: varchar("category", { length: 100 }),
   contactInfo: text("contact_info"),
   rating: real("rating").default(0).notNull(),

@@ -1,0 +1,246 @@
+// Seed script for Yachting database with Instagram-style sample data
+import { db } from "../server/db";
+import { profiles, reviews, users } from "@shared/schema";
+import { eq } from "drizzle-orm";
+
+async function seed() {
+  console.log("🌱 Seeding Yachting database...");
+
+  // Sample profiles with Instagram-style data
+  const sampleProfiles = [
+    {
+      name: "Sofia",
+      age: 24,
+      tagline: "Luxury companion for elite gentlemen",
+      description: "Sophisticated and elegant companion available for dinner dates, events, and travel. I speak English, French, and Spanish fluently.",
+      location: "Miami Beach, FL",
+      city: "Miami",
+      state: "FL",
+      imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+      galleryImages: [
+        "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop"
+      ],
+      availability: "available_now",
+      isOnline: true,
+      isExclusive: false,
+      isFeatured: true,
+      tags: ["GFE", "Dinner", "Travel"],
+      category: "premium",
+      contactInfo: "Available via platform messaging",
+      rating: 4.8,
+      reviewCount: 12,
+    },
+    {
+      name: "Isabella",
+      age: 26,
+      tagline: "Elite travel companion",
+      description: "Professional model and travel companion. Perfect for business events, galas, and international trips.",
+      location: "Los Angeles, CA",
+      city: "Los Angeles",
+      state: "CA",
+      imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop",
+      galleryImages: [
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop"
+      ],
+      availability: "available_tonight",
+      isOnline: false,
+      isExclusive: false,
+      isFeatured: true,
+      tags: ["Model", "Travel", "Events"],
+      category: "vip",
+      contactInfo: "Contact through booking",
+      rating: 4.9,
+      reviewCount: 18,
+    },
+    {
+      name: "Emma",
+      age: 22,
+      tagline: "Sweet and sophisticated",
+      description: "College graduate with a passion for art and culture. Great conversation and company for any occasion.",
+      location: "New York, NY",
+      city: "New York",
+      state: "NY",
+      imageUrl: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?w=800&h=800&fit=crop",
+      galleryImages: [],
+      availability: "unavailable",
+      isOnline: true,
+      isExclusive: false,
+      isFeatured: false,
+      tags: ["GFE", "Art", "Culture"],
+      category: "standard",
+      contactInfo: "Message for availability",
+      rating: 4.7,
+      reviewCount: 8,
+    },
+    {
+      name: "Olivia",
+      age: 28,
+      tagline: "Exclusive VIP experience",
+      description: "Elite companion for discerning gentlemen. Available only to verified members. Expertise in business events and luxury travel.",
+      location: "Las Vegas, NV",
+      city: "Las Vegas",
+      state: "NV",
+      imageUrl: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&h=800&fit=crop",
+      galleryImages: [
+        "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=800&h=800&fit=crop"
+      ],
+      availability: "available_tonight",
+      isOnline: true,
+      isExclusive: true,
+      isFeatured: false,
+      tags: ["VIP", "Events", "Luxury"],
+      category: "exclusive",
+      contactInfo: "Verified members only",
+      rating: 5.0,
+      reviewCount: 24,
+    },
+    {
+      name: "Mia",
+      age: 25,
+      tagline: "Your perfect date",
+      description: "Fun, energetic, and always dressed to impress. Love dining at fine restaurants and exploring the city nightlife.",
+      location: "Miami, FL",
+      city: "Miami",
+      state: "FL",
+      imageUrl: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop",
+      galleryImages: [],
+      availability: "available_now",
+      isOnline: true,
+      isExclusive: false,
+      isFeatured: false,
+      tags: ["Dinner", "Nightlife", "Fun"],
+      category: "premium",
+      contactInfo: "Available now",
+      rating: 4.6,
+      reviewCount: 15,
+    },
+    {
+      name: "Ava",
+      age: 23,
+      tagline: "Model & influencer",
+      description: "Professional model with a vibrant personality. Great for social events, photo shoots, or just a fun evening out.",
+      location: "Los Angeles, CA",
+      city: "Los Angeles",
+      state: "CA",
+      imageUrl: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=800&fit=crop",
+      galleryImages: [
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop"
+      ],
+      availability: "unavailable",
+      isOnline: false,
+      isExclusive: false,
+      isFeatured: false,
+      tags: ["Model", "Social", "Photography"],
+      category: "standard",
+      contactInfo: "Book in advance",
+      rating: 4.8,
+      reviewCount: 20,
+    },
+    {
+      name: "Charlotte",
+      age: 27,
+      tagline: "Intelligent and elegant",
+      description: "MBA graduate with expertise in business and finance. Perfect companion for business dinners and networking events.",
+      location: "New York, NY",
+      city: "New York",
+      state: "NY",
+      imageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop",
+      galleryImages: [],
+      availability: "available_tonight",
+      isOnline: false,
+      isExclusive: true,
+      isFeatured: false,
+      tags: ["Business", "Events", "Professional"],
+      category: "exclusive",
+      contactInfo: "Verified only",
+      rating: 4.9,
+      reviewCount: 16,
+    },
+    {
+      name: "Amelia",
+      age: 24,
+      tagline: "Adventure seeker",
+      description: "Love to travel and explore new places. Fluent in multiple languages. Available for weekend getaways and international trips.",
+      location: "San Francisco, CA",
+      city: "San Francisco",
+      state: "CA",
+      imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop",
+      galleryImages: [],
+      availability: "available_now",
+      isOnline: true,
+      isExclusive: false,
+      isFeatured: true,
+      tags: ["Travel", "Adventure", "Languages"],
+      category: "premium",
+      contactInfo: "Message me",
+      rating: 4.7,
+      reviewCount: 11,
+    },
+  ];
+
+  // Insert profiles
+  console.log("📸 Creating profiles...");
+  const createdProfiles = [];
+  for (const profile of sampleProfiles) {
+    const [created] = await db.insert(profiles).values(profile).returning();
+    createdProfiles.push(created);
+    console.log(`  ✓ ${profile.name} - ${profile.city}`);
+  }
+
+  // Create a test verified user for reviews
+  console.log("\n👤 Creating sample reviewer...");
+  const [reviewer] = await db
+    .insert(users)
+    .values({
+      id: "sample-reviewer-1",
+      email: "reviewer@example.com",
+      firstName: "John",
+      lastName: "Smith",
+      isVerified: true,
+      isAdmin: false,
+    })
+    .onConflictDoUpdate({
+      target: users.id,
+      set: { updatedAt: new Date() },
+    })
+    .returning();
+  console.log(`  ✓ ${reviewer.firstName} ${reviewer.lastName}`);
+
+  // Add sample reviews
+  console.log("\n⭐ Creating reviews...");
+  const sampleReviews = [
+    {
+      profileId: createdProfiles[0].id,
+      userId: reviewer.id,
+      rating: 5,
+      comment: "Absolutely wonderful experience! Sofia was professional, charming, and made the evening unforgettable. Highly recommend for business dinners.",
+    },
+    {
+      profileId: createdProfiles[1].id,
+      userId: reviewer.id,
+      rating: 5,
+      comment: "Isabella exceeded all expectations. She was punctual, elegant, and a great conversationalist. Perfect for high-profile events.",
+    },
+    {
+      profileId: createdProfiles[0].id,
+      userId: reviewer.id,
+      rating: 5,
+      comment: "Second time booking Sofia and she never disappoints. Great companion for travel - knows how to enjoy fine dining and culture.",
+    },
+  ];
+
+  for (const review of sampleReviews) {
+    await db.insert(reviews).values(review);
+    console.log(`  ✓ Review added for profile ${review.profileId.substring(0, 8)}...`);
+  }
+
+  console.log("\n✅ Seeding complete!");
+  console.log(`📊 Created ${createdProfiles.length} profiles and ${sampleReviews.length} reviews`);
+  process.exit(0);
+}
+
+seed().catch((error) => {
+  console.error("❌ Seeding failed:", error);
+  process.exit(1);
+});

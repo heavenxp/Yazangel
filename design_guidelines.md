@@ -1,13 +1,15 @@
-# Design Guidelines: Escort Directory Platform
+# Design Guidelines: Yachting - Instagram-Style Escort Platform
 
 ## Design Approach
-**Reference-Based Approach** - Drawing inspiration from premium directory platforms like Airbnb (card layouts), Tinder/Bumble (profile presentations), and Booking.com (filtering systems). This project demands visual richness and emotional engagement through profile presentation while maintaining professional credibility.
+**Instagram-Shop Aesthetic** - Modern social media inspired interface with story-style navigation, clean card layouts, and premium dark theme. Think Instagram meets luxury e-commerce with a sophisticated companion directory.
 
 **Key Design Principles:**
-- Trust and professionalism through clean, modern aesthetics
-- Visual hierarchy emphasizing profile photography
-- Clear distinction between public and exclusive content
-- Seamless verification flow integration
+- Clean, minimal interface with focus on visual content
+- Story-style circular icons for featured content
+- Tab-based navigation for Pictures/Reviews
+- Dark theme as primary with light mode option
+- Mobile-first responsive design
+- Premium blur effects and subscribe-to-view mechanics
 
 ---
 
@@ -15,170 +17,207 @@
 
 ### A. Color Palette
 
-**Dark Mode Primary:**
-- Background: 220 15% 8% (deep charcoal)
-- Surface: 220 15% 12% (elevated cards)
-- Surface Elevated: 220 15% 16% (modals, dropdowns)
-- Primary Brand: 340 75% 55% (sophisticated rose/pink)
-- Primary Hover: 340 75% 48%
-- Text Primary: 0 0% 95%
-- Text Secondary: 0 0% 65%
+**Dark Mode Primary (Default):**
+- Background: 0 0% 10% (rich dark gray)
+- Surface: 0 0% 14% (elevated dark)
+- Surface Elevated: 0 0% 18% (cards, modals)
+- Primary Brand: 200 100% 50% (yacht blue)
+- Primary Hover: 200 100% 45%
+- Text Primary: 0 0% 98%
+- Text Secondary: 0 0% 70%
+- Text Tertiary: 0 0% 50%
 
-**Light Mode Primary:**
+**Light Mode:**
 - Background: 0 0% 98%
 - Surface: 0 0% 100%
-- Primary Brand: 340 65% 45%
-- Text Primary: 220 15% 15%
-- Text Secondary: 220 10% 45%
+- Primary Brand: 200 80% 45%
+- Text Primary: 0 0% 10%
+- Text Secondary: 0 0% 40%
 
-**Accent & Status Colors:**
-- Success/Verified: 142 70% 45% (emerald green for verified badges)
-- Available Now: 142 65% 50% (bright green indicator)
-- Exclusive Gold: 45 95% 55% (premium tier accent)
-- Error/Warning: 0 70% 55%
+**Status & Accent Colors:**
+- Online Status: 142 70% 50% (bright green)
+- Offline Status: 0 0% 40% (gray)
+- Verified Badge: 200 100% 50% (blue checkmark)
+- Premium Gold: 45 100% 55%
+- Blur Overlay: 0 0% 0% / 60%
 
 ### B. Typography
 
 **Font Families:**
-- Primary: 'Inter' (body text, UI elements) - via Google Fonts
-- Display: 'Playfair Display' (section headings, hero) - via Google Fonts
+- Primary: 'Inter' (clean, modern, Instagram-like)
+- Display: 'Inter' (consistency across all text)
 
 **Scale & Weights:**
-- Hero Display: text-5xl to text-7xl, font-bold (Playfair Display)
-- Section Headings: text-3xl to text-4xl, font-semibold (Inter)
-- Card Titles: text-lg to text-xl, font-semibold
-- Body Text: text-base, font-normal
-- Captions/Meta: text-sm, font-medium
-- Buttons: text-sm to text-base, font-semibold
+- Logo: text-2xl, font-bold
+- Story Labels: text-xs, font-medium
+- Profile Names: text-lg, font-semibold
+- Tags: text-xs, font-medium
+- Tab Labels: text-sm, font-semibold
+- Footer: text-xs
 
 ### C. Layout System
 
-**Spacing Primitives:** Use Tailwind units of 2, 4, 6, 8, 12, 16, 20, 24
-- Consistent spacing: gap-4, gap-6, gap-8 for grids
-- Section padding: py-12 md:py-20 lg:py-24
-- Card padding: p-4 to p-6
-- Container max-width: max-w-7xl
+**Spacing:**
+- Container padding: px-4 md:px-6
+- Card padding: p-4
+- Story icon spacing: gap-3
+- Grid gaps: gap-4
+- Section spacing: space-y-6
 
 **Grid Systems:**
-- Profile Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
-- Filter Sidebar: Fixed width 280px on desktop, full-width drawer on mobile
-- Featured Profiles: grid-cols-1 md:grid-cols-2 (larger cards)
-- Review Feed: grid-cols-1 md:grid-cols-2
-- Leaderboard: Single column with ranking cards
+- Story Icons: Horizontal scroll, no wrap
+- Profile Cards: grid-cols-2 md:grid-cols-3 lg:grid-cols-4
+- Filter Chips: Horizontal scroll on mobile
+- Responsive breakpoints: Mobile-first
 
 ### D. Component Library
 
-**Profile Cards:**
-- Aspect ratio 3:4 portrait images
-- Overlay gradient (bottom) for text readability
-- Availability badge (top-right corner with green dot)
-- Exclusive badge (gold star icon, top-left)
-- Hover effect: subtle scale (scale-105) and shadow increase
-- Card content: Name, location, tagline, verification icon
+**Header:**
+- Sticky top, backdrop blur
+- Logo "Yachting" left side
+- Search bar center (desktop) or icon (mobile)
+- Login/Profile right side
+- Height: h-14
+- Border bottom: border-b
 
-**Filter System:**
-- Sticky sidebar on desktop (top-20)
-- Slide-out drawer on mobile
-- Search bar with location autocomplete
-- Checkbox groups for categories
-- Availability toggle buttons
-- Price range slider
-- "Exclusive Only" toggle switch
-
-**Navigation:**
-- Fixed header with blur backdrop
-- Logo left, auth buttons right
-- "Browse Public" / "Exclusive Access" tab switcher
-- Mobile: Hamburger menu
-
-**Verification Flow:**
-- Modal-based document upload
-- Progress stepper (3 steps: Upload → Review → Approved)
-- Drag-and-drop file area
-- Status dashboard showing pending/approved state
-
-**Review Cards:**
-- User avatar (verified badge overlay)
-- 5-star rating display
-- Date and location metadata
-- Expandable review text
-- Helpful/Report actions
-
-**Leaderboard:**
-- Top 10 numbered rankings
-- Profile thumbnail, name, location
-- Stats: Total reviews, average rating
-- Medal icons for top 3 (gold, silver, bronze)
-
-**Buttons & CTAs:**
-- Primary: Solid brand color, rounded-lg
-- Secondary: Outline variant with border
-- On images: Blurred background (backdrop-blur-md bg-white/10)
-- Icon buttons for filters, favorites
-
-### E. Images
-
-**Hero Section:**
-- Full-width hero banner (80vh on desktop, 60vh mobile)
-- Multiple profile images in artistic collage or carousel
-- Gradient overlay for text contrast
-- CTA: "Explore Verified Profiles" button
+**Story Icons:**
+- Circular images with gradient border
+- Size: w-16 h-16 (mobile), w-20 h-20 (desktop)
+- Active gradient: blue/purple
+- Labels below: text-xs, truncate
+- Horizontal scroll container
 
 **Profile Cards:**
-- High-quality portrait photos (minimum 800x1000px)
-- Consistent aspect ratio across all cards
-- Lazy loading for performance
+- Aspect ratio: Square for consistency
+- Image fill with overlay for text
+- Compact info: name, age, city
+- Status dot: Absolute top-right
+- Tags: Horizontal pills at bottom
+- Hover: Subtle scale and shadow
 
-**Verification Badges:**
-- Use SVG icons from Heroicons (check-badge, shield-check)
-- Gold color for exclusive, green for verified
+**Tabs (Pictures/Reviews):**
+- Sticky below stories
+- Icons + text
+- Active: border-b-2 border-primary
+- Background: bg-background/95 backdrop-blur
 
-**Exclusive Section Gate:**
-- Lock icon illustration when not verified
-- Blurred preview of exclusive profiles behind gate
-- "Verify Account" prominent CTA
+**Filter Chips:**
+- Pill-shaped buttons
+- Outline style when inactive
+- Filled primary when active
+- Horizontal scroll on mobile
+- Icons + text
 
-**Image Placement:**
-- Hero: Large collage or featured profile carousel
-- Profile catalog: Grid of portrait cards
-- Leaderboard: Small circular thumbnails
-- Reviews: User avatars (48x48px)
-- Verification flow: Document upload preview
+**Review Cards (Blurred):**
+- Backdrop blur filter
+- "Subscribe to View" overlay
+- Partial text visible through blur
+- Premium badge icon
+- CTA button
+
+**Floating Action Button:**
+- Fixed bottom-right
+- Circular, primary color
+- Shadow-lg
+- Icon: Plus or Star
+- z-50
+
+**Footer:**
+- Centered text
+- Small, muted
+- Fixed bottom or after content
+- "18+ Only" disclaimer
+
+### E. Instagram-Specific Elements
+
+**Story Container:**
+- Horizontal scroll with snap
+- Gradient borders for featured
+- First item: "Featured"
+- Second item: "Exclusive" (lock icon if not verified)
+
+**Profile Grid:**
+- Instagram-style square cards
+- Quick info overlay
+- Online status dot (green/gray)
+- Tags as pills (#GFE, #Dinner)
+
+**Tab System:**
+- 🖼 Pictures tab: Grid of profile cards
+- ⭐ Reviews tab: List of blurred reviews
+
+**Subscribe Banner:**
+- Prominent over blurred content
+- "Subscribe to view reviews"
+- Premium features messaging
+- CTA button
 
 ---
 
-## Page-Specific Layouts
+## Mobile Responsiveness
 
-**Homepage:**
-- Hero with search/location selector
-- Featured "Available Now" profiles (2x2 grid)
-- City/Region quick links (4 columns)
-- Trust indicators (verified count, user testimonials)
-- CTA to exclusive section
+**Breakpoints:**
+- Mobile: < 768px
+- Tablet: 768px - 1024px
+- Desktop: > 1024px
 
-**Catalog Page:**
-- Left sidebar filters (desktop) / Top drawer (mobile)
-- Main grid area with infinite scroll
-- Top toolbar: Sort dropdown, view toggle (grid/list)
-- Applied filters chips with clear-all option
+**Mobile Optimizations:**
+- Header: Compact with icons
+- Search: Icon toggle, full-width when open
+- Stories: Horizontal scroll
+- Cards: 2 columns
+- Filters: Horizontal scroll chips
+- Tabs: Full width, stacked icons
+- FAB: Larger touch target
 
-**Exclusive Section:**
-- Gated entry if not verified
-- Verification status banner at top
-- Premium profile cards with additional details
-- Enhanced filtering options
-- Review integration in cards
+**Desktop Enhancements:**
+- Header: Full search bar visible
+- Stories: More visible at once
+- Cards: 3-4 columns
+- Filters: Inline, no scroll
+- Hover states active
+- Larger images
 
-**Profile Detail:**
-- Full-screen photo gallery (carousel with thumbnails)
-- Two-column layout: Photos left, info right
-- About section, services, availability calendar
-- Reviews section (verified users only)
-- Contact/Booking CTA (verified gate)
+---
 
-**Verification Dashboard:**
-- Upload card with drag-drop zone
-- Status tracker showing progress
-- Approved users: Digital badge display
-- Pending: Estimated review time
-- Document guidelines and examples
+## Dark Theme Implementation
+
+**Default: Dark Mode**
+- Rich blacks and grays
+- High contrast for readability
+- Subtle elevation through brightness
+- Vibrant accent colors pop
+
+**Light Mode Toggle:**
+- Accessible theme switcher
+- Preserves user preference
+- Smooth transitions
+- All components adapt
+
+**Blur Effects:**
+- Glass morphism on overlays
+- Backdrop filters for depth
+- Semi-transparent surfaces
+- Premium feel
+
+---
+
+## Interaction Patterns
+
+**Micro-interactions:**
+- Smooth hover scales
+- Quick tap feedback
+- Animated status dots
+- Slide transitions for tabs
+
+**Loading States:**
+- Skeleton cards matching layout
+- Shimmer effects
+- Progressive image loading
+- Smooth state transitions
+
+**Empty States:**
+- Centered messaging
+- Clear call-to-action
+- Friendly iconography
+- Helpful instructions

@@ -6,8 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
-import Landing from "@/pages/Landing";
-import Home from "@/pages/Home";
+import YachtingHome from "@/pages/YachtingHome";
 import Exclusive from "@/pages/Exclusive";
 import ProfileDetail from "@/pages/ProfileDetail";
 import Verify from "@/pages/Verify";
@@ -18,7 +17,7 @@ function Router() {
   return (
     <Switch>
       {/* Public routes - accessible to everyone */}
-      <Route path="/" component={Home} />
+      <Route path="/" component={YachtingHome} />
       <Route path="/profile/:id" component={ProfileDetail} />
       
       {/* Protected routes - require authentication/verification */}

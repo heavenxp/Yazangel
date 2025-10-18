@@ -28,6 +28,7 @@ export interface IStorage {
   updateProfile(id: string, profile: Partial<InsertProfile>): Promise<Profile | undefined>;
   
   // Review operations
+  getAllReviews(): Promise<Review[]>;
   getProfileReviews(profileId: string): Promise<(Review & { user?: User })[]>;
   getUserReviews(userId: string): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
@@ -89,6 +90,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Review operations
+  async getAllReviews(): Promise<Review[]> {
+    return await db.select().from(reviews).orderBy(desc(reviews.createdAt));
+  }
+
   async getProfileReviews(profileId: string): Promise<(Review & { user?: User })[]> {
     const results = await db
       .select()
