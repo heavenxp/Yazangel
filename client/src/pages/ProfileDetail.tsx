@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle } from "lucide-react";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
@@ -189,21 +189,43 @@ export default function ProfileDetail() {
                 </div>
               )}
 
-              {/* Tags */}
-              <div className="flex gap-2 flex-wrap">
-                {profile.isExclusive && (
-                  <Badge className="bg-exclusive text-black border-0 gap-1">
-                    <Crown className="w-3 h-3" />
-                    Exclusive
+              {/* Verification Status */}
+              <div className="flex gap-2 flex-wrap mb-3">
+                {profile.isExclusive ? (
+                  <Badge className="bg-online/20 text-online border border-online/30 gap-1">
+                    <CheckCircle className="w-3 h-3" />
+                    Verified
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary" className="gap-1">
+                    <XCircle className="w-3 h-3" />
+                    Unverified
                   </Badge>
                 )}
-                {profile.tags && profile.tags.filter(tag => tag !== 'Model').slice(0, 3).map((tag, index) => (
-                  <Badge key={index} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
               </div>
             </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-2 mb-4">
+            <Button 
+              className="flex-1 gap-2" 
+              variant="default"
+              data-testid="button-follow"
+              onClick={() => toast({ title: "Follow feature coming soon!" })}
+            >
+              <UserPlus className="w-4 h-4" />
+              Follow
+            </Button>
+            <Button 
+              className="flex-1 gap-2" 
+              variant="outline"
+              data-testid="button-message"
+              onClick={() => toast({ title: "Message feature coming soon!" })}
+            >
+              <MessageCircle className="w-4 h-4" />
+              Message
+            </Button>
           </div>
 
           {profile.tagline && (
