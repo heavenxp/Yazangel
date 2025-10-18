@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft } from "lucide-react";
-import type { Profile, Review, User, InsertReview } from "@shared/schema";
+import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
   const { id } = useParams();
@@ -234,7 +234,7 @@ export default function ProfileDetail() {
                   <CardContent className="p-6">
                     <h3 className="font-semibold text-lg mb-4">Services & Rates</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {profile.services.map((service: any, idx: number) => (
+                      {profile.services.map((service: Service, idx: number) => (
                         <div
                           key={idx}
                           className="flex items-center justify-between p-4 rounded-lg bg-card border hover-elevate active-elevate-2 transition-all"

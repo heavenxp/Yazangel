@@ -132,7 +132,17 @@ export const verificationRequestsRelations = relations(verificationRequests, ({ 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
-export type Profile = typeof profiles.$inferSelect;
+// Service type for profiles
+export type Service = {
+  name: string;
+  hourlyRate: number;
+};
+
+// Profile types with proper services typing
+type ProfileBase = typeof profiles.$inferSelect;
+export type Profile = Omit<ProfileBase, 'services'> & {
+  services: Service[];
+};
 export type InsertProfile = typeof profiles.$inferInsert;
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
