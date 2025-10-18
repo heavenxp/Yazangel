@@ -390,16 +390,10 @@ export default function ProfileDetail() {
                 ))}
               </div>
 
-              {(profile.contactInfo || profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
+              {(profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
                 <Card>
                   <CardContent className="p-6 space-y-4">
                     <h3 className="font-semibold text-lg">Contact</h3>
-                    
-                    {profile.contactInfo && (
-                      <p className="text-muted-foreground" data-testid="text-contact-info">
-                        {profile.contactInfo}
-                      </p>
-                    )}
 
                     <div className="flex gap-3">
                       {profile.phoneNumber && (
