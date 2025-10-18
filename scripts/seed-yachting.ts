@@ -46,6 +46,7 @@ async function seed() {
       contactInfo: "Available via platform messaging",
       rating: 4.8,
       reviewCount: 12,
+      viewCount: 2453,
     },
     {
       name: "Isabella",
@@ -84,6 +85,7 @@ async function seed() {
       contactInfo: "Contact through booking",
       rating: 4.9,
       reviewCount: 18,
+      viewCount: 5621,
     },
     {
       name: "Emma",
@@ -120,6 +122,7 @@ async function seed() {
       contactInfo: "Message for availability",
       rating: 4.7,
       reviewCount: 8,
+      viewCount: 1832,
     },
     {
       name: "Olivia",
@@ -158,6 +161,7 @@ async function seed() {
       contactInfo: "Verified members only",
       rating: 5.0,
       reviewCount: 24,
+      viewCount: 8942,
     },
     {
       name: "Mia",
@@ -194,6 +198,7 @@ async function seed() {
       contactInfo: "Available now",
       rating: 4.6,
       reviewCount: 15,
+      viewCount: 3201,
     },
     {
       name: "Ava",
@@ -232,6 +237,7 @@ async function seed() {
       contactInfo: "Book in advance",
       rating: 4.8,
       reviewCount: 20,
+      viewCount: 4782,
     },
     {
       name: "Charlotte",
@@ -268,6 +274,7 @@ async function seed() {
       contactInfo: "Verified only",
       rating: 4.9,
       reviewCount: 16,
+      viewCount: 6210,
     },
     {
       name: "Amelia",
@@ -304,6 +311,7 @@ async function seed() {
       contactInfo: "Message me",
       rating: 4.7,
       reviewCount: 11,
+      viewCount: 2891,
     },
   ];
 

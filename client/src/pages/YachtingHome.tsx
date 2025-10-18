@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tantml:query";
 import YachtingHeader from "@/components/YachtingHeader";
 import StoryIcons from "@/components/StoryIcons";
 import FilterChips from "@/components/FilterChips";
@@ -7,6 +7,8 @@ import AdvancedFilters, { type FilterState } from "@/components/AdvancedFilters"
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Search, Filter } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 export default function YachtingHome() {
@@ -113,19 +115,48 @@ export default function YachtingHome() {
             </AlertDescription>
           </Alert>
         ) : filteredProfiles.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg">
-              No profiles found. Try adjusting your filters.
+          <div className="text-center py-16 px-4 max-w-md mx-auto">
+            <div className="mb-6 opacity-50">
+              <Search className="w-16 h-16 mx-auto text-muted-foreground" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">No profiles found</h3>
+            <p className="text-muted-foreground mb-6">
+              {selectedCity || verifiedOnly || onlineOnly || Object.values(advancedFilters).some(Boolean)
+                ? "Try adjusting your filters to see more results."
+                : "No companions available at the moment."}
             </p>
+            {(selectedCity || verifiedOnly || onlineOnly || Object.values(advancedFilters).some(Boolean)) && (
+              <div className="flex gap-2 justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedCity("");
+                    setVerifiedOnly(false);
+                    setOnlineOnly(false);
+                    clearAdvancedFilters();
+                  }}
+                  data-testid="button-clear-all-filters"
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  Clear All Filters
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <div
             id="profiles-grid"
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in duration-500"
             data-testid="grid-instagram-profiles"
           >
-            {filteredProfiles.map(profile => (
-              <InstagramProfileCard key={profile.id} profile={profile} />
+            {filteredProfiles.map((profile, index) => (
+              <div
+                key={profile.id}
+                className="animate-in fade-in slide-in-from-bottom-4"
+                style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
+              >
+                <InstagramProfileCard profile={profile} />
+              </div>
             ))}
           </div>
         )}

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Crown } from "lucide-react";
+import { MapPin, Crown, Eye } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 interface InstagramProfileCardProps {
@@ -84,7 +84,17 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
                 From ${minRate}/hr
               </Badge>
             )}
-            {profile.tags && profile.tags.slice(0, 2).map((tag, index) => (
+            {profile.viewCount > 0 && (
+              <Badge
+                variant="secondary"
+                className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0 gap-1"
+                data-testid={`views-${profile.id}`}
+              >
+                <Eye className="w-3 h-3" />
+                {profile.viewCount > 1000 ? `${(profile.viewCount / 1000).toFixed(1)}k` : profile.viewCount}
+              </Badge>
+            )}
+            {profile.tags && profile.tags.slice(0, 1).map((tag, index) => (
               <Badge
                 key={index}
                 variant="secondary"

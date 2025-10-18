@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye } from "lucide-react";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
@@ -29,6 +29,8 @@ export default function ProfileDetail() {
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   const { data: profile, isLoading: isProfileLoading } = useQuery<Profile>({
     queryKey: [`/api/profiles/${id}`],
@@ -139,16 +141,25 @@ export default function ProfileDetail() {
       <YachtingHeader />
       
       <div className="container mx-auto px-4 py-6 max-w-4xl">
-        {/* Back button */}
-        <Button
-          variant="ghost"
-          onClick={() => window.location.href = '/'}
-          className="mb-4"
-          data-testid="button-back"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back
-        </Button>
+        {/* Back and Share buttons */}
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            onClick={() => window.location.href = '/'}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowShareDialog(true)}
+            data-testid="button-share"
+          >
+            <Share2 className="w-4 h-4" />
+          </Button>
+        </div>
 
         {/* Profile Header */}
         <div className="mb-6">
@@ -189,8 +200,8 @@ export default function ProfileDetail() {
                 </div>
               )}
 
-              {/* Verification Status */}
-              <div className="flex gap-2 flex-wrap mb-3">
+              {/* Verification Status and View Count */}
+              <div className="flex gap-2 flex-wrap mb-2">
                 {profile.isExclusive ? (
                   <Badge className="bg-online/20 text-online border border-online/30 gap-1">
                     <CheckCircle className="w-3 h-3" />
@@ -202,30 +213,31 @@ export default function ProfileDetail() {
                     Unverified
                   </Badge>
                 )}
+                {profile.viewCount > 0 && (
+                  <Badge variant="secondary" className="gap-1">
+                    <Eye className="w-3 h-3" />
+                    {profile.viewCount.toLocaleString()} views
+                  </Badge>
+                )}
               </div>
-            </div>
-          </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-2 mb-4">
-            <Button 
-              className="flex-1 gap-2" 
-              variant="default"
-              data-testid="button-follow"
-              onClick={() => toast({ title: "Follow feature coming soon!" })}
-            >
-              <UserPlus className="w-4 h-4" />
-              Follow
-            </Button>
-            <Button 
-              className="flex-1 gap-2" 
-              variant="outline"
-              data-testid="button-message"
-              onClick={() => toast({ title: "Message feature coming soon!" })}
-            >
-              <MessageCircle className="w-4 h-4" />
-              Message
-            </Button>
+              {/* All Tags */}
+              {profile.tags && profile.tags.length > 0 && (
+                <div className="flex gap-2 flex-wrap">
+                  {profile.isExclusive && (
+                    <Badge className="bg-exclusive text-black border-0 gap-1">
+                      <Crown className="w-3 h-3" />
+                      Exclusive
+                    </Badge>
+                  )}
+                  {profile.tags.filter(tag => tag !== 'Model').map((tag, index) => (
+                    <Badge key={index} variant="outline">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {profile.tagline && (
@@ -274,67 +286,70 @@ export default function ProfileDetail() {
           {/* Pictures Tab */}
           <TabsContent value="pictures" className="mt-0">
             <div className="space-y-4">
-              {profile.description && (
+              {/* Combined About & Rate Section */}
+              {(profile.description || (profile.services && Array.isArray(profile.services) && profile.services.length > 0)) && (
                 <Card>
                   <CardContent className="p-6">
                     <h3 className="font-semibold text-lg mb-3">About</h3>
-                    <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
-                      <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
-                        {isAboutOpen ? profile.description : `${profile.description.substring(0, 150)}${profile.description.length > 150 ? '...' : ''}`}
-                      </p>
-                      {profile.description.length > 150 && (
-                        <CollapsibleTrigger className="mt-3 text-primary hover:underline font-medium" data-testid="button-about-toggle">
-                          {isAboutOpen ? 'Read Less' : 'Read More'}
-                        </CollapsibleTrigger>
-                      )}
-                    </Collapsible>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Services Section */}
-              {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold text-lg mb-4">Rate</h3>
-                    <Collapsible open={isServicesOpen} onOpenChange={setIsServicesOpen}>
-                      {/* Show minimum rate by default */}
-                      <div className="flex items-center justify-between p-4 rounded-lg bg-card border mb-3">
-                        <span className="font-medium">Starting Rate</span>
-                        <span className="text-lg font-bold text-primary">
-                          ${minRate}/hr
-                        </span>
-                      </div>
-                      
-                      {profile.services.length > 1 && (
-                        <>
-                          <CollapsibleContent>
-                            <div className="space-y-3 mb-3">
-                              {profile.services.map((service: Service, idx: number) => (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between p-4 rounded-lg bg-card border hover-elevate active-elevate-2 transition-all"
-                                  data-testid={`service-${idx}`}
-                                >
-                                  <span className="font-medium">{service.name}</span>
-                                  <span className="text-lg font-bold text-primary">
-                                    ${service.hourlyRate}/hr
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </CollapsibleContent>
-                          
-                          <CollapsibleTrigger className="text-primary hover:underline font-medium w-full text-left" data-testid="button-services-toggle">
-                            {isServicesOpen ? 'Hide All Services' : 'See All Services'}
+                    
+                    {/* Description */}
+                    {profile.description && (
+                      <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
+                        <p className="text-muted-foreground leading-relaxed mb-4" data-testid="text-profile-description">
+                          {isAboutOpen ? profile.description : `${profile.description.substring(0, 150)}${profile.description.length > 150 ? '...' : ''}`}
+                        </p>
+                        {profile.description.length > 150 && (
+                          <CollapsibleTrigger className="text-primary hover:underline font-medium mb-4 block" data-testid="button-about-toggle">
+                            {isAboutOpen ? 'Read Less' : 'Read More'}
                           </CollapsibleTrigger>
-                        </>
-                      )}
-                    </Collapsible>
+                        )}
+                      </Collapsible>
+                    )}
+
+                    {/* Rate */}
+                    {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
+                      <div className="border-t pt-4">
+                        <h4 className="font-semibold mb-3">Rate</h4>
+                        <Collapsible open={isServicesOpen} onOpenChange={setIsServicesOpen}>
+                          <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50 mb-3">
+                            <span className="font-medium">Starting Rate</span>
+                            <span className="text-lg font-bold text-primary">
+                              ${minRate}/hr
+                            </span>
+                          </div>
+                          
+                          {profile.services.length > 1 && (
+                            <>
+                              <CollapsibleContent>
+                                <div className="space-y-2 mb-3">
+                                  {profile.services.map((service: Service, idx: number) => (
+                                    <div
+                                      key={idx}
+                                      className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover-elevate active-elevate-2 transition-all"
+                                      data-testid={`service-${idx}`}
+                                    >
+                                      <span className="font-medium text-sm">{service.name}</span>
+                                      <span className="text-base font-bold text-primary">
+                                        ${service.hourlyRate}/hr
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </CollapsibleContent>
+                              
+                              <CollapsibleTrigger className="text-primary hover:underline font-medium w-full text-left text-sm" data-testid="button-services-toggle">
+                                {isServicesOpen ? 'Hide All Services' : 'See All Services'}
+                              </CollapsibleTrigger>
+                            </>
+                          )}
+                        </Collapsible>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}
 
+              {/* Gallery with counter and lightbox */}
               <div className="grid grid-cols-2 gap-3">
                 {allImages.map((img, idx) => (
                   <div
@@ -348,7 +363,14 @@ export default function ProfileDetail() {
                       className={`w-full h-full object-cover transition-all ${
                         !hasUnlockedPhotos ? 'blur-xl' : 'hover:scale-105 cursor-pointer'
                       }`}
+                      onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
                     />
+                    {/* Image counter */}
+                    {hasUnlockedPhotos && (
+                      <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                        {idx + 1} / {allImages.length}
+                      </div>
+                    )}
                     {!hasUnlockedPhotos && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                         <Button
@@ -505,6 +527,105 @@ export default function ProfileDetail() {
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Floating Action Buttons */}
+        <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
+          <Button
+            size="icon"
+            className="w-14 h-14 rounded-full shadow-lg"
+            onClick={() => toast({ title: "Message feature coming soon!" })}
+            data-testid="fab-message"
+          >
+            <MessageCircle className="w-5 h-5" />
+          </Button>
+          <Button
+            size="icon"
+            variant="outline"
+            className="w-14 h-14 rounded-full shadow-lg bg-background"
+            onClick={() => toast({ title: "Follow feature coming soon!" })}
+            data-testid="fab-follow"
+          >
+            <UserPlus className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Lightbox Modal */}
+        {lightboxIndex !== null && (
+          <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
+            <DialogContent className="max-w-4xl p-0 bg-black/95">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-2 right-2 z-50 text-white hover:bg-white/20"
+                onClick={() => setLightboxIndex(null)}
+                data-testid="button-close-lightbox"
+              >
+                <X className="w-6 h-6" />
+              </Button>
+              <div className="relative">
+                <img
+                  src={allImages[lightboxIndex]}
+                  alt={`${profile.name} ${lightboxIndex + 1}`}
+                  className="w-full h-auto max-h-[90vh] object-contain"
+                  data-testid="img-lightbox"
+                />
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full">
+                  {lightboxIndex + 1} / {allImages.length}
+                </div>
+                {/* Navigation arrows */}
+                {lightboxIndex > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+                    onClick={() => setLightboxIndex(lightboxIndex - 1)}
+                    data-testid="button-prev-image"
+                  >
+                    <ArrowLeft className="w-6 h-6" />
+                  </Button>
+                )}
+                {lightboxIndex < allImages.length - 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+                    onClick={() => setLightboxIndex(lightboxIndex + 1)}
+                    data-testid="button-next-image"
+                  >
+                    <ArrowLeft className="w-6 h-6 rotate-180" />
+                  </Button>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+
+        {/* Share Dialog */}
+        <Dialog open={showShareDialog} onOpenChange={setShowShareDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Share Profile</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                <code className="flex-1 text-sm break-all">
+                  {typeof window !== 'undefined' ? window.location.href : ''}
+                </code>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    toast({ title: "Link copied to clipboard!" });
+                    setShowShareDialog(false);
+                  }}
+                  data-testid="button-copy-link"
+                >
+                  Copy
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
