@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tantml:query";
+import { useQuery } from "@tanstack/react-query";
 import YachtingHeader from "@/components/YachtingHeader";
 import StoryIcons from "@/components/StoryIcons";
 import FilterChips from "@/components/FilterChips";

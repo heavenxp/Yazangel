@@ -552,49 +552,57 @@ export default function ProfileDetail() {
         {/* Lightbox Modal */}
         {lightboxIndex !== null && (
           <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-            <DialogContent className="max-w-4xl p-0 bg-black/95">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-2 right-2 z-50 text-white hover:bg-white/20"
-                onClick={() => setLightboxIndex(null)}
-                data-testid="button-close-lightbox"
-              >
-                <X className="w-6 h-6" />
-              </Button>
-              <div className="relative">
-                <img
-                  src={allImages[lightboxIndex]}
-                  alt={`${profile.name} ${lightboxIndex + 1}`}
-                  className="w-full h-auto max-h-[90vh] object-contain"
-                  data-testid="img-lightbox"
-                />
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full">
-                  {lightboxIndex + 1} / {allImages.length}
-                </div>
-                {/* Navigation arrows */}
+            <DialogContent className="max-w-4xl p-0 bg-black/95 overflow-hidden">
+              <div className="relative w-full h-full flex items-center justify-center p-4">
+                {/* Close button */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
+                  onClick={() => setLightboxIndex(null)}
+                  data-testid="button-close-lightbox"
+                >
+                  <X className="w-6 h-6" />
+                </Button>
+
+                {/* Previous arrow */}
                 {lightboxIndex > 0 && (
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12"
                     onClick={() => setLightboxIndex(lightboxIndex - 1)}
                     data-testid="button-prev-image"
                   >
                     <ArrowLeft className="w-6 h-6" />
                   </Button>
                 )}
+
+                {/* Next arrow */}
                 {lightboxIndex < allImages.length - 1 && (
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12"
                     onClick={() => setLightboxIndex(lightboxIndex + 1)}
                     data-testid="button-next-image"
                   >
                     <ArrowLeft className="w-6 h-6 rotate-180" />
                   </Button>
                 )}
+
+                {/* Image */}
+                <img
+                  src={allImages[lightboxIndex]}
+                  alt={`${profile.name} ${lightboxIndex + 1}`}
+                  className="max-w-full max-h-[85vh] object-contain"
+                  data-testid="img-lightbox"
+                />
+
+                {/* Counter */}
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full z-40">
+                  {lightboxIndex + 1} / {allImages.length}
+                </div>
               </div>
             </DialogContent>
           </Dialog>
