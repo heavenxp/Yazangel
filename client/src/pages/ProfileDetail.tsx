@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
@@ -256,7 +256,10 @@ export default function ProfileDetail() {
                     className="w-full justify-between h-auto py-3"
                     data-testid="button-about-toggle"
                   >
-                    <span className="font-semibold">About</span>
+                    <span className="font-semibold flex items-center gap-2">
+                      <FileText className="w-5 h-5" />
+                      About
+                    </span>
                     <ChevronDown className={`w-5 h-5 transition-transform ${isAboutOpen ? 'rotate-180' : ''}`} />
                   </Button>
                 </CollapsibleTrigger>
@@ -282,7 +285,10 @@ export default function ProfileDetail() {
                     className="w-full justify-between h-auto py-3"
                     data-testid="button-rate-toggle"
                   >
-                    <span className="font-semibold">Rate</span>
+                    <span className="font-semibold flex items-center gap-2">
+                      <DollarSign className="w-5 h-5" />
+                      Rate
+                    </span>
                     <ChevronDown className={`w-5 h-5 transition-transform ${isRateOpen ? 'rotate-180' : ''}`} />
                   </Button>
                 </CollapsibleTrigger>
@@ -319,7 +325,10 @@ export default function ProfileDetail() {
                     className="w-full justify-between h-auto py-3"
                     data-testid="button-availability-toggle"
                   >
-                    <span className="font-semibold">Availability</span>
+                    <span className="font-semibold flex items-center gap-2">
+                      <Calendar className="w-5 h-5" />
+                      Availability
+                    </span>
                     <ChevronDown className={`w-5 h-5 transition-transform ${isAvailabilityOpen ? 'rotate-180' : ''}`} />
                   </Button>
                 </CollapsibleTrigger>
@@ -345,7 +354,10 @@ export default function ProfileDetail() {
                     className="w-full justify-between h-auto py-3"
                     data-testid="button-policy-toggle"
                   >
-                    <span className="font-semibold">Policy</span>
+                    <span className="font-semibold flex items-center gap-2">
+                      <Shield className="w-5 h-5" />
+                      Policy
+                    </span>
                     <ChevronDown className={`w-5 h-5 transition-transform ${isPolicyOpen ? 'rotate-180' : ''}`} />
                   </Button>
                 </CollapsibleTrigger>
