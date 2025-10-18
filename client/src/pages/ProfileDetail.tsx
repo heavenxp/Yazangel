@@ -15,7 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign } from "lucide-react";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
@@ -25,6 +27,7 @@ export default function ProfileDetail() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const { data: profile, isLoading: isProfileLoading } = useQuery<Profile>({
     queryKey: [`/api/profiles/${id}`],
@@ -119,6 +122,17 @@ export default function ProfileDetail() {
 
   const allImages = [profile.imageUrl, ...profile.galleryImages];
 
+  const getMinRate = () => {
+    if (!profile.services || !Array.isArray(profile.services) || profile.services.length === 0) {
+      return null;
+    }
+    const rates = profile.services.map((s: Service) => s.hourlyRate);
+    return Math.min(...rates);
+  };
+
+  const minRate = getMinRate();
+  const hasUnlockedPhotos = isAuthenticated && user?.isVerified;
+
   return (
     <div className="min-h-screen bg-background">
       <YachtingHeader />
@@ -137,12 +151,20 @@ export default function ProfileDetail() {
 
         {/* Profile Header */}
         <div className="mb-6">
-          <div className="flex items-start justify-between gap-4 mb-3">
-            <div>
-              <h1 className="text-3xl font-bold" data-testid="text-profile-name">
+          {/* Instagram-style profile header with avatar and info */}
+          <div className="flex items-start gap-4 mb-4">
+            {/* Profile Picture */}
+            <Avatar className="w-20 h-20 border-2 border-primary" data-testid="avatar-profile">
+              <AvatarImage src={profile.imageUrl} alt={profile.name} />
+              <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+            </Avatar>
+
+            {/* Name, Location, Stats */}
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold mb-1" data-testid="text-profile-name">
                 {profile.name}, {profile.age || '—'}
               </h1>
-              <div className="flex items-center gap-2 text-muted-foreground mt-1">
+              <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
                 <MapPin className="w-4 h-4" />
                 <span data-testid="text-profile-location">{profile.city}, {profile.state}</span>
                 {profile.isOnline && (
@@ -150,24 +172,36 @@ export default function ProfileDetail() {
                     <span>•</span>
                     <div className="flex items-center gap-1">
                       <div className="w-2 h-2 rounded-full bg-online" />
-                      <span className="text-sm">Online</span>
+                      <span>Online</span>
                     </div>
                   </>
                 )}
               </div>
-            </div>
-            <div className="flex gap-2 flex-wrap justify-end">
-              {profile.isExclusive && (
-                <Badge className="bg-exclusive text-black border-0 gap-1">
-                  <Crown className="w-3 h-3" />
-                  Exclusive
-                </Badge>
+              
+              {/* Starting Rate */}
+              {minRate && (
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge className="bg-primary text-primary-foreground border-0 gap-1 text-base font-bold">
+                    <DollarSign className="w-4 h-4" />
+                    From ${minRate}/hr
+                  </Badge>
+                </div>
               )}
-              {profile.tags && profile.tags.map((tag, index) => (
-                <Badge key={index} variant="secondary">
-                  {tag}
-                </Badge>
-              ))}
+
+              {/* Tags */}
+              <div className="flex gap-2 flex-wrap">
+                {profile.isExclusive && (
+                  <Badge className="bg-exclusive text-black border-0 gap-1">
+                    <Crown className="w-3 h-3" />
+                    Exclusive
+                  </Badge>
+                )}
+                {profile.tags && profile.tags.filter(tag => tag !== 'Model').slice(0, 3).map((tag, index) => (
+                  <Badge key={index} variant="secondary">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -218,14 +252,23 @@ export default function ProfileDetail() {
           <TabsContent value="pictures" className="mt-0">
             <div className="space-y-4">
               {profile.description && (
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold text-lg mb-3">About</h3>
-                    <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
-                      {profile.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
+                  <Card>
+                    <CardContent className="p-6">
+                      <CollapsibleTrigger className="w-full" data-testid="button-about-toggle">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-lg">About</h3>
+                          <ChevronDown className={`w-5 h-5 transition-transform ${isAboutOpen ? 'rotate-180' : ''}`} />
+                        </div>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="mt-3">
+                        <p className="text-muted-foreground leading-relaxed" data-testid="text-profile-description">
+                          {profile.description}
+                        </p>
+                      </CollapsibleContent>
+                    </CardContent>
+                  </Card>
+                </Collapsible>
               )}
 
               {/* Services Section */}
@@ -255,14 +298,29 @@ export default function ProfileDetail() {
                 {allImages.map((img, idx) => (
                   <div
                     key={idx}
-                    className="aspect-square rounded-lg overflow-hidden"
+                    className="relative aspect-square rounded-lg overflow-hidden group"
                     data-testid={`img-gallery-${idx}`}
                   >
                     <img
                       src={img}
                       alt={`${profile.name} ${idx + 1}`}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
+                      className={`w-full h-full object-cover transition-all ${
+                        !hasUnlockedPhotos ? 'blur-xl' : 'hover:scale-105 cursor-pointer'
+                      }`}
                     />
+                    {!hasUnlockedPhotos && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <Button
+                          variant="default"
+                          className="gap-2"
+                          onClick={() => window.location.href = '/verify'}
+                          data-testid="button-unlock-photos"
+                        >
+                          <Lock className="w-4 h-4" />
+                          Unlock Photos
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
