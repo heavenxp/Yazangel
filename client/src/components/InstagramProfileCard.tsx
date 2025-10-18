@@ -12,6 +12,16 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
     window.location.href = `/profile/${profile.id}`;
   };
 
+  const getMinRate = () => {
+    if (!profile.services || !Array.isArray(profile.services) || profile.services.length === 0) {
+      return null;
+    }
+    const rates = profile.services.map((s: any) => s.hourlyRate);
+    return Math.min(...rates);
+  };
+
+  const minRate = getMinRate();
+
   return (
     <div
       onClick={handleClick}
@@ -63,21 +73,28 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
             </div>
           </div>
           
-          {/* Tags */}
-          {profile.tags && profile.tags.length > 0 && (
-            <div className="flex gap-1 flex-wrap mt-2">
-              {profile.tags.slice(0, 3).map((tag, index) => (
-                <Badge
-                  key={index}
-                  variant="secondary"
-                  className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0"
-                  data-testid={`tag-${tag}-${profile.id}`}
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          )}
+          {/* Starting Rate & Tags */}
+          <div className="flex items-center gap-2 flex-wrap mt-2">
+            {minRate && (
+              <Badge
+                variant="secondary"
+                className="text-xs px-2 py-0 h-5 bg-primary text-primary-foreground border-0 font-semibold"
+                data-testid={`rate-${profile.id}`}
+              >
+                From ${minRate}/hr
+              </Badge>
+            )}
+            {profile.tags && profile.tags.slice(0, 2).map((tag, index) => (
+              <Badge
+                key={index}
+                variant="secondary"
+                className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0"
+                data-testid={`tag-${tag}-${profile.id}`}
+              >
+                {tag}
+              </Badge>
+            ))}
+          </div>
         </div>
       </div>
     </div>

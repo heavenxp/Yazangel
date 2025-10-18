@@ -228,6 +228,29 @@ export default function ProfileDetail() {
                 </Card>
               )}
 
+              {/* Services Section */}
+              {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-lg mb-4">Services & Rates</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {profile.services.map((service: any, idx: number) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between p-4 rounded-lg bg-card border hover-elevate active-elevate-2 transition-all"
+                          data-testid={`service-${idx}`}
+                        >
+                          <span className="font-medium">{service.name}</span>
+                          <span className="text-lg font-bold text-primary">
+                            ${service.hourlyRate}/hr
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 {allImages.map((img, idx) => (
                   <div
