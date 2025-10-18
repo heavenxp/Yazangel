@@ -48,7 +48,7 @@
 
   --popover-border: 220 8% 92%;
 
-  --primary: 200 100% 50%;
+  --primary: 280 85% 60%;
 
   --primary-foreground: 0 0% 98%;
 
@@ -69,7 +69,7 @@
   --destructive-foreground: 0 0% 98%;
 
   --input: 220 15% 75%;
-  --ring: 340 65% 45%;
+  --ring: 320 75% 55%;
   --chart-1: 340 65% 45%;
   --chart-2: 142 70% 45%;
   --chart-3: 220 80% 50%;
@@ -166,7 +166,7 @@
 
   --popover-border: 220 12% 20%;
 
-  --primary: 200 100% 50%;
+  --primary: 280 85% 60%;
 
   --primary-foreground: 0 0% 98%;
 
@@ -187,7 +187,7 @@
   --destructive-foreground: 0 0% 98%;
 
   --input: 220 15% 35%;
-  --ring: 340 75% 55%;
+  --ring: 320 75% 55%;
   --chart-1: 340 75% 60%;
   --chart-2: 142 65% 50%;
   --chart-3: 220 75% 55%;

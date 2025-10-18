@@ -57,7 +57,7 @@ export default function StoryIcons() {
               <div
                 className={`w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${
                   story.gradient
-                    ? 'bg-gradient-to-tr from-primary via-primary/70 to-exclusive p-0.5'
+                    ? 'bg-gradient-to-tr from-primary via-exclusive to-[hsl(45,100%,55%)] p-0.5'
                     : 'bg-muted'
                 }`}
               >

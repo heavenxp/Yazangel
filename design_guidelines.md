@@ -21,8 +21,8 @@
 - Background: 0 0% 10% (rich dark gray)
 - Surface: 0 0% 14% (elevated dark)
 - Surface Elevated: 0 0% 18% (cards, modals)
-- Primary Brand: 200 100% 50% (yacht blue)
-- Primary Hover: 200 100% 45%
+- Primary Brand: 280 85% 60% (vibrant purple)
+- Primary Hover: 280 85% 55%
 - Text Primary: 0 0% 98%
 - Text Secondary: 0 0% 70%
 - Text Tertiary: 0 0% 50%
@@ -30,15 +30,17 @@
 **Light Mode:**
 - Background: 0 0% 98%
 - Surface: 0 0% 100%
-- Primary Brand: 200 80% 45%
+- Primary Brand: 280 85% 60% (vibrant purple)
 - Text Primary: 0 0% 10%
 - Text Secondary: 0 0% 40%
 
 **Status & Accent Colors:**
 - Online Status: 142 70% 50% (bright green)
 - Offline Status: 0 0% 40% (gray)
-- Verified Badge: 200 100% 50% (blue checkmark)
-- Premium Gold: 45 100% 55%
+- Verified Badge: 280 85% 60% (purple checkmark)
+- Premium Pink: 340 75% 55% (hot pink)
+- Premium Gold: 45 100% 55% (golden yellow)
+- Gradient: Purple → Pink → Gold (Instagram-style)
 - Blur Overlay: 0 0% 0% / 60%
 
 ### B. Typography

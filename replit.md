@@ -12,7 +12,7 @@ Modern Instagram-style escort directory website with dark theme, story-style nav
 - Added Pictures/Reviews tabs system
 - Implemented blurred review previews with subscribe-to-view mechanism
 - Added filter chips for City, Verified, Online status
-- Updated color scheme to yacht blue (hsl(200 100% 50%))
+- Updated color scheme to vibrant purple-pink-gold gradients (Instagram-style)
 - Full mobile-responsive design
 
 **Latest Profile Detail Enhancements**
@@ -169,12 +169,14 @@ npm run dev  # Starts Express + Vite dev server on port 5000
 5. Pages in `client/src/pages/`
 
 ## Color Palette
-- **Primary Brand**: Yacht Blue (hsl(200 100% 50%))
+- **Primary Brand**: Vibrant Purple (hsl(280 85% 60%))
+- **Premium Pink**: Hot Pink (hsl(340 75% 55%))
+- **Premium Gold**: Golden Yellow (hsl(45 100% 55%))
+- **Gradient**: Purple → Pink → Gold (Instagram-style)
 - **Background Dark**: hsl(0 0% 10%)
 - **Surface Dark**: hsl(0 0% 14%)
 - **Online Status**: Green (hsl(142 70% 50%))
 - **Offline Status**: Gray (hsl(0 0% 40%))
-- **Exclusive Gold**: hsl(45 100% 55%)
 
 ## Instagram-Style Components
 
