@@ -390,7 +390,7 @@ export default function ProfileDetail() {
                 ))}
               </div>
 
-              {(profile.contactInfo || profile.phoneNumber || (profile.socialMedia && Object.keys(profile.socialMedia as Record<string, string>).length > 0)) && (
+              {(profile.contactInfo || profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
                 <Card>
                   <CardContent className="p-6 space-y-4">
                     <h3 className="font-semibold text-lg">Contact</h3>
@@ -412,46 +412,49 @@ export default function ProfileDetail() {
                       </a>
                     )}
 
-                    {profile.socialMedia && Object.keys(profile.socialMedia as Record<string, string>).length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-sm font-medium text-muted-foreground">Social Media</p>
-                        <div className="flex gap-3">
-                          {(profile.socialMedia as Record<string, string>).twitter && (
-                            <a
-                              href={(profile.socialMedia as Record<string, string>).twitter}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                              data-testid="link-twitter"
-                            >
-                              <FaTwitter className="w-5 h-5 text-primary" />
-                            </a>
-                          )}
-                          {(profile.socialMedia as Record<string, string>).instagram && (
-                            <a
-                              href={(profile.socialMedia as Record<string, string>).instagram}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                              data-testid="link-instagram"
-                            >
-                              <FaInstagram className="w-5 h-5 text-primary" />
-                            </a>
-                          )}
-                          {(profile.socialMedia as Record<string, string>).onlyfans && (
-                            <a
-                              href={(profile.socialMedia as Record<string, string>).onlyfans}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                              data-testid="link-onlyfans"
-                            >
-                              <SiOnlyfans className="w-5 h-5 text-primary" />
-                            </a>
-                          )}
+                    {profile.socialMedia && typeof profile.socialMedia === 'object' && (() => {
+                      const social = profile.socialMedia as Record<string, string>;
+                      return Object.keys(social).length > 0 ? (
+                        <div className="space-y-2">
+                          <p className="text-sm font-medium text-muted-foreground">Social Media</p>
+                          <div className="flex gap-3">
+                            {social.twitter && (
+                              <a
+                                href={social.twitter}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                                data-testid="link-twitter"
+                              >
+                                <FaTwitter className="w-5 h-5 text-primary" />
+                              </a>
+                            )}
+                            {social.instagram && (
+                              <a
+                                href={social.instagram}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                                data-testid="link-instagram"
+                              >
+                                <FaInstagram className="w-5 h-5 text-primary" />
+                              </a>
+                            )}
+                            {social.onlyfans && (
+                              <a
+                                href={social.onlyfans}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                                data-testid="link-onlyfans"
+                              >
+                                <SiOnlyfans className="w-5 h-5 text-primary" />
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      ) : null;
+                    })()}
                   </CardContent>
                 </Card>
               )}
