@@ -73,7 +73,7 @@ async function seed() {
       isOnline: false,
       isExclusive: false,
       isFeatured: true,
-      tags: ["Model", "Travel", "Events"],
+      tags: ["Travel", "Events", "VIP"],
       services: [
         { name: "Event Appearance", hourlyRate: 600 },
         { name: "Travel Companion", hourlyRate: 1000 },
@@ -221,7 +221,7 @@ async function seed() {
       isOnline: false,
       isExclusive: false,
       isFeatured: false,
-      tags: ["Model", "Social", "Photography"],
+      tags: ["Social", "Photography", "Events"],
       services: [
         { name: "Event Appearance", hourlyRate: 500 },
         { name: "Photoshoot", hourlyRate: 600 },
