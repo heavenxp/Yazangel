@@ -245,67 +245,113 @@ export default function ProfileDetail() {
             </div>
           </div>
 
-          {/* Info Grid - 4 Sections */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            {/* About */}
-            {profile.description && (
-              <Card>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold text-base mb-2">About</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line" data-testid="text-profile-description">
-                    {profile.description}
-                  </p>
-                </CardContent>
-              </Card>
-            )}
+          {/* About - Main Collapsible with nested sections */}
+          <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen} className="mt-4">
+            <CollapsibleTrigger asChild>
+              <Button 
+                variant="outline" 
+                className="w-full justify-between h-auto py-3"
+                data-testid="button-about-toggle"
+              >
+                <span className="font-semibold">About</span>
+                <ChevronDown className={`w-5 h-5 transition-transform ${isAboutOpen ? 'rotate-180' : ''}`} />
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent>
+              <Card className="mt-2">
+                <CardContent className="p-6 space-y-4">
+                  {/* About Description */}
+                  {profile.description && (
+                    <p className="text-muted-foreground leading-relaxed whitespace-pre-line" data-testid="text-profile-description">
+                      {profile.description}
+                    </p>
+                  )}
 
-            {/* Rate */}
-            {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
-              <Card>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold text-base mb-2">Rate</h3>
-                  <div className="space-y-2">
-                    {profile.services.map((service: Service, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between p-2 rounded-lg bg-muted/50"
-                        data-testid={`service-${idx}`}
-                      >
-                        <p className="text-sm font-medium">{service.name}</p>
-                        <p className="text-sm font-bold text-primary">
-                          ${service.hourlyRate}/hr
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+                  {/* Nested Rate Dropdown */}
+                  {profile.services && Array.isArray(profile.services) && profile.services.length > 0 && (
+                    <Collapsible open={isRateOpen} onOpenChange={setIsRateOpen}>
+                      <CollapsibleTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          className="w-full justify-between h-auto py-2 px-3 border"
+                          data-testid="button-rate-toggle"
+                        >
+                          <span className="font-medium text-sm">Rate</span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${isRateOpen ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      
+                      <CollapsibleContent className="mt-2">
+                        <div className="space-y-2 pl-2">
+                          {profile.services.map((service: Service, idx: number) => (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                              data-testid={`service-${idx}`}
+                            >
+                              <p className="text-sm font-medium">{service.name}</p>
+                              <p className="text-sm font-bold text-primary">
+                                ${service.hourlyRate}/hr
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
 
-            {/* Availability */}
-            {profile.availabilitySchedule && (
-              <Card>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold text-base mb-2">Availability</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line" data-testid="text-availability">
-                    {profile.availabilitySchedule}
-                  </p>
-                </CardContent>
-              </Card>
-            )}
+                  {/* Nested Availability Dropdown */}
+                  {profile.availabilitySchedule && (
+                    <Collapsible open={isAvailabilityOpen} onOpenChange={setIsAvailabilityOpen}>
+                      <CollapsibleTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          className="w-full justify-between h-auto py-2 px-3 border"
+                          data-testid="button-availability-toggle"
+                        >
+                          <span className="font-medium text-sm">Availability</span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${isAvailabilityOpen ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      
+                      <CollapsibleContent className="mt-2">
+                        <div className="pl-2">
+                          <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line" data-testid="text-availability">
+                            {profile.availabilitySchedule}
+                          </p>
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
 
-            {/* Policy */}
-            {profile.policy && (
-              <Card>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold text-base mb-2">Policy</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line" data-testid="text-policy">
-                    {profile.policy}
-                  </p>
+                  {/* Nested Policy Dropdown */}
+                  {profile.policy && (
+                    <Collapsible open={isPolicyOpen} onOpenChange={setIsPolicyOpen}>
+                      <CollapsibleTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          className="w-full justify-between h-auto py-2 px-3 border"
+                          data-testid="button-policy-toggle"
+                        >
+                          <span className="font-medium text-sm">Policy</span>
+                          <ChevronDown className={`w-4 h-4 transition-transform ${isPolicyOpen ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      
+                      <CollapsibleContent className="mt-2">
+                        <div className="pl-2">
+                          <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line" data-testid="text-policy">
+                            {profile.policy}
+                          </p>
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
                 </CardContent>
               </Card>
-            )}
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
 
           {profile.reviewCount > 0 && (
             <div className="flex items-center gap-2 mt-4">
