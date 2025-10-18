@@ -7,15 +7,20 @@ interface InstagramProfileCardProps {
 }
 
 export default function InstagramProfileCard({ profile }: InstagramProfileCardProps) {
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
     window.location.href = `/profile/${profile.id}`;
   };
 
   return (
     <div
       onClick={handleClick}
-      className="group overflow-hidden hover-elevate active-elevate-2 transition-all cursor-pointer rounded-lg border bg-card"
+      onTouchEnd={handleClick}
+      role="button"
+      tabIndex={0}
+      className="group overflow-hidden hover-elevate active-elevate-2 transition-all cursor-pointer rounded-lg border bg-card touch-manipulation"
       data-testid={`card-profile-${profile.id}`}
+      style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div className="relative aspect-square overflow-hidden">
         <img
