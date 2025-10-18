@@ -469,49 +469,46 @@ export default function ProfileDetail() {
                         </>
                       )}
 
-                      {profile.socialMedia && typeof profile.socialMedia === 'object' && (() => {
-                        const social = profile.socialMedia as Record<string, string>;
-                        return (
-                          <>
-                            {social.twitter && (
-                              <a
-                                href={social.twitter}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                                data-testid="link-twitter"
-                                title="Twitter"
-                              >
-                                <FaTwitter className="w-5 h-5 text-primary" />
-                              </a>
-                            )}
-                            {social.instagram && (
-                              <a
-                                href={social.instagram}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                                data-testid="link-instagram"
-                                title="Instagram"
-                              >
-                                <FaInstagram className="w-5 h-5 text-primary" />
-                              </a>
-                            )}
-                            {social.onlyfans && (
-                              <a
-                                href={social.onlyfans}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
-                                data-testid="link-onlyfans"
-                                title="OnlyFans"
-                              >
-                                <SiOnlyfans className="w-5 h-5 text-primary" />
-                              </a>
-                            )}
-                          </>
-                        );
-                      })()}
+                      {profile.socialMedia && typeof profile.socialMedia === 'object' && (
+                        <>
+                          {(profile.socialMedia as any).twitter && (
+                            <a
+                              href={(profile.socialMedia as any).twitter}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-twitter"
+                              title="Twitter"
+                            >
+                              <FaTwitter className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                          {(profile.socialMedia as any).instagram && (
+                            <a
+                              href={(profile.socialMedia as any).instagram}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-instagram"
+                              title="Instagram"
+                            >
+                              <FaInstagram className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                          {(profile.socialMedia as any).onlyfans && (
+                            <a
+                              href={(profile.socialMedia as any).onlyfans}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-onlyfans"
+                              title="OnlyFans"
+                            >
+                              <SiOnlyfans className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                        </>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
