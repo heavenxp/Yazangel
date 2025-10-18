@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import YachtingHeader from "@/components/YachtingHeader";
 import StoryIcons from "@/components/StoryIcons";
 import FilterChips from "@/components/FilterChips";
+import AdvancedFilters, { type FilterState } from "@/components/AdvancedFilters";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,6 +13,20 @@ export default function YachtingHome() {
   const [selectedCity, setSelectedCity] = useState("");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
+  const [advancedFilters, setAdvancedFilters] = useState<FilterState>({
+    ageMin: "",
+    ageMax: "",
+    height: "",
+    bodyType: "",
+    ethnicity: "",
+    hairColor: "",
+    eyeColor: "",
+    piercings: "",
+    tattoos: "",
+    smokes: "",
+    drinks: "",
+    education: "",
+  });
 
   const { data: profiles = [], isLoading, error } = useQuery<Profile[]>({
     queryKey: ['/api/profiles'],
@@ -20,26 +35,69 @@ export default function YachtingHome() {
   const cities = Array.from(new Set(profiles.map(p => p.city))).sort();
 
   const filteredProfiles = profiles.filter(profile => {
+    // Basic filters
     if (selectedCity && profile.city !== selectedCity) return false;
     if (verifiedOnly && !profile.rating) return false;
     if (onlineOnly && !profile.isOnline) return false;
     if (profile.isExclusive) return false;
+
+    // Advanced filters
+    if (advancedFilters.ageMin && profile.age && profile.age < parseInt(advancedFilters.ageMin)) return false;
+    if (advancedFilters.ageMax && profile.age && profile.age > parseInt(advancedFilters.ageMax)) return false;
+    if (advancedFilters.bodyType && profile.bodyType !== advancedFilters.bodyType) return false;
+    if (advancedFilters.ethnicity && profile.ethnicity !== advancedFilters.ethnicity) return false;
+    if (advancedFilters.hairColor && profile.hairColor !== advancedFilters.hairColor) return false;
+    if (advancedFilters.eyeColor && profile.eyeColor !== advancedFilters.eyeColor) return false;
+    if (advancedFilters.piercings && profile.piercings !== advancedFilters.piercings) return false;
+    if (advancedFilters.tattoos && profile.tattoos !== advancedFilters.tattoos) return false;
+    if (advancedFilters.smokes && profile.smokes !== advancedFilters.smokes) return false;
+    if (advancedFilters.drinks && profile.drinks !== advancedFilters.drinks) return false;
+    if (advancedFilters.education && profile.education !== advancedFilters.education) return false;
+
     return true;
   });
+
+  const clearAdvancedFilters = () => {
+    setAdvancedFilters({
+      ageMin: "",
+      ageMax: "",
+      height: "",
+      bodyType: "",
+      ethnicity: "",
+      hairColor: "",
+      eyeColor: "",
+      piercings: "",
+      tattoos: "",
+      smokes: "",
+      drinks: "",
+      education: "",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <YachtingHeader />
       <StoryIcons />
-      <FilterChips
-        selectedCity={selectedCity}
-        onCityChange={setSelectedCity}
-        verifiedOnly={verifiedOnly}
-        onVerifiedChange={setVerifiedOnly}
-        onlineOnly={onlineOnly}
-        onOnlineChange={setOnlineOnly}
-        cities={cities}
-      />
+      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center gap-3">
+            <FilterChips
+              selectedCity={selectedCity}
+              onCityChange={setSelectedCity}
+              verifiedOnly={verifiedOnly}
+              onVerifiedChange={setVerifiedOnly}
+              onlineOnly={onlineOnly}
+              onOnlineChange={setOnlineOnly}
+              cities={cities}
+            />
+            <AdvancedFilters
+              filters={advancedFilters}
+              onFiltersChange={setAdvancedFilters}
+              onClearAll={clearAdvancedFilters}
+            />
+          </div>
+        </div>
+      </div>
 
       <div className="container mx-auto px-4 py-6">
         {isLoading ? (
