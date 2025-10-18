@@ -83,6 +83,12 @@ async function seed() {
       ],
       category: "vip",
       contactInfo: "Contact through booking",
+      phoneNumber: "+1 (555) 123-4567",
+      socialMedia: {
+        twitter: "https://twitter.com/sophia_vip",
+        instagram: "https://instagram.com/sophia.elite",
+        onlyfans: "https://onlyfans.com/sophia_exclusive"
+      },
       rating: 4.9,
       reviewCount: 18,
       viewCount: 5621,
@@ -120,6 +126,11 @@ async function seed() {
       ],
       category: "standard",
       contactInfo: "Message for availability",
+      phoneNumber: "+1 (555) 234-5678",
+      socialMedia: {
+        instagram: "https://instagram.com/emma.art",
+        twitter: "https://twitter.com/emma_nyc"
+      },
       rating: 4.7,
       reviewCount: 8,
       viewCount: 1832,
@@ -159,6 +170,12 @@ async function seed() {
       ],
       category: "exclusive",
       contactInfo: "Verified members only",
+      phoneNumber: "+1 (555) 345-6789",
+      socialMedia: {
+        instagram: "https://instagram.com/olivia.vip",
+        twitter: "https://twitter.com/olivia_exclusive",
+        onlyfans: "https://onlyfans.com/olivia_elite"
+      },
       rating: 5.0,
       reviewCount: 24,
       viewCount: 8942,
@@ -196,6 +213,11 @@ async function seed() {
       ],
       category: "premium",
       contactInfo: "Available now",
+      phoneNumber: "+1 (305) 456-7890",
+      socialMedia: {
+        instagram: "https://instagram.com/mia.miami",
+        onlyfans: "https://onlyfans.com/mia_fun"
+      },
       rating: 4.6,
       reviewCount: 15,
       viewCount: 3201,

@@ -18,7 +18,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone } from "lucide-react";
+import { FaTwitter, FaInstagram } from "react-icons/fa";
+import { SiOnlyfans } from "react-icons/si";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
@@ -388,13 +390,68 @@ export default function ProfileDetail() {
                 ))}
               </div>
 
-              {profile.contactInfo && (
+              {(profile.contactInfo || profile.phoneNumber || (profile.socialMedia && Object.keys(profile.socialMedia as Record<string, string>).length > 0)) && (
                 <Card>
-                  <CardContent className="p-6">
-                    <h3 className="font-semibold text-lg mb-2">Contact</h3>
-                    <p className="text-muted-foreground" data-testid="text-contact-info">
-                      {profile.contactInfo}
-                    </p>
+                  <CardContent className="p-6 space-y-4">
+                    <h3 className="font-semibold text-lg">Contact</h3>
+                    
+                    {profile.contactInfo && (
+                      <p className="text-muted-foreground" data-testid="text-contact-info">
+                        {profile.contactInfo}
+                      </p>
+                    )}
+
+                    {profile.phoneNumber && (
+                      <a 
+                        href={`tel:${profile.phoneNumber}`}
+                        className="flex items-center gap-2 text-primary hover:underline"
+                        data-testid="link-phone"
+                      >
+                        <Phone className="w-4 h-4" />
+                        <span>{profile.phoneNumber}</span>
+                      </a>
+                    )}
+
+                    {profile.socialMedia && Object.keys(profile.socialMedia as Record<string, string>).length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-muted-foreground">Social Media</p>
+                        <div className="flex gap-3">
+                          {(profile.socialMedia as Record<string, string>).twitter && (
+                            <a
+                              href={(profile.socialMedia as Record<string, string>).twitter}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-twitter"
+                            >
+                              <FaTwitter className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                          {(profile.socialMedia as Record<string, string>).instagram && (
+                            <a
+                              href={(profile.socialMedia as Record<string, string>).instagram}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-instagram"
+                            >
+                              <FaInstagram className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                          {(profile.socialMedia as Record<string, string>).onlyfans && (
+                            <a
+                              href={(profile.socialMedia as Record<string, string>).onlyfans}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                              data-testid="link-onlyfans"
+                            >
+                              <SiOnlyfans className="w-5 h-5 text-primary" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}

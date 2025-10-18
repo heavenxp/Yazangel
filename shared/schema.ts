@@ -68,6 +68,8 @@ export const profiles = pgTable("profiles", {
   services: jsonb("services").default(sql`'[]'::jsonb`).notNull(), // [{ name: "GF Experience", hourlyRate: 500 }]
   category: varchar("category", { length: 100 }),
   contactInfo: text("contact_info"),
+  phoneNumber: varchar("phone_number", { length: 50 }),
+  socialMedia: jsonb("social_media").default(sql`'{}'::jsonb`).notNull(), // { twitter: "url", instagram: "url", onlyfans: "url" }
   rating: real("rating").default(0).notNull(),
   reviewCount: integer("review_count").default(0).notNull(),
   viewCount: integer("view_count").default(0).notNull(),
