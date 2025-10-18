@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
@@ -401,23 +401,32 @@ export default function ProfileDetail() {
                       </p>
                     )}
 
-                    {profile.phoneNumber && (
-                      <a 
-                        href={`tel:${profile.phoneNumber}`}
-                        className="flex items-center gap-2 text-primary hover:underline"
-                        data-testid="link-phone"
-                      >
-                        <Phone className="w-4 h-4" />
-                        <span>{profile.phoneNumber}</span>
-                      </a>
-                    )}
+                    <div className="flex gap-3">
+                      {profile.phoneNumber && (
+                        <>
+                          <a 
+                            href={`tel:${profile.phoneNumber}`}
+                            className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                            data-testid="link-phone"
+                            title="Call"
+                          >
+                            <Phone className="w-5 h-5 text-primary" />
+                          </a>
+                          <a 
+                            href={`sms:${profile.phoneNumber}`}
+                            className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
+                            data-testid="link-message"
+                            title="Text Message"
+                          >
+                            <MessageSquareText className="w-5 h-5 text-primary" />
+                          </a>
+                        </>
+                      )}
 
-                    {profile.socialMedia && typeof profile.socialMedia === 'object' && (() => {
-                      const social = profile.socialMedia as Record<string, string>;
-                      return Object.keys(social).length > 0 ? (
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">Social Media</p>
-                          <div className="flex gap-3">
+                      {profile.socialMedia && typeof profile.socialMedia === 'object' && (() => {
+                        const social = profile.socialMedia as Record<string, string>;
+                        return (
+                          <>
                             {social.twitter && (
                               <a
                                 href={social.twitter}
@@ -425,6 +434,7 @@ export default function ProfileDetail() {
                                 rel="noopener noreferrer"
                                 className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
                                 data-testid="link-twitter"
+                                title="Twitter"
                               >
                                 <FaTwitter className="w-5 h-5 text-primary" />
                               </a>
@@ -436,6 +446,7 @@ export default function ProfileDetail() {
                                 rel="noopener noreferrer"
                                 className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
                                 data-testid="link-instagram"
+                                title="Instagram"
                               >
                                 <FaInstagram className="w-5 h-5 text-primary" />
                               </a>
@@ -447,14 +458,15 @@ export default function ProfileDetail() {
                                 rel="noopener noreferrer"
                                 className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-colors"
                                 data-testid="link-onlyfans"
+                                title="OnlyFans"
                               >
                                 <SiOnlyfans className="w-5 h-5 text-primary" />
                               </a>
                             )}
-                          </div>
-                        </div>
-                      ) : null;
-                    })()}
+                          </>
+                        );
+                      })()}
+                    </div>
                   </CardContent>
                 </Card>
               )}
