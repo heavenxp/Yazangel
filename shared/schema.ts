@@ -61,6 +61,8 @@ export const profiles = pgTable("profiles", {
   imageUrl: text("image_url").notNull(),
   galleryImages: text("gallery_images").array().default(sql`ARRAY[]::text[]`).notNull(),
   availability: varchar("availability", { length: 50 }).notNull().default('unavailable'), // 'available_now', 'available_tonight', 'unavailable'
+  availabilitySchedule: text("availability_schedule"), // Detailed schedule/hours
+  policy: text("policy"), // Rules, requirements, terms
   isOnline: boolean("is_online").default(false).notNull(),
   isExclusive: boolean("is_exclusive").default(false).notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(),
