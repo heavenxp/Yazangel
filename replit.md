@@ -15,6 +15,15 @@ Modern Instagram-style escort directory website with dark theme, story-style nav
 - Updated color scheme to yacht blue (hsl(200 100% 50%))
 - Full mobile-responsive design
 
+**Profile Detail Page Enhancements**
+- Added collapsible About section with 150-character preview and "Read More" button
+- Converted Services to collapsible Rate section showing starting rate with "See All Services" dropdown
+- Removed physical attributes (Travel/Adventure/Languages)
+- Added Verification Status badge (Verified with green check / Unverified with X)
+- Implemented Follow and Message action buttons (placeholder functionality)
+- Circular 80x80px avatar with yacht blue border
+- Blurred photo gallery with "Unlock Photos" button for non-verified users
+
 ## Design Philosophy
 **Instagram-Shop Aesthetic**
 - Clean, minimal interface focused on visual content
