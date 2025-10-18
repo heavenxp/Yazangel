@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
@@ -43,6 +43,48 @@ export default function ProfileDetail() {
 
   const { data: reviews = [], isLoading: isReviewsLoading } = useQuery<(Review & { user?: User })[]>({
     queryKey: [`/api/profiles/${id}/reviews`],
+  });
+
+  const { data: favoriteData } = useQuery<{ isFavorite: boolean }>({
+    queryKey: [`/api/favorites/check/${id}`],
+    enabled: isAuthenticated,
+  });
+
+  const isFavorite = favoriteData?.isFavorite ?? false;
+
+  const favoriteMutation = useMutation({
+    mutationFn: async (action: 'add' | 'remove') => {
+      if (action === 'remove') {
+        return await apiRequest('DELETE', `/api/favorites/${id}`);
+      } else {
+        return await apiRequest('POST', `/api/favorites/${id}`);
+      }
+    },
+    onSuccess: (_data, action) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/favorites/check/${id}`] });
+      toast({
+        title: action === 'add' ? "Added" : "Removed",
+        description: action === 'add' ? "Added to favorites" : "Removed from favorites",
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Login Required",
+          description: "Please log in to favorite profiles",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to update favorites",
+        variant: "destructive",
+      });
+    },
   });
 
   const reviewMutation = useMutation({
@@ -205,23 +247,17 @@ export default function ProfileDetail() {
                 </div>
               )}
 
-              {/* Verification Status and View Count */}
-              <div className="flex gap-2 flex-wrap mb-2">
-                {profile.isExclusive ? (
-                  <Badge className="bg-online/20 text-online border border-online/30 gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    Verified
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary" className="gap-1">
-                    <XCircle className="w-3 h-3" />
-                    Unverified
-                  </Badge>
+              {/* Verification Status and Message Count */}
+              <div className="flex gap-2 flex-wrap mb-2 items-center">
+                {profile.isExclusive && (
+                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary shadow-sm" title="Verified" data-testid="verified-icon">
+                    <CheckCircle className="w-4 h-4 text-white" />
+                  </div>
                 )}
                 {profile.viewCount > 0 && (
-                  <Badge variant="secondary" className="gap-1">
-                    <Eye className="w-3 h-3" />
-                    {profile.viewCount.toLocaleString()} views
+                  <Badge variant="secondary" className="gap-1" data-testid="messages-count">
+                    <Mail className="w-3 h-3" />
+                    {profile.viewCount.toLocaleString()}
                   </Badge>
                 )}
               </div>
@@ -665,15 +701,39 @@ export default function ProfileDetail() {
           >
             <MessageCircle className="w-5 h-5" />
           </Button>
-          <Button
-            size="icon"
-            variant="outline"
-            className="w-14 h-14 rounded-full shadow-lg bg-background"
-            onClick={() => toast({ title: "Follow feature coming soon!" })}
-            data-testid="fab-follow"
-          >
-            <UserPlus className="w-5 h-5" />
-          </Button>
+          {isAuthenticated && (
+            <Button
+              size="icon"
+              variant="outline"
+              className={`w-14 h-14 rounded-full shadow-lg ${
+                isFavorite ? 'bg-primary text-primary-foreground border-primary' : 'bg-background'
+              }`}
+              onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
+              disabled={favoriteMutation.isPending}
+              data-testid="fab-favorite"
+            >
+              <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+            </Button>
+          )}
+          {!isAuthenticated && (
+            <Button
+              size="icon"
+              variant="outline"
+              className="w-14 h-14 rounded-full shadow-lg bg-background"
+              onClick={() => {
+                toast({
+                  title: "Login Required",
+                  description: "Please log in to favorite profiles",
+                });
+                setTimeout(() => {
+                  window.location.href = "/api/login";
+                }, 500);
+              }}
+              data-testid="fab-favorite-login"
+            >
+              <Heart className="w-5 h-5" />
+            </Button>
+          )}
         </div>
 
         {/* Lightbox Modal */}

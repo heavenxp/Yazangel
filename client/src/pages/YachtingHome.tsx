@@ -41,7 +41,6 @@ export default function YachtingHome() {
     if (selectedCity && profile.city !== selectedCity) return false;
     if (verifiedOnly && !profile.rating) return false;
     if (onlineOnly && !profile.isOnline) return false;
-    if (profile.isExclusive) return false;
 
     // Advanced filters
     if (advancedFilters.ageMin && profile.age && profile.age < parseInt(advancedFilters.ageMin)) return false;

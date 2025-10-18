@@ -4,6 +4,7 @@ import {
   profiles,
   reviews,
   verificationRequests,
+  favorites,
   type User,
   type UpsertUser,
   type Profile,
@@ -41,6 +42,12 @@ export interface IStorage {
     id: string,
     data: Partial<VerificationRequest>
   ): Promise<VerificationRequest | undefined>;
+  
+  // Favorite operations
+  addFavorite(userId: string, profileId: string): Promise<void>;
+  removeFavorite(userId: string, profileId: string): Promise<void>;
+  isFavorite(userId: string, profileId: string): Promise<boolean>;
+  getUserFavorites(userId: string): Promise<string[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -191,6 +198,41 @@ export class DatabaseStorage implements IStorage {
     }
     
     return request;
+  }
+
+  // Favorite operations
+  async addFavorite(userId: string, profileId: string): Promise<void> {
+    await db.insert(favorites).values({ userId, profileId });
+  }
+
+  async removeFavorite(userId: string, profileId: string): Promise<void> {
+    await db.delete(favorites).where(
+      and(
+        eq(favorites.userId, userId),
+        eq(favorites.profileId, profileId)
+      )
+    );
+  }
+
+  async isFavorite(userId: string, profileId: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(favorites)
+      .where(
+        and(
+          eq(favorites.userId, userId),
+          eq(favorites.profileId, profileId)
+        )
+      );
+    return !!result;
+  }
+
+  async getUserFavorites(userId: string): Promise<string[]> {
+    const results = await db
+      .select({ profileId: favorites.profileId })
+      .from(favorites)
+      .where(eq(favorites.userId, userId));
+    return results.map(r => r.profileId);
   }
 }
 

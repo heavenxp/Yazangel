@@ -205,6 +205,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Favorite routes
+  app.post('/api/favorites/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      await storage.addFavorite(userId, profileId);
+      res.status(201).json({ message: "Added to favorites" });
+    } catch (error) {
+      console.error("Error adding favorite:", error);
+      res.status(500).json({ message: "Failed to add favorite" });
+    }
+  });
+
+  app.delete('/api/favorites/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      await storage.removeFavorite(userId, profileId);
+      res.json({ message: "Removed from favorites" });
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+      res.status(500).json({ message: "Failed to remove favorite" });
+    }
+  });
+
+  app.get('/api/favorites/check/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      const isFav = await storage.isFavorite(userId, profileId);
+      res.json({ isFavorite: isFav });
+    } catch (error) {
+      console.error("Error checking favorite:", error);
+      res.status(500).json({ message: "Failed to check favorite" });
+    }
+  });
+
+  app.get('/api/favorites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favoriteIds = await storage.getUserFavorites(userId);
+      res.json(favoriteIds);
+    } catch (error) {
+      console.error("Error fetching favorites:", error);
+      res.status(500).json({ message: "Failed to fetch favorites" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

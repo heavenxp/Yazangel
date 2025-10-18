@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Crown, Eye } from "lucide-react";
+import { MapPin, Crown, Mail, CheckCircle } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 interface InstagramProfileCardProps {
@@ -50,12 +50,12 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
           }`} data-testid={`status-${profile.id}`} />
         </div>
 
-        {/* Exclusive badge */}
+        {/* Verified checkmark */}
         {profile.isExclusive && (
-          <div className="absolute top-2 left-2 pointer-events-none">
-            <Badge className="bg-exclusive text-black border-0 gap-1 text-xs">
-              <Crown className="w-3 h-3" />
-            </Badge>
+          <div className="absolute top-2 left-2 z-10 pointer-events-none" data-testid={`verified-${profile.id}`}>
+            <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary shadow-lg">
+              <CheckCircle className="w-4 h-4 text-white" />
+            </div>
           </div>
         )}
         
@@ -88,9 +88,9 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
               <Badge
                 variant="secondary"
                 className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0 gap-1"
-                data-testid={`views-${profile.id}`}
+                data-testid={`messages-${profile.id}`}
               >
-                <Eye className="w-3 h-3" />
+                <Mail className="w-3 h-3" />
                 {profile.viewCount > 1000 ? `${(profile.viewCount / 1000).toFixed(1)}k` : profile.viewCount}
               </Badge>
             )}
