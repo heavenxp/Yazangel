@@ -4,6 +4,15 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Availability & Policy Sections Completed** ✅
+- Added `availabilitySchedule` and `policy` fields to all 8 sample profiles
+- Both sections display in collapsible format below photo gallery
+- Sections only render if profile has corresponding data
+- Schedule and policy text preserve newline formatting
+- Default collapsed state with expand-on-click interaction
+- Located in Pictures/Album tab after About and Rate sections
+- E2E tested and verified working correctly
+
 **Rating Display & Escort Tag Terminology** ⭐
 - Replaced message/mail icon with star rating on profile cards
 - Star icon appears to the right of tag badges
