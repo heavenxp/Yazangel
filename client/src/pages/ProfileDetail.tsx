@@ -167,15 +167,6 @@ export default function ProfileDetail() {
     );
   }
 
-  if (profile.isExclusive && (!isAuthenticated || !user?.isVerified)) {
-    return (
-      <div className="min-h-screen bg-background">
-        <YachtingHeader />
-        <VerificationGate />
-      </div>
-    );
-  }
-
   const allImages = [profile.imageUrl, ...profile.galleryImages];
 
   const getMinRate = () => {
