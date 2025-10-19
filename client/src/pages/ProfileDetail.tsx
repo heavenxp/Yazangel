@@ -270,14 +270,14 @@ export default function ProfileDetail() {
             </div>
 
             {/* Stats Row - Follow | Per Hour | Rating */}
-            <div className="flex items-center justify-center gap-8 text-center">
+            <div className="flex items-start justify-center gap-8 text-center">
               {/* Follow button */}
               <div>
                 {isAuthenticated ? (
                   <button
                     onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
                     disabled={favoriteMutation.isPending}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1.5"
+                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-0.5"
                     data-testid="button-favorite-toggle"
                   >
                     <Heart className={`w-6 h-6 ${isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
@@ -293,7 +293,7 @@ export default function ProfileDetail() {
                         window.location.href = "/api/login";
                       }, 500);
                     }}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1.5"
+                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-0.5"
                     data-testid="button-favorite-login"
                   >
                     <Heart className="w-6 h-6 text-muted-foreground" />
