@@ -46,6 +46,12 @@ async function seed() {
       ],
       category: "premium",
       contactInfo: "Available via platform messaging",
+      phoneNumber: "+1 (305) 111-2233",
+      socialMedia: {
+        instagram: "https://instagram.com/sofia.miami",
+        twitter: "https://twitter.com/sofia_luxury",
+        onlyfans: "https://onlyfans.com/sofia_premium"
+      },
       rating: 4.8,
       reviewCount: 12,
       viewCount: 2453,
@@ -269,6 +275,11 @@ async function seed() {
       ],
       category: "standard",
       contactInfo: "Book in advance",
+      phoneNumber: "+1 (323) 654-9870",
+      socialMedia: {
+        instagram: "https://instagram.com/ava.model",
+        twitter: "https://twitter.com/ava_la"
+      },
       rating: 4.8,
       reviewCount: 20,
       viewCount: 4782,
@@ -308,6 +319,11 @@ async function seed() {
       ],
       category: "exclusive",
       contactInfo: "Verified only",
+      phoneNumber: "+1 (212) 987-6543",
+      socialMedia: {
+        instagram: "https://instagram.com/charlotte.nyc",
+        onlyfans: "https://onlyfans.com/charlotte_vip"
+      },
       rating: 4.9,
       reviewCount: 16,
       viewCount: 6210,
@@ -347,6 +363,12 @@ async function seed() {
       ],
       category: "premium",
       contactInfo: "Message me",
+      phoneNumber: "+1 (415) 333-7788",
+      socialMedia: {
+        instagram: "https://instagram.com/amelia.travels",
+        twitter: "https://twitter.com/amelia_adventure",
+        onlyfans: "https://onlyfans.com/amelia_explorer"
+      },
       rating: 4.7,
       reviewCount: 11,
       viewCount: 2891,
