@@ -109,6 +109,16 @@ export const favorites = pgTable("favorites", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Stories table - Instagram-style stories
+export const stories = pgTable("stories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
+  mediaUrl: text("media_url").notNull(),
+  mediaType: varchar("media_type", { length: 20 }).notNull().default('image'), // 'image' or 'video'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
@@ -117,6 +127,7 @@ export const usersRelations = relations(users, ({ many }) => ({
 
 export const profilesRelations = relations(profiles, ({ many }) => ({
   reviews: many(reviews),
+  stories: many(stories),
 }));
 
 export const reviewsRelations = relations(reviews, ({ one }) => ({
@@ -184,4 +195,11 @@ export const insertVerificationRequestSchema = createInsertSchema(verificationRe
   rejectionReason: true,
   reviewedBy: true,
   reviewedAt: true,
+});
+
+export type Story = typeof stories.$inferSelect;
+export type InsertStory = typeof stories.$inferInsert;
+export const insertStorySchema = createInsertSchema(stories).omit({
+  id: true,
+  createdAt: true,
 });
