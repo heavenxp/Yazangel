@@ -95,14 +95,13 @@ export default function AdvancedFilters({
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button
-          variant="outline"
-          className="gap-2"
+          className="gap-2 bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 hover:from-purple-700 hover:via-pink-600 hover:to-purple-700 border-0"
           data-testid="button-advanced-filters"
         >
           <SlidersHorizontal className="w-4 h-4" />
           Filters
           {activeFilterCount > 0 && (
-            <Badge variant="default" className="ml-1 rounded-full px-2">
+            <Badge variant="secondary" className="ml-1 rounded-full px-2 bg-white/20">
               {activeFilterCount}
             </Badge>
           )}
