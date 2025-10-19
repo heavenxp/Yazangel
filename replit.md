@@ -4,6 +4,14 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Location Filters Moved to Advanced Filters** 🗺️
+- Removed city selector from basic filter chips
+- Added dedicated "Location" section in Advanced Filters panel
+- Three-tier location filtering: Country → State → City
+- Added `country` field to profiles database schema
+- Clean filter chip layout: Trending, Verified, Online only
+- All location filtering now consolidated in Advanced Filters
+
 **Complete Favorites System** ⭐
 - Heart/favorite button on profile detail pages (bottom-right FAB)
 - "Favorites" menu item in user dropdown navigation
@@ -39,12 +47,11 @@ Modern Instagram-style escort directory website with dark theme, story-style nav
 - Instagram-style profile cards with overlay info
 - Pictures/Reviews tabs system
 - Blurred review previews with subscribe mechanism
-- Filter chips for City, Verified, Online status
 - Vibrant purple-pink-gold gradients
 - Full mobile-responsive design
 - Lightbox gallery viewer with navigation
 - Share functionality
-- Advanced filtering system
+- Advanced filtering system with age, body type, ethnicity, etc.
 
 ## Design Philosophy
 **Instagram-Shop Aesthetic**
@@ -125,7 +132,7 @@ Modern Instagram-style escort directory website with dark theme, story-style nav
 
 ### Profiles
 - id, name, **age**, tagline, description
-- location, city, state
+- location, **country**, **state**, **city**
 - imageUrl, galleryImages[]
 - availability, **isOnline**, isExclusive, **isFeatured**
 - **tags[]** (e.g., "GFE", "Dinner", "Travel")
@@ -197,7 +204,16 @@ Circular icons with gradient borders for Featured and Exclusive sections. Click 
 - Hover scale effect
 
 ### Filter Chips
-Pill-shaped filter buttons for City, Verified, Online. Active state highlighted.
+- Basic filters: Trending, Verified, Online (pill-shaped buttons)
+- Active state highlighted
+- Active filter count badge
+
+### Advanced Filters
+- Sheet/drawer that slides from right
+- Location section: Country, State, City selectors
+- Physical attributes: Age range, body type, ethnicity, hair/eye color
+- Lifestyle: Piercings, tattoos, smoking, drinking, education
+- Clear all filters option
 
 ### Tabs System
 Pictures tab shows grid, Reviews tab shows blurred previews with subscribe banner.
