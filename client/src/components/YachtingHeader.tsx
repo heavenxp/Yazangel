@@ -38,7 +38,7 @@ export default function YachtingHeader() {
           {/* Logo */}
           <div className="flex items-center gap-4">
             <h1 className="text-xl font-bold bg-gradient-to-r from-primary via-pink-500 to-yellow-400 bg-clip-text text-transparent" data-testid="logo-yachting">
-              yachtingbabes.com
+              YACHTINGBABES
             </h1>
           </div>
 
