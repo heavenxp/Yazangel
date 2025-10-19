@@ -14,6 +14,7 @@ import Admin from "@/pages/Admin";
 import Reviews from "@/pages/Reviews";
 import Favorites from "@/pages/Favorites";
 import Login from "@/pages/Login";
+import Signup from "@/pages/Signup";
 import Contact from "@/pages/Contact";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
       {/* Public routes - accessible to everyone */}
       <Route path="/" component={YachtingHome} />
       <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
       <Route path="/contact" component={Contact} />
       <Route path="/profile/:id" component={ProfileDetail} />
       
