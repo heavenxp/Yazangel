@@ -12,10 +12,11 @@ Modern Instagram-style escort directory website with dark theme, story-style nav
 - Image counter in top-right (e.g., "1 / 5")
 - Touch-enabled swipe gestures on mobile
 - Carousel controls visible to all users (photos blurred until verified)
-- **Image Size Filter:** Toggle between 1x1 (single carousel) and 2x2 (grid) layouts
-- 1x1 mode: Single-image carousel with arrows/dots navigation
-- 2x2 mode: 2-column grid showing all images at once
-- Compact pill-shaped filter buttons next to Album/Reviews tabs
+- **Image Layout Filter:** Dropdown menu next to Album/Reviews tabs
+- Filter icon button (LayoutGrid) opens dropdown with two options
+- "Single View": One-by-one carousel with arrows/dots navigation
+- "Grid View": 2-column grid showing all images at once
+- Active option indicated with checkmark
 - Tip button redesigned with see-through/transparent outline style
 - Tip button: transparent background with purple border, subtle hover effect
 

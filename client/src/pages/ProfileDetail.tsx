@@ -18,7 +18,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight, LayoutGrid, Grid2x2, SquareIcon } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import useEmblaCarousel from "embla-carousel-react";
@@ -395,31 +396,39 @@ export default function ProfileDetail() {
               </TabsTrigger>
             </TabsList>
             
-            {/* Image Size Filter - Compact pill style */}
-            <div className="flex gap-1.5">
-              <button
-                className={`h-7 px-3 text-xs rounded-full transition-colors ${
-                  imageSize === 'standard' 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'bg-muted hover:bg-muted/80'
-                }`}
-                onClick={() => setImageSize('standard')}
-                data-testid="button-size-standard"
-              >
-                1x1
-              </button>
-              <button
-                className={`h-7 px-3 text-xs rounded-full transition-colors ${
-                  imageSize === 'large' 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'bg-muted hover:bg-muted/80'
-                }`}
-                onClick={() => setImageSize('large')}
-                data-testid="button-size-large"
-              >
-                2x2
-              </button>
-            </div>
+            {/* Image Layout Filter - Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="h-9 w-9"
+                  data-testid="button-layout-filter"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem 
+                  onClick={() => setImageSize('standard')}
+                  data-testid="menu-size-standard"
+                  className="cursor-pointer"
+                >
+                  <SquareIcon className="w-4 h-4 mr-2" />
+                  <span>Single View</span>
+                  {imageSize === 'standard' && <CheckCircle className="w-4 h-4 ml-auto text-primary" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => setImageSize('large')}
+                  data-testid="menu-size-large"
+                  className="cursor-pointer"
+                >
+                  <Grid2x2 className="w-4 h-4 mr-2" />
+                  <span>Grid View</span>
+                  {imageSize === 'large' && <CheckCircle className="w-4 h-4 ml-auto text-primary" />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {/* Pictures Tab */}
