@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { TrendingUp, ShieldCheck, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
 
 interface FilterChipsProps {
   verifiedOnly: boolean;
@@ -19,23 +20,39 @@ export default function FilterChips({
   trendingOnly,
   onTrendingChange,
 }: FilterChipsProps) {
-  const handleTrendingClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onTrendingChange(!trendingOnly);
-  };
+  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
+  const touchMoveThreshold = 5; // Small threshold for filter chips
 
-  const handleVerifiedClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onVerifiedChange(!verifiedOnly);
-  };
+  const createTouchHandlers = (onChange: (value: boolean) => void, currentValue: boolean) => ({
+    onTouchStart: (e: React.TouchEvent) => {
+      const touch = e.touches[0];
+      setTouchStart({ x: touch.clientX, y: touch.clientY });
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      if (!touchStart) return;
 
-  const handleOnlineClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onOnlineChange(!onlineOnly);
-  };
+      const touch = e.changedTouches[0];
+      const deltaX = Math.abs(touch.clientX - touchStart.x);
+      const deltaY = Math.abs(touch.clientY - touchStart.y);
+
+      if (deltaX < touchMoveThreshold && deltaY < touchMoveThreshold) {
+        e.preventDefault();
+        e.stopPropagation();
+        onChange(!currentValue);
+      }
+
+      setTouchStart(null);
+    },
+    onClick: (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onChange(!currentValue);
+    },
+  });
+
+  const trendingHandlers = createTouchHandlers(onTrendingChange, trendingOnly);
+  const verifiedHandlers = createTouchHandlers(onVerifiedChange, verifiedOnly);
+  const onlineHandlers = createTouchHandlers(onOnlineChange, onlineOnly);
 
   return (
     <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
@@ -43,8 +60,7 @@ export default function FilterChips({
       <Button
         variant={trendingOnly ? "default" : "outline"}
         size="sm"
-        onClick={handleTrendingClick}
-        onTouchEnd={handleTrendingClick}
+        {...trendingHandlers}
         className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-trending"
         style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -57,8 +73,7 @@ export default function FilterChips({
       <Button
         variant={verifiedOnly ? "default" : "outline"}
         size="sm"
-        onClick={handleVerifiedClick}
-        onTouchEnd={handleVerifiedClick}
+        {...verifiedHandlers}
         className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-verified"
         style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -71,8 +86,7 @@ export default function FilterChips({
       <Button
         variant={onlineOnly ? "default" : "outline"}
         size="sm"
-        onClick={handleOnlineClick}
-        onTouchEnd={handleOnlineClick}
+        {...onlineHandlers}
         className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-online"
         style={{ WebkitTapHighlightColor: 'transparent' }}
