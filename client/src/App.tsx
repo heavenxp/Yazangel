@@ -27,7 +27,7 @@ function Router() {
     <Switch>
       {/* Public routes - accessible to everyone */}
       <Route path="/" component={HomePage} />
-      <Route path="/browse" component={YachtingHome} />
+      <Route path="/browse" component={UserFeed} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
       <Route path="/contact" component={Contact} />
@@ -39,7 +39,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/reviews" component={Reviews} />
       <Route path="/favorites" component={Favorites} />
-      <Route path="/feed" component={UserFeed} />
+      <Route path="/feed" component={YachtingHome} />
       <Route path="/creator/dashboard" component={CreatorDashboard} />
       <Route path="/settings" component={Settings} />
       
