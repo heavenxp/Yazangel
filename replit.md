@@ -4,6 +4,24 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Picture Carousel & Transparent Tip Button** 🎠
+- Replaced grid gallery with single-image carousel using embla-carousel
+- Shows one picture at a time with swipe/scroll navigation
+- Left/right arrow buttons for navigation
+- Dot indicators at bottom for quick image jumping
+- Image counter in top-right (e.g., "1 / 5")
+- Touch-enabled swipe gestures on mobile
+- Carousel controls visible to all users (photos blurred until verified)
+- Tip button redesigned with see-through/transparent outline style
+- Tip button: transparent background with purple border, subtle hover effect
+
+**Contact Information Display** 📞
+- Added phone numbers to all 8 sample profiles
+- Added social media links (Instagram, Twitter, OnlyFans) to profiles
+- Contact section displays below collapsible sections in Pictures tab
+- Phone call and SMS buttons with circular purple icons
+- Social media icons link to external profiles
+
 **Availability & Policy Sections Completed** ✅
 - Added `availabilitySchedule` and `policy` fields to all 8 sample profiles
 - Both sections display in collapsible format below photo gallery

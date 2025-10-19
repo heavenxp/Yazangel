@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,9 +18,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
+import useEmblaCarousel from "embla-carousel-react";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
 
 export default function ProfileDetail() {
@@ -36,6 +37,27 @@ export default function ProfileDetail() {
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  
+  // Carousel for gallery
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on('select', onSelect);
+    return () => {
+      emblaApi.off('select', onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   const { data: profile, isLoading: isProfileLoading } = useQuery<Profile>({
     queryKey: [`/api/profiles/${id}`],
@@ -335,7 +357,8 @@ export default function ProfileDetail() {
               Message
             </Button>
             <Button
-              className="flex-1 gap-2 bg-gradient-to-r from-yellow-400 via-pink-500 to-primary text-white border-0 hover:opacity-90"
+              variant="outline"
+              className="flex-1 gap-2 bg-transparent border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
               onClick={() => {
                 if (!isAuthenticated) {
                   toast({
@@ -373,43 +396,89 @@ export default function ProfileDetail() {
           {/* Pictures Tab */}
           <TabsContent value="pictures" className="mt-0">
             <div className="space-y-4">
-              {/* Gallery with counter and lightbox */}
-              <div className="grid grid-cols-2 gap-3">
-                {allImages.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className="relative aspect-square rounded-lg overflow-hidden group"
-                    data-testid={`img-gallery-${idx}`}
-                  >
-                    <img
-                      src={img}
-                      alt={`${profile.name} ${idx + 1}`}
-                      className={`w-full h-full object-cover transition-all ${
-                        !hasUnlockedPhotos ? 'blur-xl' : 'hover:scale-105 cursor-pointer'
-                      }`}
-                      onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
-                    />
-                    {/* Image counter */}
-                    {hasUnlockedPhotos && (
-                      <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                        {idx + 1} / {allImages.length}
+              {/* Gallery Carousel - One image at a time */}
+              <div className="relative">
+                <div className="overflow-hidden rounded-lg" ref={emblaRef}>
+                  <div className="flex touch-pan-y">
+                    {allImages.map((img, idx) => (
+                      <div
+                        key={idx}
+                        className="flex-[0_0_100%] min-w-0"
+                        data-testid={`img-gallery-${idx}`}
+                      >
+                        <div className="relative aspect-square rounded-lg overflow-hidden">
+                          <img
+                            src={img}
+                            alt={`${profile.name} ${idx + 1}`}
+                            className={`w-full h-full object-cover ${
+                              !hasUnlockedPhotos ? 'blur-xl' : 'cursor-pointer'
+                            }`}
+                            onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
+                          />
+                          {/* Image counter - Show for all users */}
+                          <div className="absolute top-3 right-3 bg-black/70 text-white text-sm px-3 py-1.5 rounded-full">
+                            {selectedIndex + 1} / {allImages.length}
+                          </div>
+                          {!hasUnlockedPhotos && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                              <Button
+                                variant="default"
+                                className="gap-2"
+                                onClick={() => window.location.href = '/verify'}
+                                data-testid="button-unlock-photos"
+                              >
+                                <Lock className="w-4 h-4" />
+                                Unlock Photos
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    )}
-                    {!hasUnlockedPhotos && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                        <Button
-                          variant="default"
-                          className="gap-2"
-                          onClick={() => window.location.href = '/verify'}
-                          data-testid="button-unlock-photos"
-                        >
-                          <Lock className="w-4 h-4" />
-                          Unlock Photos
-                        </Button>
-                      </div>
-                    )}
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                {/* Navigation Arrows - Show for all users */}
+                {allImages.length > 1 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
+                      onClick={scrollPrev}
+                      data-testid="button-carousel-prev"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
+                      onClick={scrollNext}
+                      data-testid="button-carousel-next"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </Button>
+                  </>
+                )}
+
+                {/* Dots Indicator - Show for all users */}
+                {allImages.length > 1 && (
+                  <div className="flex justify-center gap-2 mt-4">
+                    {allImages.map((_, idx) => (
+                      <button
+                        key={idx}
+                        className={`w-2 h-2 rounded-full transition-all ${
+                          idx === selectedIndex 
+                            ? 'bg-primary w-6' 
+                            : 'bg-muted-foreground/30'
+                        }`}
+                        onClick={() => emblaApi && emblaApi.scrollTo(idx)}
+                        data-testid={`button-carousel-dot-${idx}`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* 4 Separate Collapsible Sections */}
