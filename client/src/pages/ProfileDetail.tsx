@@ -216,9 +216,9 @@ export default function ProfileDetail() {
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {/* Verification Badge - Professional with brand colors */}
-              <div className="absolute bottom-0 right-0" data-testid="verification-badge">
-                {profile.isExclusive ? (
+              {/* Verification Badge - Only show for verified profiles */}
+              {profile.isExclusive && (
+                <div className="absolute bottom-0 right-0" data-testid="verification-badge">
                   <div className="relative">
                     <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
                       {/* Outer purple circle with transparency */}
@@ -229,19 +229,8 @@ export default function ProfileDetail() {
                       <path d="M7.5 11L9.5 13.5L14.5 8.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   </div>
-                ) : (
-                  <div className="relative">
-                    <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
-                      {/* Outer gray circle with transparency */}
-                      <circle cx="11" cy="11" r="11" fill="#6B7280" fillOpacity="0.9"/>
-                      {/* White border */}
-                      <circle cx="11" cy="11" r="9.5" fill="#6B7280" fillOpacity="0.9" stroke="white" strokeWidth="2.5"/>
-                      {/* White X */}
-                      <path d="M8 8L14 14M14 8L8 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -326,7 +315,7 @@ export default function ProfileDetail() {
           {/* Action Buttons - Message & Tip */}
           <div className="flex gap-3 mt-6">
             <Button
-              className="flex-1 gap-2"
+              className="flex-1 gap-2 bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white border-0 hover:opacity-90"
               onClick={() => {
                 if (!isAuthenticated) {
                   toast({
@@ -346,8 +335,7 @@ export default function ProfileDetail() {
               Message
             </Button>
             <Button
-              variant="outline"
-              className="flex-1 gap-2"
+              className="flex-1 gap-2 bg-gradient-to-r from-yellow-400 via-pink-500 to-primary text-white border-0 hover:opacity-90"
               onClick={() => {
                 if (!isAuthenticated) {
                   toast({
