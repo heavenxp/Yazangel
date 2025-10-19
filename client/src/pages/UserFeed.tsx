@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Heart, MessageCircle, Bookmark, MoreHorizontal } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, MoreHorizontal, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import YachtingHeader from "@/components/YachtingHeader";
 import type { Profile, Post as PostType } from "@shared/schema";
 
 export default function UserFeed() {
@@ -17,7 +18,7 @@ export default function UserFeed() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-background">
         <p className="text-muted-foreground" data-testid="text-please-login">Please log in to view your feed</p>
       </div>
     );
@@ -25,13 +26,14 @@ export default function UserFeed() {
 
   if (user.userType !== 'regular') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-4">
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-4 bg-background">
         <p className="text-muted-foreground" data-testid="text-creators-no-feed">This feed is only for regular users</p>
         <Button
-          onClick={() => window.location.href = '/'}
+          onClick={() => window.location.href = '/browse'}
           data-testid="button-go-home"
+          className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
         >
-          Go to Home
+          Browse Profiles
         </Button>
       </div>
     );
@@ -39,11 +41,18 @@ export default function UserFeed() {
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
+      <YachtingHeader />
+      
       {/* Instagram-style centered feed */}
       <div className="max-w-[630px] mx-auto px-0 md:px-4 pt-6">
         
-        {/* Stories Section - Instagram Style */}
+        {/* Stories Section - Yachting Style */}
         <div className="mb-6 px-4 md:px-0">
+          <div className="flex items-center gap-2 mb-4">
+            <Sparkles className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold">Following</h2>
+          </div>
+          
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
             {followingLoading ? (
               [...Array(8)].map((_, i) => (
@@ -57,15 +66,16 @@ export default function UserFeed() {
                 <button
                   key={profile.id}
                   onClick={() => window.location.href = `/profile/${profile.id}`}
-                  className="flex flex-col items-center gap-2 min-w-[70px] hover-elevate active-elevate-2"
+                  className="flex flex-col items-center gap-2 min-w-[70px] hover-elevate active-elevate-2 rounded-lg transition-all"
                   data-testid={`story-${profile.id}`}
                 >
                   <div className="relative">
+                    {/* Gradient border like main page */}
                     <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[2px]">
                       <div className="w-full h-full rounded-full bg-background p-[2px]">
                         <Avatar className="w-full h-full">
                           <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                          <AvatarFallback className="bg-muted">
+                          <AvatarFallback className="bg-muted text-xs">
                             {profile.name.substring(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -82,25 +92,38 @@ export default function UserFeed() {
               ))
             ) : (
               <div className="w-full text-center py-8">
-                <p className="text-muted-foreground text-sm" data-testid="text-no-stories">
+                <p className="text-muted-foreground text-sm mb-4" data-testid="text-no-stories">
                   Follow escorts to see their stories here
                 </p>
+                <Button
+                  onClick={() => window.location.href = '/browse'}
+                  size="sm"
+                  className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
+                  data-testid="button-explore-from-stories"
+                >
+                  Explore Profiles
+                </Button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Posts Feed - Instagram Style */}
+        {/* Posts Feed - Yachting Style */}
         <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4 px-4 md:px-0">
+            <MessageCircle className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold">Latest Posts</h2>
+          </div>
+
           {postsLoading ? (
             [...Array(3)].map((_, i) => (
-              <Card key={i} className="overflow-hidden border-0 md:border md:rounded-lg">
-                <div className="flex items-center gap-3 p-3">
+              <Card key={i} className="overflow-hidden border-0 md:border md:rounded-lg bg-card">
+                <div className="flex items-center gap-3 p-4">
                   <Skeleton className="w-10 h-10 rounded-full" />
                   <Skeleton className="h-4 w-32" />
                 </div>
                 <Skeleton className="w-full aspect-square" />
-                <div className="p-3 space-y-3">
+                <div className="p-4 space-y-3">
                   <div className="flex gap-4">
                     <Skeleton className="w-6 h-6" />
                     <Skeleton className="w-6 h-6" />
@@ -113,13 +136,13 @@ export default function UserFeed() {
             ))
           ) : feedPosts && feedPosts.length > 0 ? (
             feedPosts.map((post) => (
-              <Card key={post.id} className="overflow-hidden border-0 md:border md:rounded-lg" data-testid={`post-${post.id}`}>
+              <Card key={post.id} className="overflow-hidden border-0 md:border md:rounded-lg bg-card hover-elevate transition-all" data-testid={`post-${post.id}`}>
                 {/* Post Header */}
-                <div className="flex items-center justify-between p-3">
+                <div className="flex items-center justify-between p-4">
                   <div className="flex items-center gap-3">
-                    <Avatar className="w-10 h-10">
+                    <Avatar className="w-10 h-10 ring-2 ring-primary/20">
                       <AvatarImage src={post.user?.profileImageUrl} alt={post.user?.firstName || 'User'} />
-                      <AvatarFallback className="bg-muted text-xs">
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-xs">
                         {post.user?.firstName?.[0] || 'U'}
                       </AvatarFallback>
                     </Avatar>
@@ -139,34 +162,36 @@ export default function UserFeed() {
 
                 {/* Post Image */}
                 {post.imageUrl && (
-                  <img
-                    src={post.imageUrl}
-                    alt="Post"
-                    className="w-full aspect-square object-cover"
-                    data-testid={`img-post-${post.id}`}
-                  />
+                  <div className="relative">
+                    <img
+                      src={post.imageUrl}
+                      alt="Post"
+                      className="w-full aspect-square object-cover"
+                      data-testid={`img-post-${post.id}`}
+                    />
+                  </div>
                 )}
 
                 {/* Post Actions */}
-                <div className="p-3 space-y-3">
+                <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex gap-4">
-                      <button className="hover-elevate active-elevate-2" data-testid={`button-like-${post.id}`}>
-                        <Heart className="w-6 h-6" />
+                      <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-like-${post.id}`}>
+                        <Heart className="w-6 h-6 text-primary" />
                       </button>
-                      <button className="hover-elevate active-elevate-2" data-testid={`button-comment-${post.id}`}>
+                      <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-comment-${post.id}`}>
                         <MessageCircle className="w-6 h-6" />
                       </button>
                     </div>
-                    <button className="hover-elevate active-elevate-2" data-testid={`button-save-${post.id}`}>
+                    <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-save-${post.id}`}>
                       <Bookmark className="w-6 h-6" />
                     </button>
                   </div>
 
                   {/* Post Caption */}
                   <div>
-                    <p className="text-sm" data-testid={`text-content-${post.id}`}>
-                      <span className="font-semibold mr-2">
+                    <p className="text-sm leading-relaxed" data-testid={`text-content-${post.id}`}>
+                      <span className="font-semibold bg-gradient-to-r from-primary to-pink-500 bg-clip-text text-transparent mr-2">
                         {post.user?.firstName}
                       </span>
                       {post.content}
@@ -176,16 +201,20 @@ export default function UserFeed() {
               </Card>
             ))
           ) : (
-            <Card className="p-12 text-center border-0 md:border md:rounded-lg">
-              <MessageCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <Card className="p-12 text-center border-0 md:border md:rounded-lg bg-card">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-pink-500/20 flex items-center justify-center mx-auto mb-4">
+                <MessageCircle className="w-10 h-10 text-primary" />
+              </div>
               <h3 className="font-semibold text-lg mb-2">No posts yet</h3>
               <p className="text-muted-foreground mb-6" data-testid="text-no-posts">
                 Follow escorts to see their posts in your feed
               </p>
               <Button
-                onClick={() => window.location.href = '/'}
+                onClick={() => window.location.href = '/browse'}
+                className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
                 data-testid="button-explore-profiles"
               >
+                <Sparkles className="w-4 h-4 mr-2" />
                 Explore Profiles
               </Button>
             </Card>
