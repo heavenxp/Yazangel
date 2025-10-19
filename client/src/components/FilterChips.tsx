@@ -1,10 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { TrendingUp, ShieldCheck, Circle } from "lucide-react";
+import { TrendingUp, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface FilterChipsProps {
-  verifiedOnly: boolean;
-  onVerifiedChange: (value: boolean) => void;
   onlineOnly: boolean;
   onOnlineChange: (value: boolean) => void;
   trendingOnly: boolean;
@@ -12,8 +10,6 @@ interface FilterChipsProps {
 }
 
 export default function FilterChips({
-  verifiedOnly,
-  onVerifiedChange,
   onlineOnly,
   onOnlineChange,
   trendingOnly,
@@ -23,12 +19,6 @@ export default function FilterChips({
     e.preventDefault();
     e.stopPropagation();
     onTrendingChange(!trendingOnly);
-  };
-
-  const handleVerifiedClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onVerifiedChange(!verifiedOnly);
   };
 
   const handleOnlineClick = (e: React.MouseEvent | React.TouchEvent) => {
@@ -53,20 +43,6 @@ export default function FilterChips({
         Trending
       </Button>
 
-      {/* Verified Filter */}
-      <Button
-        variant={verifiedOnly ? "default" : "outline"}
-        size="sm"
-        onClick={handleVerifiedClick}
-        onTouchEnd={handleVerifiedClick}
-        className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
-        data-testid="chip-verified"
-        style={{ WebkitTapHighlightColor: 'transparent' }}
-      >
-        <ShieldCheck className="w-3 h-3 mr-1" />
-        Verified
-      </Button>
-
       {/* Online Filter */}
       <Button
         variant={onlineOnly ? "default" : "outline"}
@@ -82,9 +58,9 @@ export default function FilterChips({
       </Button>
 
       {/* Active Filters Count */}
-      {(verifiedOnly || onlineOnly || trendingOnly) && (
+      {(onlineOnly || trendingOnly) && (
         <Badge variant="secondary" className="rounded-full h-7 px-2.5 flex items-center text-xs">
-          {[verifiedOnly, onlineOnly, trendingOnly].filter(Boolean).length} active
+          {[onlineOnly, trendingOnly].filter(Boolean).length} active
         </Badge>
       )}
     </div>
