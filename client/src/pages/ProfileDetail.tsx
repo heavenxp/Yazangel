@@ -219,16 +219,12 @@ export default function ProfileDetail() {
               {/* Verification Badge - Bottom Right Corner */}
               <div className="absolute -bottom-1 -right-1" data-testid="verification-badge">
                 {profile.isExclusive ? (
-                  <div className="relative">
-                    <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center border-4 border-background shadow-lg" title="Verified">
-                      <CheckCircle className="w-5 h-5 text-white fill-white" strokeWidth={3} />
-                    </div>
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center border-4 border-background shadow-xl" title="Verified">
+                    <CheckCircle className="w-5 h-5 text-white fill-white drop-shadow-md" strokeWidth={0} />
                   </div>
                 ) : (
-                  <div className="relative">
-                    <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center border-4 border-background shadow-lg" title="Unverified">
-                      <XCircle className="w-5 h-5 text-white" strokeWidth={3} />
-                    </div>
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center border-4 border-background shadow-xl" title="Unverified">
+                    <XCircle className="w-5 h-5 text-white fill-white drop-shadow-md" strokeWidth={0} />
                   </div>
                 )}
               </div>
