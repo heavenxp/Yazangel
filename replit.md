@@ -4,16 +4,16 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
-**Comprehensive International Profiles & Advanced Filters** 🌍
-- **Expanded to 22 profiles** across 8 countries with diverse locations:
-  - United States: 7 profiles (Florida, California, New York, Texas)
-  - United Kingdom: 3 profiles (England, Scotland)
-  - Germany: 2 profiles (Berlin, Bavaria)
-  - UAE: 2 profiles (Dubai, Abu Dhabi)
-  - Australia: 2 profiles (NSW, Victoria)
-  - France: 2 profiles (Île-de-France, Provence)
-  - Canada: 2 profiles (Ontario, Quebec)
-  - Japan: 2 profiles (Tokyo, Osaka)
+**Comprehensive Global Coverage - 137 Profiles Across 32 Countries** 🌍
+- **Complete international coverage** with profiles in 137 major cities worldwide
+- **Top Countries by Coverage:**
+  - United States: 10 cities (NYC, LA, Miami, Las Vegas, Chicago, Houston, Dallas, Atlanta, SF, DC)
+  - United Kingdom: 6 cities (London, Manchester, Birmingham, Liverpool, Leeds, Glasgow)
+  - Germany: 6 cities (Berlin, Munich, Frankfurt, Hamburg, Cologne, Düsseldorf)
+  - France: 6 cities (Paris, Lyon, Marseille, Nice, Toulouse, Bordeaux)
+  - Spain: 6 cities (Barcelona, Madrid, Valencia, Seville, Ibiza, Malaga)
+  - Italy: 6 cities (Rome, Milan, Florence, Naples, Venice, Turin)
+  - Plus 26 more countries: Canada, Netherlands, Switzerland, Austria, Czech Republic, Poland, Hungary, Ukraine, Romania, Australia, New Zealand, UAE, Qatar, Bahrain, Japan, South Korea, Singapore, Thailand, Hong Kong, Brazil, Mexico, Colombia, Argentina, Dominican Republic, South Africa, Morocco
 - **Cascading Location Filters**: Country selection filters available states, state selection filters cities
 - **Purple Gradient Filter Button**: Vibrant purple-pink gradient matching brand aesthetic
 - **Working Attribute Filters**: All profile attributes properly filter (bodyType, ethnicity, hairColor, eyeColor, piercings, tattoos, smokes, drinks, education)
