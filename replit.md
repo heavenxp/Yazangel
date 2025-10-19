@@ -4,6 +4,25 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Rating Display & Escort Tag Terminology** ⭐
+- Replaced message/mail icon with star rating on profile cards
+- Star icon appears to the right of tag badges
+- Yellow filled star with rating number (e.g., "4.8")
+- Updated all tags to use escort-specific abbreviations:
+  - GFE (Girlfriend Experience)
+  - PSE (Porn Star Experience)
+  - SB (Sugar Baby)
+  - APR (Appearance)
+  - VIP (Very Important Person)
+  - Travel (kept as-is)
+- Reseeded database with new tag terminology
+
+**Filter Chips Rescaled** 📏
+- Made filter chips more compact to prevent horizontal scrolling
+- Reduced height to 28px (h-7), text to 12px (text-xs)
+- Smaller icons (12px) and tighter gaps (gap-1.5)
+- All chips (Trending, Verified, Online) fit on screen without scrolling
+
 **Profile Card Text Refinement** ✨
 - Redesigned card text to be smaller, cleaner, and more professional
 - Name: text-sm (14px) with medium weight and tight leading

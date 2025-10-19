@@ -35,7 +35,7 @@ async function seed() {
       isOnline: true,
       isExclusive: false,
       isFeatured: true,
-      tags: ["GFE", "Dinner", "Travel"],
+      tags: ["GFE", "Travel", "APR"],
       services: [
         { name: "GF Experience", hourlyRate: 500 },
         { name: "Dinner Date", hourlyRate: 400 },
@@ -74,7 +74,7 @@ async function seed() {
       isOnline: false,
       isExclusive: false,
       isFeatured: true,
-      tags: ["Travel", "Events", "VIP"],
+      tags: ["PSE", "VIP", "Travel"],
       services: [
         { name: "Event Appearance", hourlyRate: 600 },
         { name: "Travel Companion", hourlyRate: 1000 },
@@ -117,7 +117,7 @@ async function seed() {
       isOnline: true,
       isExclusive: false,
       isFeatured: false,
-      tags: ["GFE", "Art", "Culture"],
+      tags: ["SB", "GFE", "APR"],
       services: [
         { name: "GF Experience", hourlyRate: 350 },
         { name: "Museum Date", hourlyRate: 300 },
@@ -161,7 +161,7 @@ async function seed() {
       isOnline: true,
       isExclusive: true,
       isFeatured: false,
-      tags: ["VIP", "Events", "Luxury"],
+      tags: ["VIP", "PSE", "APR"],
       services: [
         { name: "VIP Event", hourlyRate: 1200 },
         { name: "Business Dinner", hourlyRate: 800 },
@@ -204,7 +204,7 @@ async function seed() {
       isOnline: true,
       isExclusive: false,
       isFeatured: false,
-      tags: ["Dinner", "Nightlife", "Fun"],
+      tags: ["GFE", "PSE", "SB"],
       services: [
         { name: "Dinner Date", hourlyRate: 400 },
         { name: "Club Night", hourlyRate: 500 },
@@ -248,7 +248,7 @@ async function seed() {
       isOnline: false,
       isExclusive: false,
       isFeatured: false,
-      tags: ["Social", "Photography", "Events"],
+      tags: ["APR", "PSE", "VIP"],
       services: [
         { name: "Event Appearance", hourlyRate: 500 },
         { name: "Photoshoot", hourlyRate: 600 },
@@ -285,7 +285,7 @@ async function seed() {
       isOnline: false,
       isExclusive: true,
       isFeatured: false,
-      tags: ["Business", "Events", "Professional"],
+      tags: ["SB", "GFE", "VIP"],
       services: [
         { name: "Business Dinner", hourlyRate: 700 },
         { name: "Corporate Event", hourlyRate: 900 },
@@ -322,7 +322,7 @@ async function seed() {
       isOnline: true,
       isExclusive: false,
       isFeatured: true,
-      tags: ["Travel", "Adventure", "Languages"],
+      tags: ["Travel", "GFE", "APR"],
       services: [
         { name: "Travel Companion", hourlyRate: 750 },
         { name: "Weekend Getaway", hourlyRate: 4500 },

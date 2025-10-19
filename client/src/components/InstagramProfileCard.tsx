@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Crown, Mail, CheckCircle } from "lucide-react";
+import { MapPin, Crown, Star, CheckCircle } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 interface InstagramProfileCardProps {
@@ -71,17 +71,11 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
             </div>
             
             {/* Compact badges */}
-            {(minRate || profile.viewCount > 0 || (profile.tags && profile.tags.length > 0)) && (
+            {(minRate || (profile.tags && profile.tags.length > 0) || profile.rating) && (
               <div className="flex items-center gap-1 pt-0.5 text-xs">
                 {minRate && (
                   <span className="px-1.5 py-0.5 rounded-sm bg-primary/90 text-white font-medium leading-none" data-testid={`rate-${profile.id}`}>
                     ${minRate}/hr
-                  </span>
-                )}
-                {profile.viewCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-sm bg-white/15 backdrop-blur-sm text-white flex items-center gap-0.5 leading-none" data-testid={`messages-${profile.id}`}>
-                    <Mail className="w-2.5 h-2.5 flex-shrink-0" />
-                    {profile.viewCount > 1000 ? `${(profile.viewCount / 1000).toFixed(1)}k` : profile.viewCount}
                   </span>
                 )}
                 {profile.tags && profile.tags.slice(0, 1).map((tag, index) => (
@@ -93,6 +87,12 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
                     {tag}
                   </span>
                 ))}
+                {profile.rating > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-sm bg-white/15 backdrop-blur-sm text-white flex items-center gap-0.5 leading-none" data-testid={`rating-${profile.id}`}>
+                    <Star className="w-2.5 h-2.5 flex-shrink-0 fill-yellow-400 text-yellow-400" />
+                    {profile.rating.toFixed(1)}
+                  </span>
+                )}
               </div>
             )}
           </div>
