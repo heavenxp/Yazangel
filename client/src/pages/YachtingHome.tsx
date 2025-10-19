@@ -12,11 +12,13 @@ import { Search, Filter } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 export default function YachtingHome() {
-  const [selectedCity, setSelectedCity] = useState("");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [trendingOnly, setTrendingOnly] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState<FilterState>({
+    country: undefined,
+    state: undefined,
+    city: undefined,
     ageMin: undefined,
     ageMax: undefined,
     height: undefined,
@@ -35,13 +37,19 @@ export default function YachtingHome() {
     queryKey: ['/api/profiles'],
   });
 
+  const countries = Array.from(new Set(profiles.map(p => p.country).filter(Boolean) as string[])).sort();
+  const states = Array.from(new Set(profiles.map(p => p.state).filter(Boolean) as string[])).sort();
   const cities = Array.from(new Set(profiles.map(p => p.city))).sort();
 
   let filteredProfiles = profiles.filter(profile => {
     // Basic filters
-    if (selectedCity && profile.city !== selectedCity) return false;
     if (verifiedOnly && !profile.rating) return false;
     if (onlineOnly && !profile.isOnline) return false;
+
+    // Location filters
+    if (advancedFilters.country && profile.country !== advancedFilters.country) return false;
+    if (advancedFilters.state && profile.state !== advancedFilters.state) return false;
+    if (advancedFilters.city && profile.city !== advancedFilters.city) return false;
 
     // Advanced filters
     if (advancedFilters.ageMin && profile.age && profile.age < parseInt(advancedFilters.ageMin)) return false;
@@ -70,6 +78,9 @@ export default function YachtingHome() {
 
   const clearAdvancedFilters = () => {
     setAdvancedFilters({
+      country: undefined,
+      state: undefined,
+      city: undefined,
       ageMin: undefined,
       ageMax: undefined,
       height: undefined,
@@ -93,13 +104,10 @@ export default function YachtingHome() {
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center gap-3">
             <FilterChips
-              selectedCity={selectedCity}
-              onCityChange={setSelectedCity}
               verifiedOnly={verifiedOnly}
               onVerifiedChange={setVerifiedOnly}
               onlineOnly={onlineOnly}
               onOnlineChange={setOnlineOnly}
-              cities={cities}
               trendingOnly={trendingOnly}
               onTrendingChange={setTrendingOnly}
             />
@@ -107,6 +115,9 @@ export default function YachtingHome() {
               filters={advancedFilters}
               onFiltersChange={setAdvancedFilters}
               onClearAll={clearAdvancedFilters}
+              countries={countries}
+              states={states}
+              cities={cities}
             />
           </div>
         </div>
@@ -132,16 +143,15 @@ export default function YachtingHome() {
             </div>
             <h3 className="text-xl font-semibold mb-2">No profiles found</h3>
             <p className="text-muted-foreground mb-6">
-              {selectedCity || verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)
+              {verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)
                 ? "Try adjusting your filters to see more results."
                 : "No companions available at the moment."}
             </p>
-            {(selectedCity || verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)) && (
+            {(verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)) && (
               <div className="flex gap-2 justify-center">
                 <Button
                   variant="outline"
                   onClick={() => {
-                    setSelectedCity("");
                     setVerifiedOnly(false);
                     setOnlineOnly(false);
                     setTrendingOnly(false);

@@ -20,6 +20,9 @@ import {
 import { Label } from "@/components/ui/label";
 
 export interface FilterState {
+  country: string | undefined;
+  state: string | undefined;
+  city: string | undefined;
   ageMin: string | undefined;
   ageMax: string | undefined;
   height: string | undefined;
@@ -38,12 +41,18 @@ interface AdvancedFiltersProps {
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
   onClearAll: () => void;
+  countries: string[];
+  states: string[];
+  cities: string[];
 }
 
 export default function AdvancedFilters({
   filters,
   onFiltersChange,
   onClearAll,
+  countries,
+  states,
+  cities,
 }: AdvancedFiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -98,6 +107,71 @@ export default function AdvancedFilters({
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
+          {/* Location Section */}
+          <div className="space-y-4 pb-4 border-b">
+            <h3 className="text-sm font-semibold">Location</h3>
+            
+            {/* Country */}
+            <div className="space-y-2">
+              <Label>Country</Label>
+              <Select
+                value={filters.country}
+                onValueChange={(val) => updateFilter("country", val)}
+              >
+                <SelectTrigger data-testid="select-country">
+                  <SelectValue placeholder="All Countries" />
+                </SelectTrigger>
+                <SelectContent>
+                  {countries.map((country) => (
+                    <SelectItem key={country} value={country}>
+                      {country}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* State */}
+            <div className="space-y-2">
+              <Label>State</Label>
+              <Select
+                value={filters.state}
+                onValueChange={(val) => updateFilter("state", val)}
+              >
+                <SelectTrigger data-testid="select-state">
+                  <SelectValue placeholder="All States" />
+                </SelectTrigger>
+                <SelectContent>
+                  {states.map((state) => (
+                    <SelectItem key={state} value={state}>
+                      {state}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* City */}
+            <div className="space-y-2">
+              <Label>City</Label>
+              <Select
+                value={filters.city}
+                onValueChange={(val) => updateFilter("city", val)}
+              >
+                <SelectTrigger data-testid="select-city">
+                  <SelectValue placeholder="All Cities" />
+                </SelectTrigger>
+                <SelectContent>
+                  {cities.map((city) => (
+                    <SelectItem key={city} value={city}>
+                      {city}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           {/* Age Range */}
           <div className="space-y-2">
             <Label>Age Range</Label>

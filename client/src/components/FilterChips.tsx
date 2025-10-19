@@ -1,27 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { TrendingUp, ShieldCheck, Circle, MapPin } from "lucide-react";
+import { TrendingUp, ShieldCheck, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface FilterChipsProps {
-  selectedCity: string;
-  onCityChange: (city: string) => void;
   verifiedOnly: boolean;
   onVerifiedChange: (value: boolean) => void;
   onlineOnly: boolean;
   onOnlineChange: (value: boolean) => void;
-  cities: string[];
   trendingOnly: boolean;
   onTrendingChange: (value: boolean) => void;
 }
 
 export default function FilterChips({
-  selectedCity,
-  onCityChange,
   verifiedOnly,
   onVerifiedChange,
   onlineOnly,
   onOnlineChange,
-  cities,
   trendingOnly,
   onTrendingChange,
 }: FilterChipsProps) {
@@ -38,21 +32,6 @@ export default function FilterChips({
         <TrendingUp className="w-4 h-4 mr-1" />
         Trending
       </Button>
-
-      {/* City Filter */}
-      <div className="flex gap-2 items-center flex-shrink-0">
-        <select
-          value={selectedCity}
-          onChange={(e) => onCityChange(e.target.value)}
-          className="h-8 px-3 py-1 text-sm rounded-full border bg-background hover:bg-muted transition-colors cursor-pointer"
-          data-testid="select-city-chip"
-        >
-          <option value="">All Cities</option>
-          {cities.map(city => (
-            <option key={city} value={city}>{city}</option>
-          ))}
-        </select>
-      </div>
 
       {/* Verified Filter */}
       <Button
@@ -79,9 +58,9 @@ export default function FilterChips({
       </Button>
 
       {/* Active Filters Count */}
-      {(selectedCity || verifiedOnly || onlineOnly || trendingOnly) && (
+      {(verifiedOnly || onlineOnly || trendingOnly) && (
         <Badge variant="secondary" className="rounded-full h-8 px-3 flex items-center">
-          {[selectedCity, verifiedOnly, onlineOnly, trendingOnly].filter(Boolean).length} active
+          {[verifiedOnly, onlineOnly, trendingOnly].filter(Boolean).length} active
         </Badge>
       )}
     </div>

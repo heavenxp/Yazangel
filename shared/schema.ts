@@ -56,8 +56,9 @@ export const profiles = pgTable("profiles", {
   tagline: text("tagline"),
   description: text("description"),
   location: varchar("location", { length: 255 }).notNull(),
-  city: varchar("city", { length: 255 }).notNull(),
+  country: varchar("country", { length: 100 }),
   state: varchar("state", { length: 100 }),
+  city: varchar("city", { length: 255 }).notNull(),
   imageUrl: text("image_url").notNull(),
   galleryImages: text("gallery_images").array().default(sql`ARRAY[]::text[]`).notNull(),
   availability: varchar("availability", { length: 50 }).notNull().default('unavailable'), // 'available_now', 'available_tonight', 'unavailable'
