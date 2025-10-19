@@ -221,10 +221,10 @@ export default function ProfileDetail() {
                 {profile.isExclusive ? (
                   <div className="relative">
                     <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
-                      {/* Outer purple circle */}
-                      <circle cx="11" cy="11" r="11" fill="hsl(280, 85%, 60%)"/>
+                      {/* Outer purple circle with transparency */}
+                      <circle cx="11" cy="11" r="11" fill="hsl(280, 85%, 60%)" fillOpacity="0.9"/>
                       {/* White border */}
-                      <circle cx="11" cy="11" r="9.5" fill="hsl(280, 85%, 60%)" stroke="white" strokeWidth="3"/>
+                      <circle cx="11" cy="11" r="9.5" fill="hsl(280, 85%, 60%)" fillOpacity="0.9" stroke="white" strokeWidth="2.5"/>
                       {/* White checkmark */}
                       <path d="M7.5 11L9.5 13.5L14.5 8.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
@@ -232,10 +232,10 @@ export default function ProfileDetail() {
                 ) : (
                   <div className="relative">
                     <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
-                      {/* Outer gray circle */}
-                      <circle cx="11" cy="11" r="11" fill="#6B7280"/>
+                      {/* Outer gray circle with transparency */}
+                      <circle cx="11" cy="11" r="11" fill="#6B7280" fillOpacity="0.9"/>
                       {/* White border */}
-                      <circle cx="11" cy="11" r="9.5" fill="#6B7280" stroke="white" strokeWidth="3"/>
+                      <circle cx="11" cy="11" r="9.5" fill="#6B7280" fillOpacity="0.9" stroke="white" strokeWidth="2.5"/>
                       {/* White X */}
                       <path d="M8 8L14 14M14 8L8 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
                     </svg>
