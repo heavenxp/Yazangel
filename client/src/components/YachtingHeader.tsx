@@ -106,7 +106,7 @@ export default function YachtingHeader() {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.location.href = '/api/login'} data-testid="button-post-profile-menu">
                     <Plus className="w-4 h-4 mr-2" />
-                    Post Profile
+                    Post
                   </DropdownMenuItem>
                   {user.isAdmin && (
                     <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
@@ -129,7 +129,7 @@ export default function YachtingHeader() {
                   data-testid="button-post-profile"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Post Profile
+                  Post
                 </Button>
                 <Button onClick={() => window.location.href = '/api/login'} size="sm" variant="outline" data-testid="button-login">
                   <User className="w-4 h-4 mr-2" />
