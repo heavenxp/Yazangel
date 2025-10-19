@@ -1,79 +1,91 @@
-import { Crown, Lock, Star } from "lucide-react";
+import { Crown, Lock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-
-interface StoryIcon {
-  id: string;
-  label: string;
-  image?: string;
-  icon?: React.ReactNode;
-  gradient?: boolean;
-  locked?: boolean;
-  onClick?: () => void;
-}
+import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
   const { user } = useAuth();
   const isVerified = user?.isVerified;
 
-  const stories: StoryIcon[] = [
-    {
-      id: "featured",
-      label: "Featured",
-      icon: <Star className="w-8 h-8" />,
-      gradient: true,
-      onClick: () => {
-        // Scroll to featured profiles or filter
-        const element = document.getElementById('profiles-grid');
-        element?.scrollIntoView({ behavior: 'smooth' });
-      },
-    },
-    {
-      id: "exclusive",
-      label: "Exclusive",
-      icon: isVerified ? <Crown className="w-8 h-8" /> : <Lock className="w-8 h-8" />,
-      gradient: true,
-      locked: !isVerified,
-      onClick: () => {
-        if (isVerified) {
-          window.location.href = '/exclusive';
-        } else {
-          window.location.href = '/verify';
-        }
-      },
-    },
-  ];
+  const { data: profiles = [] } = useQuery<Profile[]>({
+    queryKey: ['/api/profiles'],
+  });
+
+  // Get profiles with active stories (for now, show all profiles with pricing)
+  const profilesWithStories = profiles.filter(p => {
+    const services = p.services as Service[] | undefined;
+    return services && services.length > 0;
+  }).slice(0, 10); // Limit to 10 stories
+
+  const getMinRate = (profile: Profile) => {
+    const services = profile.services as Service[] | undefined;
+    if (!services || services.length === 0) return null;
+    const rates = services.map((s: Service) => s.hourlyRate);
+    return Math.min(...rates);
+  };
 
   return (
     <div className="border-b bg-background">
       <div className="container mx-auto px-4 py-4">
         <div className="flex gap-4 overflow-x-auto scrollbar-hide">
-          {stories.map((story) => (
-            <button
-              key={story.id}
-              onClick={story.onClick}
-              className="flex flex-col items-center gap-2 flex-shrink-0 group"
-              data-testid={`story-${story.id}`}
-            >
-              <div
-                className={`w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${
-                  story.gradient
-                    ? 'bg-gradient-to-tr from-primary via-exclusive to-[hsl(45,100%,55%)] p-0.5'
-                    : 'bg-muted'
-                }`}
+          {/* Exclusive - First */}
+          <button
+            onClick={() => {
+              if (isVerified) {
+                window.location.href = '/exclusive';
+              } else {
+                window.location.href = '/verify';
+              }
+            }}
+            className="flex flex-col items-center gap-2 flex-shrink-0 group"
+            data-testid="story-exclusive"
+          >
+            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 bg-gradient-to-tr from-primary via-exclusive to-[hsl(45,100%,55%)] p-0.5">
+              <div className="w-full h-full rounded-full bg-background flex items-center justify-center">
+                {isVerified ? (
+                  <Crown className="w-8 h-8 text-primary" />
+                ) : (
+                  <Lock className="w-8 h-8 text-muted-foreground" />
+                )}
+              </div>
+            </div>
+            <span className="text-xs font-medium truncate max-w-[4rem] md:max-w-[5rem]">
+              Exclusive
+            </span>
+          </button>
+
+          {/* Profile Stories with Prices */}
+          {profilesWithStories.map((profile) => {
+            const minRate = getMinRate(profile);
+            return (
+              <button
+                key={profile.id}
+                onClick={() => window.location.href = `/profile/${profile.id}`}
+                className="flex flex-col items-center gap-2 flex-shrink-0 group"
+                data-testid={`story-profile-${profile.id}`}
               >
-                <div className="w-full h-full rounded-full bg-background flex items-center justify-center">
-                  {story.locked ? (
-                    <div className="text-muted-foreground">{story.icon}</div>
-                  ) : (
-                    <div className="text-primary">{story.icon}</div>
+                <div className="relative">
+                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 bg-gradient-to-tr from-primary via-exclusive to-[hsl(45,100%,55%)] p-0.5">
+                    <div className="w-full h-full rounded-full overflow-hidden bg-background border-2 border-background">
+                      <img
+                        src={profile.imageUrl}
+                        alt={profile.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                  {minRate && (
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap">
+                      ${minRate}
+                    </div>
                   )}
                 </div>
-              </div>
-              <span className="text-xs font-medium truncate max-w-[4rem] md:max-w-[5rem]">
-                {story.label}
-              </span>
-            </button>
-          ))}
+                <span className="text-xs font-medium truncate max-w-[4rem] md:max-w-[5rem]">
+                  {profile.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
