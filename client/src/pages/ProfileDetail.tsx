@@ -208,91 +208,71 @@ export default function ProfileDetail() {
           </Button>
         </div>
 
-        {/* Profile Header - Clean & Balanced */}
-        <div className="mb-6">
-          <div className="text-center">
-            {/* Profile Picture */}
-            <div className="flex justify-center mb-3">
-              <Avatar className="w-24 h-24 border-2 border-primary" data-testid="avatar-profile">
-                <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                <AvatarFallback className="text-xl">{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+        {/* Profile Header - Modern & Clean */}
+        <div className="mb-8">
+          {/* Profile Picture - Centered with shadow */}
+          <div className="flex justify-center mb-5">
+            <div className="relative">
+              <Avatar className="w-28 h-28 border-4 border-background shadow-xl ring-2 ring-primary/20" data-testid="avatar-profile">
+                <AvatarImage src={profile.imageUrl} alt={profile.name} className="object-cover" />
+                <AvatarFallback className="text-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">
+                  {profile.name.substring(0, 2).toUpperCase()}
+                </AvatarFallback>
               </Avatar>
-            </div>
-
-            {/* Name & Verification */}
-            <div className="flex items-center justify-center gap-2 mb-1">
-              <h1 className="text-2xl font-bold" data-testid="text-profile-name">
-                {profile.name}
-              </h1>
-              {profile.isExclusive && (
-                <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" title="Verified" data-testid="verified-icon" />
-              )}
-            </div>
-
-            {/* Age, Location, Online */}
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-3 flex-wrap">
-              {profile.age && <span>{profile.age}</span>}
-              {profile.age && <span>•</span>}
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" />
-                <span data-testid="text-profile-location">{profile.city}, {profile.state}</span>
-              </div>
               {profile.isOnline && (
-                <>
-                  <span>•</span>
-                  <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 rounded-full bg-online" />
-                    <span className="text-online">Online</span>
-                  </div>
-                </>
+                <div className="absolute bottom-1 right-1 w-6 h-6 bg-online rounded-full border-4 border-background" title="Online now" />
               )}
             </div>
+          </div>
 
-            {/* Rate & Messages */}
-            <div className="flex items-center justify-center gap-2 mb-3 flex-wrap">
+          <div className="text-center space-y-3">
+            {/* Name with verification badge */}
+            <div>
+              <div className="flex items-center justify-center gap-2">
+                <h1 className="text-2xl font-bold" data-testid="text-profile-name">{profile.name}</h1>
+                {profile.isExclusive && (
+                  <CheckCircle className="w-5 h-5 text-primary" title="Verified" data-testid="verified-icon" />
+                )}
+              </div>
+              <p className="text-muted-foreground mt-1">
+                {profile.age && `${profile.age} • `}
+                <MapPin className="inline w-3.5 h-3.5 -mt-0.5" />
+                <span data-testid="text-profile-location"> {profile.city}, {profile.state}</span>
+              </p>
+            </div>
+
+            {/* Stats Row */}
+            <div className="flex items-center justify-center gap-4 text-center">
               {minRate && (
-                <Badge className="bg-primary text-primary-foreground border-0 gap-1 text-sm">
-                  <DollarSign className="w-3.5 h-3.5" />
-                  ${minRate}/hr
-                </Badge>
+                <div>
+                  <div className="text-xl font-bold text-primary">${minRate}</div>
+                  <div className="text-xs text-muted-foreground">per hour</div>
+                </div>
               )}
               {profile.viewCount > 0 && (
-                <Badge variant="secondary" className="gap-1 text-sm" data-testid="messages-count">
-                  <Mail className="w-3 h-3" />
-                  {profile.viewCount.toLocaleString()}
-                </Badge>
+                <div>
+                  <div className="text-xl font-bold" data-testid="messages-count">{profile.viewCount.toLocaleString()}</div>
+                  <div className="text-xs text-muted-foreground">messages</div>
+                </div>
+              )}
+              {profile.reviewCount > 0 && (
+                <div>
+                  <div className="text-xl font-bold flex items-center justify-center gap-1">
+                    <Star className="w-4 h-4 fill-primary text-primary -mt-0.5" />
+                    <span data-testid="text-profile-rating">{profile.rating.toFixed(1)}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground" data-testid="text-profile-review-count">
+                    {profile.reviewCount} {profile.reviewCount === 1 ? 'review' : 'reviews'}
+                  </div>
+                </div>
               )}
             </div>
-
-            {/* Rating */}
-            {profile.reviewCount > 0 && (
-              <div className="flex items-center justify-center gap-1.5 mb-3">
-                <div className="flex items-center">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-3.5 h-3.5 ${
-                        i < Math.round(profile.rating)
-                          ? 'fill-primary text-primary'
-                          : 'fill-muted text-muted'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="text-sm font-semibold" data-testid="text-profile-rating">
-                  {profile.rating.toFixed(1)}
-                </span>
-                <span className="text-xs text-muted-foreground" data-testid="text-profile-review-count">
-                  ({profile.reviewCount})
-                </span>
-              </div>
-            )}
 
             {/* Tags */}
             {profile.tags && profile.tags.length > 0 && (
-              <div className="flex gap-1.5 flex-wrap justify-center mb-4">
-                {profile.tags.filter(tag => tag !== 'Model').map((tag, index) => (
-                  <Badge key={index} variant="outline" className="text-xs">
+              <div className="flex gap-1.5 flex-wrap justify-center pt-2">
+                {profile.tags.filter(tag => tag !== 'Model').slice(0, 5).map((tag, index) => (
+                  <Badge key={index} variant="secondary" className="text-xs font-normal">
                     {tag}
                   </Badge>
                 ))}
@@ -300,8 +280,8 @@ export default function ProfileDetail() {
             )}
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-2 max-w-sm mx-auto">
+          {/* Action Buttons - Full width on mobile */}
+          <div className="flex gap-3 mt-6">
             <Button
               className="flex-1 gap-2"
               onClick={() => {
