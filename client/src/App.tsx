@@ -13,12 +13,16 @@ import Verify from "@/pages/Verify";
 import Admin from "@/pages/Admin";
 import Reviews from "@/pages/Reviews";
 import Favorites from "@/pages/Favorites";
+import Login from "@/pages/Login";
+import Contact from "@/pages/Contact";
 
 function Router() {
   return (
     <Switch>
       {/* Public routes - accessible to everyone */}
       <Route path="/" component={YachtingHome} />
+      <Route path="/login" component={Login} />
+      <Route path="/contact" component={Contact} />
       <Route path="/profile/:id" component={ProfileDetail} />
       
       {/* Protected routes - require authentication/verification */}
