@@ -4,6 +4,30 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+
+**Instagram-Style Feed Experience After Login** 📱✨
+- **Auto-redirect to Feed**: Logged-in users automatically land on /feed instead of homepage
+- **Instagram-Style Feed Layout**:
+  - Stories section at top with gradient-bordered circles (purple-pink-yellow)
+  - Centered feed with 630px max-width (Instagram standard)
+  - Instagram-style post cards with header, image, and actions
+  - Like, comment, bookmark buttons on each post
+  - Mobile: borderless cards, full width
+  - Desktop: cards with borders and rounded corners
+- **Bottom Navigation Bar** (Mobile Only):
+  - Fixed to bottom with 5 icons: Home, Search, Create, Favorites, Profile
+  - Active state highlighted in primary color
+  - Hidden on desktop (md:hidden)
+- **New Route Structure**:
+  - `/` - HomePage (redirects logged-in users to /feed, shows browse for guests)
+  - `/feed` - Instagram-style feed (regular users only)
+  - `/browse` - Public profile directory
+- **User Experience**:
+  - Stories show followed escorts with online status
+  - Empty states guide users to explore profiles
+  - Smooth navigation between feed, browse, favorites, and settings
+
+**User Type Differentiation & Blur Lock System** 🔐
 **Comprehensive Global Coverage - 137 Profiles Across 32 Countries** 🌍
 - **Complete international coverage** with profiles in 137 major cities worldwide
 - **Top Countries by Coverage:**

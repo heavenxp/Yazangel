@@ -9,11 +9,11 @@ export default function BottomNav() {
   if (!isAuthenticated) return null;
 
   const navItems = [
-    { icon: Home, label: "Home", path: "/feed", testId: "nav-home" },
-    { icon: Search, label: "Search", path: "/browse", testId: "nav-search" },
-    { icon: PlusSquare, label: "Create", path: "/browse", testId: "nav-create" },
-    { icon: Heart, label: "Favorites", path: "/favorites", testId: "nav-favorites" },
-    { icon: User, label: "Profile", path: "/settings", testId: "nav-profile" },
+    { id: 'home', icon: Home, label: "Home", path: "/feed", testId: "nav-home" },
+    { id: 'search', icon: Search, label: "Search", path: "/browse", testId: "nav-search" },
+    { id: 'create', icon: PlusSquare, label: "Create", path: "/browse", testId: "nav-create" },
+    { id: 'favorites', icon: Heart, label: "Favorites", path: "/favorites", testId: "nav-favorites" },
+    { id: 'profile', icon: User, label: "Profile", path: "/settings", testId: "nav-profile" },
   ];
 
   return (
@@ -25,7 +25,7 @@ export default function BottomNav() {
           
           return (
             <button
-              key={item.path}
+              key={item.id}
               onClick={() => setLocation(item.path)}
               className="flex flex-col items-center justify-center flex-1 h-full hover-elevate active-elevate-2"
               data-testid={item.testId}

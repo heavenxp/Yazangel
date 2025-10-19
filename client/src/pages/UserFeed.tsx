@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import BottomNav from "@/components/BottomNav";
 import type { Profile, Post as PostType } from "@shared/schema";
 
 export default function UserFeed() {
@@ -193,9 +192,6 @@ export default function UserFeed() {
           )}
         </div>
       </div>
-
-      {/* Bottom Navigation */}
-      <BottomNav />
     </div>
   );
 }
