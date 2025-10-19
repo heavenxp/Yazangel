@@ -270,35 +270,37 @@ export default function ProfileDetail() {
             </div>
 
             {/* Stats Row - Follow | Per Hour | Rating */}
-            <div className="flex items-start justify-center gap-8 text-center">
+            <div className="flex items-center justify-center gap-8 text-center">
               {/* Follow button */}
               <div>
-                {isAuthenticated ? (
-                  <button
-                    onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
-                    disabled={favoriteMutation.isPending}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-0.5"
-                    data-testid="button-favorite-toggle"
-                  >
-                    <Heart className={`w-6 h-6 ${isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => {
-                      toast({
-                        title: "Login Required",
-                        description: "Please log in to follow profiles",
-                      });
-                      setTimeout(() => {
-                        window.location.href = "/api/login";
-                      }, 500);
-                    }}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-0.5"
-                    data-testid="button-favorite-login"
-                  >
-                    <Heart className="w-6 h-6 text-muted-foreground" />
-                  </button>
-                )}
+                <div className="mb-0.5">
+                  {isAuthenticated ? (
+                    <button
+                      onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
+                      disabled={favoriteMutation.isPending}
+                      className="hover-elevate active-elevate-2 inline-flex items-center justify-center"
+                      data-testid="button-favorite-toggle"
+                    >
+                      <Heart className={`w-7 h-7 ${isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        toast({
+                          title: "Login Required",
+                          description: "Please log in to follow profiles",
+                        });
+                        setTimeout(() => {
+                          window.location.href = "/api/login";
+                        }, 500);
+                      }}
+                      className="hover-elevate active-elevate-2 inline-flex items-center justify-center"
+                      data-testid="button-favorite-login"
+                    >
+                      <Heart className="w-7 h-7 text-muted-foreground" />
+                    </button>
+                  )}
+                </div>
                 <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">{isFavorite ? 'following' : 'follow'}</div>
               </div>
               
