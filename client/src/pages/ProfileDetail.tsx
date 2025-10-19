@@ -299,14 +299,14 @@ export default function ProfileDetail() {
                     <Heart className="w-5 h-5 text-muted-foreground" />
                   </button>
                 )}
-                <div className="text-xs text-muted-foreground">{isFavorite ? 'following' : 'follow'}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide">{isFavorite ? 'following' : 'follow'}</div>
               </div>
               
               {/* Per Hour */}
               {minRate && (
                 <div>
                   <div className="text-xl font-bold text-primary">${minRate}</div>
-                  <div className="text-xs text-muted-foreground">per hour</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide">per hour</div>
                 </div>
               )}
               
@@ -317,7 +317,7 @@ export default function ProfileDetail() {
                     <Star className="w-4 h-4 fill-primary text-primary -mt-0.5" />
                     <span data-testid="text-profile-rating">{profile.rating.toFixed(1)}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground" data-testid="text-profile-review-count">
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide" data-testid="text-profile-review-count">
                     rating
                   </div>
                 </div>
