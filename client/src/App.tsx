@@ -12,6 +12,7 @@ import ProfileDetail from "@/pages/ProfileDetail";
 import Verify from "@/pages/Verify";
 import Admin from "@/pages/Admin";
 import Reviews from "@/pages/Reviews";
+import Favorites from "@/pages/Favorites";
 
 function Router() {
   return (
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/verify" component={Verify} />
       <Route path="/admin" component={Admin} />
       <Route path="/reviews" component={Reviews} />
+      <Route path="/favorites" component={Favorites} />
       
       {/* 404 */}
       <Route component={NotFound} />

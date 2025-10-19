@@ -3,43 +3,48 @@
 ## Project Overview
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
-## Recent Changes (October 18, 2025)
-**Complete Redesign to "Yachting" Brand**
-- Transformed entire platform from "Elite Companions" to "Yachting" with Instagram-shop aesthetic
-- Implemented dark theme as default with light mode toggle
-- Created story-style circular icons for Featured/Exclusive sections
-- Built Instagram-style profile cards with overlay info
-- Added Pictures/Reviews tabs system
-- Implemented blurred review previews with subscribe-to-view mechanism
-- Added filter chips for City, Verified, Online status
-- Updated color scheme to vibrant purple-pink-gold gradients (Instagram-style)
+## Recent Changes (October 19, 2025)
+**Complete Favorites System** ⭐
+- Heart/favorite button on profile detail pages (bottom-right FAB)
+- "Favorites" menu item in user dropdown navigation
+- Dedicated `/favorites` page showing all saved profiles in Instagram grid
+- Backend: Full Profile objects returned from `/api/favorites` endpoint
+- Toast notifications for add/remove actions
+- Empty state with "Browse Profiles" CTA when no favorites
+- Visual feedback: Purple filled heart when favorited
+- Requires login to use (redirects to Replit Auth)
+
+**Verified Profile Indicators** ✓
+- Replaced text badges with small circular purple checkmark icons (Instagram-style)
+- Shows in top-left corner of profile cards with shadow for visibility
+- Shows next to tags on profile detail page
+- **Bug Fixed:** Removed filter that was hiding ALL verified profiles from homepage
+- 8+ verified profiles now visible on homepage
+
+**Messages Count Display** 📧
+- Replaced "views" with "messages" count
+- Mail icon instead of Eye icon
+- Shows on both profile cards and detail pages
+- Formatted numbers (e.g., "2.5k" for 1000+)
+
+**Profile Sections Reorganization**
+- Moved About/Rate/Availability/Policy sections under photo gallery
+- Now appears in Pictures tab (user preference after testing)
+- Better content flow and mobile UX
+
+**Previous Changes (October 18, 2025)**
+- Complete redesign to "Yachting" brand with Instagram-shop aesthetic
+- Dark theme default with light mode toggle
+- Story-style circular icons for Featured/Exclusive
+- Instagram-style profile cards with overlay info
+- Pictures/Reviews tabs system
+- Blurred review previews with subscribe mechanism
+- Filter chips for City, Verified, Online status
+- Vibrant purple-pink-gold gradients
 - Full mobile-responsive design
-
-**Latest Profile Detail Enhancements**
-- Combined About & Rate into single card with dual collapsible sections
-- About section: 150-char preview with "Read More" expansion
-- Rate section: Starting price with "See All Services" dropdown menu
-- All profile tags now displayed (not limited to 3)
-- Floating Action Buttons (FABs) in bottom-right corner:
-  - Message FAB (primary cyan button)
-  - Follow FAB (outline button)
-- Full-featured lightbox modal for gallery:
-  - Click any image to view fullscreen
-  - Left/right navigation arrows
-  - Image counter (e.g., "1 / 8")
-  - Close button overlay
-- Share functionality with copy-to-clipboard
-- View count display with eye icon and formatted numbers
-- Verification status badge (Verified ✓ / Unverified ✗)
-- Image counters on gallery thumbnails (e.g., "1/2")
-
-**Homepage Improvements**
-- View counts on all profile cards (formatted as "2.5k" for 1000+)
-- Enhanced empty state with search icon and helpful messages
-- "Clear All Filters" button when no results found
-- Smooth fade-in animations on profile grid
-- Staggered animation delays for cards (50ms increments)
-- Reduced tags per card to 1 to make room for view count
+- Lightbox gallery viewer with navigation
+- Share functionality
+- Advanced filtering system
 
 ## Design Philosophy
 **Instagram-Shop Aesthetic**

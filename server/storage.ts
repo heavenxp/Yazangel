@@ -47,7 +47,7 @@ export interface IStorage {
   addFavorite(userId: string, profileId: string): Promise<void>;
   removeFavorite(userId: string, profileId: string): Promise<void>;
   isFavorite(userId: string, profileId: string): Promise<boolean>;
-  getUserFavorites(userId: string): Promise<string[]>;
+  getUserFavorites(userId: string): Promise<Profile[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -227,12 +227,17 @@ export class DatabaseStorage implements IStorage {
     return !!result;
   }
 
-  async getUserFavorites(userId: string): Promise<string[]> {
+  async getUserFavorites(userId: string): Promise<Profile[]> {
     const results = await db
-      .select({ profileId: favorites.profileId })
+      .select()
       .from(favorites)
-      .where(eq(favorites.userId, userId));
-    return results.map(r => r.profileId);
+      .leftJoin(profiles, eq(favorites.profileId, profiles.id))
+      .where(eq(favorites.userId, userId))
+      .orderBy(desc(favorites.createdAt));
+
+    return results
+      .map(row => row.profiles)
+      .filter((profile): profile is Profile => profile !== null);
   }
 }
 

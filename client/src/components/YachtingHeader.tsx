@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, User, LogOut, Shield, Moon, Sun } from "lucide-react";
+import { Search, User, LogOut, Shield, Moon, Sun, Heart } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,6 +100,10 @@ export default function YachtingHeader() {
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => window.location.href = '/favorites'} data-testid="button-favorites">
+                    <Heart className="w-4 h-4 mr-2" />
+                    Favorites
+                  </DropdownMenuItem>
                   {user.isAdmin && (
                     <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
                       <Shield className="w-4 h-4 mr-2" />
