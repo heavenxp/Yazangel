@@ -358,29 +358,6 @@ export default function ProfileDetail() {
               Tip
             </Button>
           </div>
-
-          {profile.reviewCount > 0 && (
-            <div className="flex items-center gap-2 mt-4">
-              <div className="flex items-center gap-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < Math.round(profile.rating)
-                        ? 'fill-primary text-primary'
-                        : 'fill-muted text-muted'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="font-semibold" data-testid="text-profile-rating">
-                {profile.rating.toFixed(1)}
-              </span>
-              <span className="text-muted-foreground text-sm" data-testid="text-profile-review-count">
-                ({profile.reviewCount} reviews)
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Tabs: Album & Reviews */}
