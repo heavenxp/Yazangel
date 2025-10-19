@@ -219,25 +219,25 @@ export default function ProfileDetail() {
           {/* Profile Picture - Centered with shadow */}
           <div className="flex justify-center mb-5">
             <div className="relative">
-              <Avatar className="w-28 h-28 border-4 border-background shadow-xl ring-2 ring-primary/20" data-testid="avatar-profile">
+              <Avatar className={`w-28 h-28 border-4 shadow-xl ring-2 ${profile.isOnline ? 'border-online ring-online/30' : 'border-background ring-primary/20'}`} data-testid="avatar-profile">
                 <AvatarImage src={profile.imageUrl} alt={profile.name} className="object-cover" />
                 <AvatarFallback className="text-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {/* Online Status - Bottom Left */}
-              {profile.isOnline && (
-                <div className="absolute bottom-1 left-1 w-6 h-6 bg-online rounded-full border-4 border-background" title="Online now" />
-              )}
-              {/* Verified/Unverified Badge - Bottom Right */}
-              <div className="absolute bottom-1 right-1" data-testid="verification-badge">
+              {/* Verification Badge - Bottom Right Corner */}
+              <div className="absolute -bottom-1 -right-1" data-testid="verification-badge">
                 {profile.isExclusive ? (
-                  <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center border-3 border-background shadow-lg" title="Verified">
-                    <CheckCircle className="w-4 h-4 text-white fill-white" />
+                  <div className="relative">
+                    <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center border-4 border-background shadow-lg" title="Verified">
+                      <CheckCircle className="w-5 h-5 text-white fill-white" strokeWidth={3} />
+                    </div>
                   </div>
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center border-3 border-background shadow-lg" title="Unverified">
-                    <XCircle className="w-4 h-4 text-white" />
+                  <div className="relative">
+                    <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center border-4 border-background shadow-lg" title="Unverified">
+                      <XCircle className="w-5 h-5 text-white" strokeWidth={3} />
+                    </div>
                   </div>
                 )}
               </div>
