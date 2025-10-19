@@ -78,8 +78,14 @@ export default function ProfileDetail() {
     queryKey: [`/api/profiles/${id}/favorites-count`],
   });
 
+  const { data: unlockData } = useQuery<{ isUnlocked: boolean }>({
+    queryKey: [`/api/unlocks/check/${id}`],
+    enabled: isAuthenticated,
+  });
+
   const isFavorite = favoriteData?.isFavorite ?? false;
   const favoritesCount = favoritesCountData?.count ?? 0;
+  const isProfileUnlocked = unlockData?.isUnlocked ?? false;
 
   const favoriteMutation = useMutation({
     mutationFn: async (action: 'add' | 'remove') => {
@@ -202,7 +208,71 @@ export default function ProfileDetail() {
   };
 
   const minRate = getMinRate();
-  const hasUnlockedPhotos = isAuthenticated && user?.isVerified;
+  
+  // Determine if photos should be blurred based on blur lock settings
+  const shouldBlurPhotos = () => {
+    if (!profile) return false;
+    
+    // No blur if blurLockType is 'none'
+    if (profile.blurLockType === 'none') return false;
+    
+    // Blur for everyone if blurLockType is 'everyone'
+    if (profile.blurLockType === 'everyone') return true;
+    
+    // For 'price' type, blur unless user has unlocked
+    if (profile.blurLockType === 'price') {
+      return !isProfileUnlocked;
+    }
+    
+    return false;
+  };
+
+  const hasUnlockedPhotos = !shouldBlurPhotos();
+
+  const unlockMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', `/api/unlocks/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/unlocks/check/${id}`] });
+      toast({
+        title: "Profile Unlocked",
+        description: "You can now view all photos",
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Login Required",
+          description: "Please log in to unlock profiles",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to unlock profile",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUnlock = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to unlock profiles",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+    unlockMutation.mutate();
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -546,16 +616,24 @@ export default function ProfileDetail() {
                       )}
                       {!hasUnlockedPhotos && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Button
-                            variant="default"
-                            size="sm"
-                            className="gap-2"
-                            onClick={() => window.location.href = '/verify'}
-                            data-testid="button-unlock-photos"
-                          >
-                            <Lock className="w-3 h-3" />
-                            Unlock
-                          </Button>
+                          {profile.blurLockType === 'everyone' ? (
+                            <div className="flex flex-col items-center gap-2 text-white text-center">
+                              <Lock className="w-6 h-6" />
+                              <p className="text-xs">Private</p>
+                            </div>
+                          ) : profile.blurLockType === 'price' ? (
+                            <Button
+                              variant="default"
+                              size="sm"
+                              className="gap-2"
+                              onClick={handleUnlock}
+                              disabled={unlockMutation.isPending}
+                              data-testid="button-unlock-photos"
+                            >
+                              <Lock className="w-3 h-3" />
+                              {unlockMutation.isPending ? 'Unlocking...' : `Unlock $${profile.unlockPrice}`}
+                            </Button>
+                          ) : null}
                         </div>
                       )}
                     </div>

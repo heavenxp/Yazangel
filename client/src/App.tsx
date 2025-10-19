@@ -16,6 +16,9 @@ import Favorites from "@/pages/Favorites";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Contact from "@/pages/Contact";
+import UserFeed from "@/pages/UserFeed";
+import CreatorDashboard from "@/pages/CreatorDashboard";
+import Settings from "@/pages/Settings";
 
 function Router() {
   return (
@@ -33,6 +36,9 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/reviews" component={Reviews} />
       <Route path="/favorites" component={Favorites} />
+      <Route path="/feed" component={UserFeed} />
+      <Route path="/creator/dashboard" component={CreatorDashboard} />
+      <Route path="/settings" component={Settings} />
       
       {/* 404 */}
       <Route component={NotFound} />

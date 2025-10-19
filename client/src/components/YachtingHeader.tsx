@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, User, LogOut, Shield, Moon, Sun, Heart, Plus } from "lucide-react";
+import { Search, User, LogOut, Shield, Moon, Sun, Heart, Plus, Home, Settings as SettingsIcon, LayoutDashboard } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,13 +100,32 @@ export default function YachtingHeader() {
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = '/favorites'} data-testid="button-favorites">
-                    <Heart className="w-4 h-4 mr-2" />
-                    Favorites
+                  <DropdownMenuItem onClick={() => window.location.href = '/'} data-testid="button-home">
+                    <Home className="w-4 h-4 mr-2" />
+                    Home
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = '/api/login'} data-testid="button-post-profile-menu">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Post
+                  {user.userType === 'regular' ? (
+                    <>
+                      <DropdownMenuItem onClick={() => window.location.href = '/feed'} data-testid="button-feed">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Feed
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => window.location.href = '/favorites'} data-testid="button-favorites">
+                        <Heart className="w-4 h-4 mr-2" />
+                        Favorites
+                      </DropdownMenuItem>
+                    </>
+                  ) : user.userType === 'creator' ? (
+                    <>
+                      <DropdownMenuItem onClick={() => window.location.href = '/creator/dashboard'} data-testid="button-dashboard">
+                        <LayoutDashboard className="w-4 h-4 mr-2" />
+                        Dashboard
+                      </DropdownMenuItem>
+                    </>
+                  ) : null}
+                  <DropdownMenuItem onClick={() => window.location.href = '/settings'} data-testid="button-settings">
+                    <SettingsIcon className="w-4 h-4 mr-2" />
+                    Settings
                   </DropdownMenuItem>
                   {user.isAdmin && (
                     <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
@@ -114,6 +133,7 @@ export default function YachtingHeader() {
                       Admin
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => window.location.href = '/api/logout'} data-testid="button-logout">
                     <LogOut className="w-4 h-4 mr-2" />
                     Log Out
