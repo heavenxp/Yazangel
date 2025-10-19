@@ -1,12 +1,8 @@
-import { Crown, Lock, Play } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
 import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
-  const { user } = useAuth();
-  const isVerified = user?.isVerified;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -64,32 +60,6 @@ export default function StoryIcons() {
           onMouseLeave={() => setIsPaused(false)}
           className="flex gap-4 overflow-x-auto scrollbar-hide"
         >
-          {/* Exclusive - First */}
-          <button
-            onClick={() => {
-              if (isVerified) {
-                window.location.href = '/exclusive';
-              } else {
-                window.location.href = '/verify';
-              }
-            }}
-            className="flex flex-col items-center gap-2 flex-shrink-0 group"
-            data-testid="story-exclusive"
-          >
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 bg-gradient-to-tr from-primary via-exclusive to-[hsl(45,100%,55%)] p-0.5">
-              <div className="w-full h-full rounded-full bg-background flex items-center justify-center">
-                {isVerified ? (
-                  <Crown className="w-8 h-8 text-primary" />
-                ) : (
-                  <Lock className="w-8 h-8 text-muted-foreground" />
-                )}
-              </div>
-            </div>
-            <span className="text-xs font-medium truncate max-w-[4rem] md:max-w-[5rem]">
-              Exclusive
-            </span>
-          </button>
-
           {/* Profile Stories with Prices */}
           {profilesWithStories.map((profile, index) => {
             const minRate = getMinRate(profile);
