@@ -1,10 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
-  const [isPaused, setIsPaused] = useState(false);
-
   const { data: profiles = [] } = useQuery<Profile[]>({
     queryKey: ['/api/profiles'],
   });
@@ -31,11 +28,9 @@ export default function StoryIcons() {
   return (
     <div className="border-b bg-background">
       <div className="container mx-auto px-4 py-4">
-        <div className="overflow-hidden">
+        <div className="overflow-x-auto scrollbar-hide">
           <div 
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            className={`flex gap-4 ${isPaused ? '' : 'animate-scroll-stories'}`}
+            className="flex gap-4 animate-scroll-stories"
             style={{
               width: 'max-content',
             }}
@@ -68,7 +63,7 @@ export default function StoryIcons() {
                       </div>
                     </div>
                     {minRate && (
-                      <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap">
+                      <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap z-10">
                         ${minRate}
                       </div>
                     )}
