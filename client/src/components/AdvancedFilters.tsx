@@ -95,8 +95,9 @@ export default function AdvancedFilters({
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button
-          className="gap-2 bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 hover:from-purple-700 hover:via-pink-600 hover:to-purple-700 border-0"
+          className="gap-2 bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 hover:from-purple-700 hover:via-pink-600 hover:to-purple-700 border-0 touch-manipulation select-none"
           data-testid="button-advanced-filters"
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <SlidersHorizontal className="w-4 h-4" />
           Filters
