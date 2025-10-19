@@ -19,15 +19,35 @@ export default function FilterChips({
   trendingOnly,
   onTrendingChange,
 }: FilterChipsProps) {
+  const handleTrendingClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onTrendingChange(!trendingOnly);
+  };
+
+  const handleVerifiedClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onVerifiedChange(!verifiedOnly);
+  };
+
+  const handleOnlineClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onOnlineChange(!onlineOnly);
+  };
+
   return (
     <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
       {/* Trending Filter */}
       <Button
         variant={trendingOnly ? "default" : "outline"}
         size="sm"
-        onClick={() => onTrendingChange(!trendingOnly)}
-        className="rounded-full h-7 px-2.5 text-xs"
+        onClick={handleTrendingClick}
+        onTouchEnd={handleTrendingClick}
+        className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-trending"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <TrendingUp className="w-3 h-3 mr-1" />
         Trending
@@ -37,9 +57,11 @@ export default function FilterChips({
       <Button
         variant={verifiedOnly ? "default" : "outline"}
         size="sm"
-        onClick={() => onVerifiedChange(!verifiedOnly)}
-        className="rounded-full h-7 px-2.5 text-xs"
+        onClick={handleVerifiedClick}
+        onTouchEnd={handleVerifiedClick}
+        className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-verified"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <ShieldCheck className="w-3 h-3 mr-1" />
         Verified
@@ -49,9 +71,11 @@ export default function FilterChips({
       <Button
         variant={onlineOnly ? "default" : "outline"}
         size="sm"
-        onClick={() => onOnlineChange(!onlineOnly)}
-        className="rounded-full h-7 px-2.5 text-xs"
+        onClick={handleOnlineClick}
+        onTouchEnd={handleOnlineClick}
+        className="rounded-full h-7 px-2.5 text-xs touch-manipulation select-none"
         data-testid="chip-online"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <Circle className={`w-2.5 h-2.5 mr-1 ${onlineOnly ? 'fill-current' : ''}`} />
         Online
