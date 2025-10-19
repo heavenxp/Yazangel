@@ -285,7 +285,19 @@ export default function ProfileDetail() {
           <div className="flex gap-3 mt-4">
             <Button
               className="flex-1 gap-2"
-              onClick={() => toast({ title: "Message feature coming soon!" })}
+              onClick={() => {
+                if (!isAuthenticated) {
+                  toast({
+                    title: "Login Required",
+                    description: "Please log in to send messages",
+                  });
+                  setTimeout(() => {
+                    window.location.href = "/api/login";
+                  }, 500);
+                } else {
+                  toast({ title: "Message feature coming soon!" });
+                }
+              }}
               data-testid="fab-message"
             >
               <MessageCircle className="w-4 h-4" />
