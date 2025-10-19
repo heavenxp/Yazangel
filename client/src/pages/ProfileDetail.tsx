@@ -217,10 +217,10 @@ export default function ProfileDetail() {
                 </AvatarFallback>
               </Avatar>
               {/* Verification Badge - Professional with brand colors */}
-              <div className="absolute -bottom-1 -right-1" data-testid="verification-badge">
+              <div className="absolute bottom-0 right-0" data-testid="verification-badge">
                 {profile.isExclusive ? (
                   <div className="relative">
-                    <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
+                    <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
                       {/* Outer purple circle */}
                       <circle cx="11" cy="11" r="11" fill="hsl(280, 85%, 60%)"/>
                       {/* White border */}
@@ -231,7 +231,7 @@ export default function ProfileDetail() {
                   </div>
                 ) : (
                   <div className="relative">
-                    <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
+                    <svg className="w-6 h-6 drop-shadow-md" viewBox="0 0 22 22" fill="none">
                       {/* Outer gray circle */}
                       <circle cx="11" cy="11" r="11" fill="#6B7280"/>
                       {/* White border */}
