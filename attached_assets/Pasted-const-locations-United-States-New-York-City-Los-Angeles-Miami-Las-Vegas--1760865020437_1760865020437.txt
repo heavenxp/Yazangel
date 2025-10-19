@@ -1,0 +1,105 @@
+const locations = {
+  "United States": [
+    "New York City", "Los Angeles", "Miami", "Las Vegas", "Chicago", "Houston", "Atlanta", "San Francisco", "Dallas", "Washington DC"
+  ],
+  "Canada": [
+    "Toronto", "Vancouver", "Montreal", "Calgary", "Ottawa"
+  ],
+
+  "United Kingdom": [
+    "London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Glasgow"
+  ],
+  "Germany": [
+    "Berlin", "Munich", "Frankfurt", "Hamburg", "Cologne", "Düsseldorf"
+  ],
+  "France": [
+    "Paris", "Lyon", "Marseille", "Nice", "Toulouse", "Bordeaux"
+  ],
+  "Netherlands": [
+    "Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven"
+  ],
+  "Spain": [
+    "Barcelona", "Madrid", "Valencia", "Seville", "Ibiza", "Malaga"
+  ],
+  "Italy": [
+    "Rome", "Milan", "Florence", "Naples", "Venice", "Turin"
+  ],
+  "Switzerland": [
+    "Zurich", "Geneva", "Basel", "Lausanne", "Bern"
+  ],
+  "Austria": [
+    "Vienna", "Salzburg", "Graz", "Linz", "Innsbruck"
+  ],
+
+  "Czech Republic": [
+    "Prague", "Brno", "Ostrava"
+  ],
+  "Poland": [
+    "Warsaw", "Krakow", "Gdansk", "Wroclaw"
+  ],
+  "Hungary": [
+    "Budapest", "Debrecen", "Szeged"
+  ],
+  "Ukraine": [
+    "Kyiv", "Lviv", "Odessa", "Kharkiv"
+  ],
+  "Romania": [
+    "Bucharest", "Cluj-Napoca", "Brasov", "Timisoara"
+  ],
+
+  "Australia": [
+    "Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast"
+  ],
+  "New Zealand": [
+    "Auckland", "Wellington", "Christchurch", "Queenstown"
+  ],
+
+  "United Arab Emirates": [
+    "Dubai", "Abu Dhabi", "Sharjah"
+  ],
+  "Qatar": [
+    "Doha"
+  ],
+  "Bahrain": [
+    "Manama"
+  ],
+
+  "Japan": [
+    "Tokyo", "Osaka", "Kyoto", "Nagoya", "Fukuoka", "Yokohama"
+  ],
+  "South Korea": [
+    "Seoul", "Busan", "Incheon", "Daegu"
+  ],
+  "Singapore": [
+    "Singapore"
+  ],
+  "Thailand": [
+    "Bangkok", "Phuket", "Pattaya", "Chiang Mai"
+  ],
+  "Hong Kong": [
+    "Hong Kong"
+  ],
+
+  "Brazil": [
+    "São Paulo", "Rio de Janeiro", "Brasília", "Florianópolis"
+  ],
+  "Mexico": [
+    "Mexico City", "Cancún", "Guadalajara", "Monterrey", "Tulum"
+  ],
+  "Colombia": [
+    "Bogotá", "Medellín", "Cartagena", "Cali"
+  ],
+  "Argentina": [
+    "Buenos Aires", "Córdoba", "Rosario", "Mendoza"
+  ],
+  "Dominican Republic": [
+    "Santo Domingo", "Punta Cana", "Santiago de los Caballeros"
+  ],
+
+  "South Africa": [
+    "Cape Town", "Johannesburg", "Durban", "Pretoria"
+  ],
+  "Morocco": [
+    "Marrakech", "Casablanca", "Tangier", "Rabat"
+  ]
+};
