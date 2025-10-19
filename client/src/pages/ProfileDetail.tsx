@@ -405,7 +405,7 @@ export default function ProfileDetail() {
               </div>
 
               {/* 4 Separate Collapsible Sections */}
-              <div className="space-y-3">
+              <div className="space-y-3" id="about-section">
                 {/* About */}
                 {profile.description && (
                   <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
@@ -735,6 +735,23 @@ export default function ProfileDetail() {
           </TabsContent>
         </Tabs>
 
+
+        {/* Scroll to About Button */}
+        <Button
+          size="icon"
+          variant="outline"
+          className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg bg-background z-40 animate-bounce"
+          onClick={() => {
+            const aboutSection = document.getElementById('about-section');
+            if (aboutSection) {
+              aboutSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }}
+          title="View profile details"
+          data-testid="button-scroll-to-about"
+        >
+          <ChevronDown className="w-6 h-6" />
+        </Button>
 
         {/* Lightbox Modal */}
         {lightboxIndex !== null && (
