@@ -281,6 +281,50 @@ export default function ProfileDetail() {
             </div>
           </div>
 
+          {/* Action Buttons - Message & Favorite */}
+          <div className="flex gap-3 mt-4">
+            <Button
+              className="flex-1 gap-2"
+              onClick={() => toast({ title: "Message feature coming soon!" })}
+              data-testid="fab-message"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Message
+            </Button>
+            {isAuthenticated ? (
+              <Button
+                variant="outline"
+                className={`gap-2 ${
+                  isFavorite ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90' : ''
+                }`}
+                onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
+                disabled={favoriteMutation.isPending}
+                data-testid="fab-favorite"
+              >
+                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+                {isFavorite ? 'Favorited' : 'Favorite'}
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => {
+                  toast({
+                    title: "Login Required",
+                    description: "Please log in to favorite profiles",
+                  });
+                  setTimeout(() => {
+                    window.location.href = "/api/login";
+                  }, 500);
+                }}
+                data-testid="fab-favorite-login"
+              >
+                <Heart className="w-4 h-4" />
+                Favorite
+              </Button>
+            )}
+          </div>
+
           {profile.reviewCount > 0 && (
             <div className="flex items-center gap-2 mt-4">
               <div className="flex items-center gap-1">
@@ -691,50 +735,6 @@ export default function ProfileDetail() {
           </TabsContent>
         </Tabs>
 
-        {/* Floating Action Buttons */}
-        <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
-          <Button
-            size="icon"
-            className="w-14 h-14 rounded-full shadow-lg"
-            onClick={() => toast({ title: "Message feature coming soon!" })}
-            data-testid="fab-message"
-          >
-            <MessageCircle className="w-5 h-5" />
-          </Button>
-          {isAuthenticated && (
-            <Button
-              size="icon"
-              variant="outline"
-              className={`w-14 h-14 rounded-full shadow-lg ${
-                isFavorite ? 'bg-primary text-primary-foreground border-primary' : 'bg-background'
-              }`}
-              onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
-              disabled={favoriteMutation.isPending}
-              data-testid="fab-favorite"
-            >
-              <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
-            </Button>
-          )}
-          {!isAuthenticated && (
-            <Button
-              size="icon"
-              variant="outline"
-              className="w-14 h-14 rounded-full shadow-lg bg-background"
-              onClick={() => {
-                toast({
-                  title: "Login Required",
-                  description: "Please log in to favorite profiles",
-                });
-                setTimeout(() => {
-                  window.location.href = "/api/login";
-                }, 500);
-              }}
-              data-testid="fab-favorite-login"
-            >
-              <Heart className="w-5 h-5" />
-            </Button>
-          )}
-        </div>
 
         {/* Lightbox Modal */}
         {lightboxIndex !== null && (
