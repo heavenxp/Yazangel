@@ -296,7 +296,7 @@ export default function ProfileDetail() {
                     <span data-testid="text-profile-rating">{profile.rating.toFixed(1)}</span>
                   </div>
                   <div className="text-xs text-muted-foreground" data-testid="text-profile-review-count">
-                    rate
+                    rating
                   </div>
                 </div>
               )}
