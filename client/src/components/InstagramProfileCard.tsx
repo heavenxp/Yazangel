@@ -60,50 +60,41 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
         )}
         
         {/* Profile info */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 pointer-events-none">
-          <div className="flex items-start justify-between gap-2 mb-1">
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-white truncate" data-testid={`text-name-${profile.id}`}>
-                {profile.name}, {profile.age || '—'}
-              </h3>
-              <div className="flex items-center gap-1 text-xs text-white/80">
-                <MapPin className="w-3 h-3" />
-                <span className="truncate" data-testid={`text-city-${profile.id}`}>{profile.city}</span>
-              </div>
+        <div className="absolute bottom-0 left-0 right-0 p-2.5 pointer-events-none">
+          <div className="space-y-0.5">
+            <h3 className="text-sm font-medium text-white truncate leading-tight" data-testid={`text-name-${profile.id}`}>
+              {profile.name}{profile.age ? `, ${profile.age}` : ''}
+            </h3>
+            <div className="flex items-center gap-0.5 text-xs text-white/70 leading-none">
+              <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+              <span className="truncate" data-testid={`text-city-${profile.id}`}>{profile.city}</span>
             </div>
-          </div>
-          
-          {/* Starting Rate & Tags */}
-          <div className="flex items-center gap-2 flex-wrap mt-2">
-            {minRate && (
-              <Badge
-                variant="secondary"
-                className="text-xs px-2 py-0 h-5 bg-primary text-primary-foreground border-0 font-semibold"
-                data-testid={`rate-${profile.id}`}
-              >
-                From ${minRate}/hr
-              </Badge>
+            
+            {/* Compact badges */}
+            {(minRate || profile.viewCount > 0 || (profile.tags && profile.tags.length > 0)) && (
+              <div className="flex items-center gap-1 pt-0.5 text-xs">
+                {minRate && (
+                  <span className="px-1.5 py-0.5 rounded-sm bg-primary/90 text-white font-medium leading-none" data-testid={`rate-${profile.id}`}>
+                    ${minRate}/hr
+                  </span>
+                )}
+                {profile.viewCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-sm bg-white/15 backdrop-blur-sm text-white flex items-center gap-0.5 leading-none" data-testid={`messages-${profile.id}`}>
+                    <Mail className="w-2.5 h-2.5 flex-shrink-0" />
+                    {profile.viewCount > 1000 ? `${(profile.viewCount / 1000).toFixed(1)}k` : profile.viewCount}
+                  </span>
+                )}
+                {profile.tags && profile.tags.slice(0, 1).map((tag, index) => (
+                  <span
+                    key={index}
+                    className="px-1.5 py-0.5 rounded-sm bg-white/15 backdrop-blur-sm text-white leading-none"
+                    data-testid={`tag-${tag}-${profile.id}`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             )}
-            {profile.viewCount > 0 && (
-              <Badge
-                variant="secondary"
-                className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0 gap-1"
-                data-testid={`messages-${profile.id}`}
-              >
-                <Mail className="w-3 h-3" />
-                {profile.viewCount > 1000 ? `${(profile.viewCount / 1000).toFixed(1)}k` : profile.viewCount}
-              </Badge>
-            )}
-            {profile.tags && profile.tags.slice(0, 1).map((tag, index) => (
-              <Badge
-                key={index}
-                variant="secondary"
-                className="text-xs px-2 py-0 h-5 bg-white/20 backdrop-blur text-white border-0"
-                data-testid={`tag-${tag}-${profile.id}`}
-              >
-                {tag}
-              </Badge>
-            ))}
           </div>
         </div>
       </div>

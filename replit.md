@@ -4,6 +4,15 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Profile Card Text Refinement** ✨
+- Redesigned card text to be smaller, cleaner, and more professional
+- Name: text-sm (14px) with medium weight and tight leading
+- Location & badges: text-xs (12px) for compact appearance
+- Reduced padding and spacing throughout for tighter layout
+- Badges now use subtle rounded corners (rounded-sm)
+- Added leading-none to all text for minimal line height
+- Overall cleaner, Instagram-style aesthetic
+
 **Location Filters Moved to Advanced Filters** 🗺️
 - Removed city selector from basic filter chips
 - Added dedicated "Location" section in Advanced Filters panel
