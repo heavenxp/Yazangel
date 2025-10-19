@@ -52,7 +52,7 @@ async function seed() {
         twitter: "https://twitter.com/sofia_luxury",
         onlyfans: "https://onlyfans.com/sofia_premium"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 12,
       viewCount: 2453,
     },
@@ -101,7 +101,7 @@ async function seed() {
         instagram: "https://instagram.com/sophia.elite",
         onlyfans: "https://onlyfans.com/sophia_exclusive"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 18,
       viewCount: 5621,
     },
@@ -150,7 +150,7 @@ async function seed() {
         instagram: "https://instagram.com/emma.art",
         twitter: "https://twitter.com/emma_nyc"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 8,
       viewCount: 1832,
     },
@@ -244,7 +244,7 @@ async function seed() {
         instagram: "https://instagram.com/mia.miami",
         onlyfans: "https://onlyfans.com/mia_fun"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 15,
       viewCount: 3201,
     },
@@ -290,7 +290,7 @@ async function seed() {
         instagram: "https://instagram.com/ava.model",
         twitter: "https://twitter.com/ava_la"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 20,
       viewCount: 4782,
     },
@@ -383,7 +383,7 @@ async function seed() {
         twitter: "https://twitter.com/amelia_adventure",
         onlyfans: "https://onlyfans.com/amelia_explorer"
       },
-      rating: 9.9,
+      rating: 5.0,
       reviewCount: 11,
       viewCount: 2891,
     },
