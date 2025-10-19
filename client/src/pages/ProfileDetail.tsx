@@ -395,118 +395,162 @@ export default function ProfileDetail() {
               </TabsTrigger>
             </TabsList>
             
-            {/* Image Size Filter */}
-            <div className="flex gap-1 bg-muted rounded-lg p-1">
-              <Button
-                variant={imageSize === 'standard' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-8 px-3 text-xs"
+            {/* Image Size Filter - Compact pill style */}
+            <div className="flex gap-1.5">
+              <button
+                className={`h-7 px-3 text-xs rounded-full transition-colors ${
+                  imageSize === 'standard' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted hover:bg-muted/80'
+                }`}
                 onClick={() => setImageSize('standard')}
                 data-testid="button-size-standard"
               >
-                Standard
-              </Button>
-              <Button
-                variant={imageSize === 'large' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-8 px-3 text-xs"
+                1x1
+              </button>
+              <button
+                className={`h-7 px-3 text-xs rounded-full transition-colors ${
+                  imageSize === 'large' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted hover:bg-muted/80'
+                }`}
                 onClick={() => setImageSize('large')}
                 data-testid="button-size-large"
               >
-                Large
-              </Button>
+                2x2
+              </button>
             </div>
           </div>
 
           {/* Pictures Tab */}
           <TabsContent value="pictures" className="mt-0">
             <div className="space-y-4">
-              {/* Gallery Carousel - One image at a time */}
-              <div className="relative">
-                <div className="overflow-hidden rounded-lg" ref={emblaRef}>
-                  <div className="flex touch-pan-y">
-                    {allImages.map((img, idx) => (
-                      <div
-                        key={idx}
-                        className="flex-[0_0_100%] min-w-0"
-                        data-testid={`img-gallery-${idx}`}
-                      >
-                        <div className={`relative rounded-lg overflow-hidden ${
-                          imageSize === 'large' ? 'aspect-[3/4]' : 'aspect-square'
-                        }`}>
-                          <img
-                            src={img}
-                            alt={`${profile.name} ${idx + 1}`}
-                            className={`w-full h-full object-cover ${
-                              !hasUnlockedPhotos ? 'blur-xl' : 'cursor-pointer'
-                            }`}
-                            onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
-                          />
-                          {/* Image counter - Show for all users */}
-                          <div className="absolute top-3 right-3 bg-black/70 text-white text-sm px-3 py-1.5 rounded-full">
-                            {selectedIndex + 1} / {allImages.length}
-                          </div>
-                          {!hasUnlockedPhotos && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                              <Button
-                                variant="default"
-                                className="gap-2"
-                                onClick={() => window.location.href = '/verify'}
-                                data-testid="button-unlock-photos"
-                              >
-                                <Lock className="w-4 h-4" />
-                                Unlock Photos
-                              </Button>
+              {imageSize === 'standard' ? (
+                /* Single Image Carousel - 1x1 */
+                <div className="relative">
+                  <div className="overflow-hidden rounded-lg" ref={emblaRef}>
+                    <div className="flex touch-pan-y">
+                      {allImages.map((img, idx) => (
+                        <div
+                          key={idx}
+                          className="flex-[0_0_100%] min-w-0"
+                          data-testid={`img-gallery-${idx}`}
+                        >
+                          <div className="relative aspect-square rounded-lg overflow-hidden">
+                            <img
+                              src={img}
+                              alt={`${profile.name} ${idx + 1}`}
+                              className={`w-full h-full object-cover ${
+                                !hasUnlockedPhotos ? 'blur-xl' : 'cursor-pointer'
+                              }`}
+                              onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
+                            />
+                            {/* Image counter - Show for all users */}
+                            <div className="absolute top-3 right-3 bg-black/70 text-white text-sm px-3 py-1.5 rounded-full">
+                              {selectedIndex + 1} / {allImages.length}
                             </div>
-                          )}
+                            {!hasUnlockedPhotos && (
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                                <Button
+                                  variant="default"
+                                  className="gap-2"
+                                  onClick={() => window.location.href = '/verify'}
+                                  data-testid="button-unlock-photos"
+                                >
+                                  <Lock className="w-4 h-4" />
+                                  Unlock Photos
+                                </Button>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
+
+                  {/* Navigation Arrows - Show for all users */}
+                  {allImages.length > 1 && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
+                        onClick={scrollPrev}
+                        data-testid="button-carousel-prev"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
+                        onClick={scrollNext}
+                        data-testid="button-carousel-next"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </Button>
+                    </>
+                  )}
+
+                  {/* Dots Indicator - Show for all users */}
+                  {allImages.length > 1 && (
+                    <div className="flex justify-center gap-2 mt-4">
+                      {allImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          className={`w-2 h-2 rounded-full transition-all ${
+                            idx === selectedIndex 
+                              ? 'bg-primary w-6' 
+                              : 'bg-muted-foreground/30'
+                          }`}
+                          onClick={() => emblaApi && emblaApi.scrollTo(idx)}
+                          data-testid={`button-carousel-dot-${idx}`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                {/* Navigation Arrows - Show for all users */}
-                {allImages.length > 1 && (
-                  <>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
-                      onClick={scrollPrev}
-                      data-testid="button-carousel-prev"
+              ) : (
+                /* 2-Column Grid - 2x2 */
+                <div className="grid grid-cols-2 gap-3">
+                  {allImages.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="relative aspect-square rounded-lg overflow-hidden group"
+                      data-testid={`img-gallery-${idx}`}
                     >
-                      <ChevronLeft className="w-5 h-5" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border-white/20 hover:bg-black/70 text-white"
-                      onClick={scrollNext}
-                      data-testid="button-carousel-next"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </Button>
-                  </>
-                )}
-
-                {/* Dots Indicator - Show for all users */}
-                {allImages.length > 1 && (
-                  <div className="flex justify-center gap-2 mt-4">
-                    {allImages.map((_, idx) => (
-                      <button
-                        key={idx}
-                        className={`w-2 h-2 rounded-full transition-all ${
-                          idx === selectedIndex 
-                            ? 'bg-primary w-6' 
-                            : 'bg-muted-foreground/30'
+                      <img
+                        src={img}
+                        alt={`${profile.name} ${idx + 1}`}
+                        className={`w-full h-full object-cover transition-all ${
+                          !hasUnlockedPhotos ? 'blur-xl' : 'hover:scale-105 cursor-pointer'
                         }`}
-                        onClick={() => emblaApi && emblaApi.scrollTo(idx)}
-                        data-testid={`button-carousel-dot-${idx}`}
+                        onClick={() => hasUnlockedPhotos && setLightboxIndex(idx)}
                       />
-                    ))}
-                  </div>
-                )}
-              </div>
+                      {/* Image counter */}
+                      {hasUnlockedPhotos && (
+                        <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                          {idx + 1} / {allImages.length}
+                        </div>
+                      )}
+                      {!hasUnlockedPhotos && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <Button
+                            variant="default"
+                            size="sm"
+                            className="gap-2"
+                            onClick={() => window.location.href = '/verify'}
+                            data-testid="button-unlock-photos"
+                          >
+                            <Lock className="w-3 h-3" />
+                            Unlock
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* 4 Separate Collapsible Sections */}
               <div className="space-y-3">

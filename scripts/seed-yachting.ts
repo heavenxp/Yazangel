@@ -76,7 +76,9 @@ async function seed() {
       state: "CA",
       imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop",
       galleryImages: [
-        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop"
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop"
       ],
       availability: "available_tonight",
       availabilitySchedule: "Available daily by appointment\nPrefer 24-48 hour advance notice\nLimited same-day availability\nTravel bookings: 1 week minimum notice",
@@ -122,7 +124,12 @@ async function seed() {
       city: "New York",
       state: "NY",
       imageUrl: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?w=800&h=800&fit=crop",
-      galleryImages: [],
+      galleryImages: [
+        "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop"
+      ],
       availability: "unavailable",
       availabilitySchedule: "Currently on hiatus\nBooking for next month\nCheck back for updated availability",
       policy: "Respectful communication only. Screening required. References preferred. Safe and clean environment expected. No explicit discussions.",
@@ -213,7 +220,10 @@ async function seed() {
       city: "Miami",
       state: "FL",
       imageUrl: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop",
-      galleryImages: [],
+      galleryImages: [
+        "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop"
+      ],
       availability: "available_now",
       availabilitySchedule: "Available 24/7\n\nPrefer 2-hour minimum booking\nOvernight available",
       policy: "• Verification required\n• Upscale locations only\n• Flexible on rates for longer dates\n• Travel companion available\n• References appreciated",
@@ -347,7 +357,11 @@ async function seed() {
       city: "San Francisco",
       state: "CA",
       imageUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=800&fit=crop",
-      galleryImages: [],
+      galleryImages: [
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop"
+      ],
       availability: "available_now",
       availabilitySchedule: "Flexible schedule\nWeekend trips preferred\nSame-day bookings welcome\nInternational travel: 1 week notice",
       policy: "• Background check appreciated\n• Travel expenses covered separately\n• Multilingual services available\n• Adventure-friendly\n• References checked",
