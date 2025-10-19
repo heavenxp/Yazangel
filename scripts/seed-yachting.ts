@@ -32,6 +32,8 @@ async function seed() {
         "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=800&fit=crop"
       ],
       availability: "available_now",
+      availabilitySchedule: "Monday - Friday: 6pm - 2am\nWeekends: 2pm - 4am\nAdvance booking preferred, same-day available",
+      policy: "Upscale gentlemen only. Respectful communication required. Advance deposits for outcalls. No explicit requests. Screening required for new clients.",
       isOnline: true,
       isExclusive: false,
       isFeatured: true,
@@ -71,6 +73,8 @@ async function seed() {
         "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=800&fit=crop"
       ],
       availability: "available_tonight",
+      availabilitySchedule: "Available daily by appointment\nPrefer 24-48 hour advance notice\nLimited same-day availability\nTravel bookings: 1 week minimum notice",
+      policy: "Elite clientele only. Reference verification required. 50% deposit for first-time bookings. Professional conduct expected. Cancellations within 24 hours subject to deposit forfeiture.",
       isOnline: false,
       isExclusive: false,
       isFeatured: true,
@@ -114,6 +118,8 @@ async function seed() {
       imageUrl: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?w=800&h=800&fit=crop",
       galleryImages: [],
       availability: "unavailable",
+      availabilitySchedule: "Currently on hiatus\nBooking for next month\nCheck back for updated availability",
+      policy: "Respectful communication only. Screening required. References preferred. Safe and clean environment expected. No explicit discussions.",
       isOnline: true,
       isExclusive: false,
       isFeatured: false,
@@ -158,6 +164,8 @@ async function seed() {
         "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=800&h=800&fit=crop"
       ],
       availability: "available_tonight",
+      availabilitySchedule: "Verified members: Available daily\nEvening appointments preferred: 7pm - 1am\nWeekend daytime: By special arrangement\nInternational travel: 2 weeks notice",
+      policy: "VERIFIED MEMBERS ONLY. Full screening mandatory. Professional references required. Deposits non-refundable. Upscale venues only. Discretion paramount.",
       isOnline: true,
       isExclusive: true,
       isFeatured: false,
