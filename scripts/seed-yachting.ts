@@ -52,7 +52,7 @@ async function seed() {
         twitter: "https://twitter.com/sofia_luxury",
         onlyfans: "https://onlyfans.com/sofia_premium"
       },
-      rating: 4.8,
+      rating: 9.9,
       reviewCount: 12,
       viewCount: 2453,
     },
@@ -101,7 +101,7 @@ async function seed() {
         instagram: "https://instagram.com/sophia.elite",
         onlyfans: "https://onlyfans.com/sophia_exclusive"
       },
-      rating: 4.9,
+      rating: 9.9,
       reviewCount: 18,
       viewCount: 5621,
     },
@@ -150,7 +150,7 @@ async function seed() {
         instagram: "https://instagram.com/emma.art",
         twitter: "https://twitter.com/emma_nyc"
       },
-      rating: 4.7,
+      rating: 9.9,
       reviewCount: 8,
       viewCount: 1832,
     },
@@ -197,7 +197,7 @@ async function seed() {
         twitter: "https://twitter.com/olivia_exclusive",
         onlyfans: "https://onlyfans.com/olivia_elite"
       },
-      rating: 5.0,
+      rating: 9.9,
       reviewCount: 24,
       viewCount: 8942,
     },
@@ -244,7 +244,7 @@ async function seed() {
         instagram: "https://instagram.com/mia.miami",
         onlyfans: "https://onlyfans.com/mia_fun"
       },
-      rating: 4.6,
+      rating: 9.9,
       reviewCount: 15,
       viewCount: 3201,
     },
@@ -290,7 +290,7 @@ async function seed() {
         instagram: "https://instagram.com/ava.model",
         twitter: "https://twitter.com/ava_la"
       },
-      rating: 4.8,
+      rating: 9.9,
       reviewCount: 20,
       viewCount: 4782,
     },
@@ -334,7 +334,7 @@ async function seed() {
         instagram: "https://instagram.com/charlotte.nyc",
         onlyfans: "https://onlyfans.com/charlotte_vip"
       },
-      rating: 4.9,
+      rating: 9.9,
       reviewCount: 16,
       viewCount: 6210,
     },
@@ -383,7 +383,7 @@ async function seed() {
         twitter: "https://twitter.com/amelia_adventure",
         onlyfans: "https://onlyfans.com/amelia_explorer"
       },
-      rating: 4.7,
+      rating: 9.9,
       reviewCount: 11,
       viewCount: 2891,
     },
