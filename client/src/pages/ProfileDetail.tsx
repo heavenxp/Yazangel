@@ -404,6 +404,25 @@ export default function ProfileDetail() {
                 ))}
               </div>
 
+              {/* Scroll to Details Button */}
+              <div className="my-6 flex justify-center">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2 text-base"
+                  onClick={() => {
+                    const aboutSection = document.getElementById('about-section');
+                    if (aboutSection) {
+                      aboutSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }}
+                  data-testid="button-scroll-to-about"
+                >
+                  View Profile Details
+                  <ChevronDown className="w-5 h-5" />
+                </Button>
+              </div>
+
               {/* 4 Separate Collapsible Sections */}
               <div className="space-y-3" id="about-section">
                 {/* About */}
@@ -736,22 +755,6 @@ export default function ProfileDetail() {
         </Tabs>
 
 
-        {/* Scroll to About Button */}
-        <Button
-          size="icon"
-          variant="outline"
-          className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg bg-background z-40 animate-bounce"
-          onClick={() => {
-            const aboutSection = document.getElementById('about-section');
-            if (aboutSection) {
-              aboutSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }}
-          title="View profile details"
-          data-testid="button-scroll-to-about"
-        >
-          <ChevronDown className="w-6 h-6" />
-        </Button>
 
         {/* Lightbox Modal */}
         {lightboxIndex !== null && (
