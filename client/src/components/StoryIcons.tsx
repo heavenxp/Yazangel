@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [isUserScrolling, setIsUserScrolling] = useState(false);
+  const userScrollTimeoutRef = useRef<NodeJS.Timeout>();
+
   const { data: profiles = [] } = useQuery<Profile[]>({
     queryKey: ['/api/profiles'],
   });
@@ -22,10 +27,58 @@ export default function StoryIcons() {
   // Simulate video stories (every 3rd profile has video)
   const hasVideo = (index: number) => index % 3 === 0;
 
+  // Auto-scroll effect - smooth and performant
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || profilesWithStories.length === 0) return;
+
+    let animationId: number;
+    let lastTime = Date.now();
+    const scrollSpeed = 20; // pixels per second
+
+    const animate = () => {
+      if (!isUserScrolling && container) {
+        const now = Date.now();
+        const delta = (now - lastTime) / 1000; // seconds
+        lastTime = now;
+
+        container.scrollLeft += scrollSpeed * delta;
+
+        // Loop back to start
+        if (container.scrollLeft >= container.scrollWidth - container.clientWidth) {
+          container.scrollLeft = 0;
+        }
+      }
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animationId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationId);
+  }, [isUserScrolling, profilesWithStories.length]);
+
+  // Detect user scrolling
+  const handleScroll = () => {
+    setIsUserScrolling(true);
+    
+    // Clear existing timeout
+    if (userScrollTimeoutRef.current) {
+      clearTimeout(userScrollTimeoutRef.current);
+    }
+    
+    // Resume auto-scroll after 3 seconds of no user interaction
+    userScrollTimeoutRef.current = setTimeout(() => {
+      setIsUserScrolling(false);
+    }, 3000);
+  };
+
   return (
     <div className="border-b bg-background">
       <div className="container mx-auto px-4 py-4">
         <div 
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          onTouchStart={() => setIsUserScrolling(true)}
+          onMouseDown={() => setIsUserScrolling(true)}
           className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth"
         >
           {/* Profile Stories with Prices */}
