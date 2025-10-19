@@ -115,6 +115,30 @@ export default function AdvancedFilters({
           </SheetDescription>
         </SheetHeader>
 
+        {/* Action Buttons at Top */}
+        <div className="flex gap-3 mt-6 pb-4 border-b">
+          <Button
+            className="flex-1 bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 hover:from-purple-700 hover:via-pink-600 hover:to-purple-700 border-0"
+            onClick={() => setIsOpen(false)}
+            data-testid="button-apply-filters"
+          >
+            Apply Filters
+          </Button>
+          {activeFilterCount > 0 && (
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={() => {
+                onClearAll();
+              }}
+              data-testid="button-clear-filters"
+            >
+              <X className="w-4 h-4" />
+              Clear
+            </Button>
+          )}
+        </div>
+
         <div className="mt-6 space-y-6">
           {/* Location Section */}
           <div className="space-y-4 pb-4 border-b">
@@ -400,30 +424,6 @@ export default function AdvancedFilters({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <Button
-              className="flex-1"
-              onClick={() => setIsOpen(false)}
-              data-testid="button-apply-filters"
-            >
-              Apply Filters
-            </Button>
-            {activeFilterCount > 0 && (
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => {
-                  onClearAll();
-                }}
-                data-testid="button-clear-filters"
-              >
-                <X className="w-4 h-4" />
-                Clear
-              </Button>
-            )}
           </div>
         </div>
       </SheetContent>
