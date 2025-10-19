@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, User, LogOut, Shield, Moon, Sun, Heart } from "lucide-react";
+import { Search, User, LogOut, Shield, Moon, Sun, Heart, Plus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -104,6 +104,10 @@ export default function YachtingHeader() {
                     <Heart className="w-4 h-4 mr-2" />
                     Favorites
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = '/api/login'} data-testid="button-post-profile-menu">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Post Profile
+                  </DropdownMenuItem>
                   {user.isAdmin && (
                     <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
                       <Shield className="w-4 h-4 mr-2" />
@@ -117,10 +121,21 @@ export default function YachtingHeader() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button onClick={() => window.location.href = '/api/login'} size="sm" data-testid="button-login">
-                <User className="w-4 h-4 mr-2" />
-                Login
-              </Button>
+              <>
+                <Button 
+                  onClick={() => window.location.href = '/api/login'} 
+                  size="sm" 
+                  className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white border-0 hover:opacity-90"
+                  data-testid="button-post-profile"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Post Profile
+                </Button>
+                <Button onClick={() => window.location.href = '/api/login'} size="sm" variant="outline" data-testid="button-login">
+                  <User className="w-4 h-4 mr-2" />
+                  Login
+                </Button>
+              </>
             )}
           </div>
         </div>
