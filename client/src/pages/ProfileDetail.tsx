@@ -216,15 +216,15 @@ export default function ProfileDetail() {
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {/* Verification Badge - Twitter-style Professional */}
+              {/* Verification Badge - Professional with brand colors */}
               <div className="absolute -bottom-1 -right-1" data-testid="verification-badge">
                 {profile.isExclusive ? (
                   <div className="relative">
                     <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
-                      {/* Outer blue circle */}
-                      <circle cx="11" cy="11" r="11" fill="#1D9BF0"/>
+                      {/* Outer purple circle */}
+                      <circle cx="11" cy="11" r="11" fill="hsl(280, 85%, 60%)"/>
                       {/* White border */}
-                      <circle cx="11" cy="11" r="9.5" fill="#1D9BF0" stroke="white" strokeWidth="3"/>
+                      <circle cx="11" cy="11" r="9.5" fill="hsl(280, 85%, 60%)" stroke="white" strokeWidth="3"/>
                       {/* White checkmark */}
                       <path d="M7.5 11L9.5 13.5L14.5 8.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
@@ -233,9 +233,9 @@ export default function ProfileDetail() {
                   <div className="relative">
                     <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
                       {/* Outer gray circle */}
-                      <circle cx="11" cy="11" r="11" fill="#536471"/>
+                      <circle cx="11" cy="11" r="11" fill="#6B7280"/>
                       {/* White border */}
-                      <circle cx="11" cy="11" r="9.5" fill="#536471" stroke="white" strokeWidth="3"/>
+                      <circle cx="11" cy="11" r="9.5" fill="#6B7280" stroke="white" strokeWidth="3"/>
                       {/* White X */}
                       <path d="M8 8L14 14M14 8L8 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
                     </svg>
