@@ -32,16 +32,14 @@ export default function StoryIcons() {
     const container = scrollContainerRef.current;
     if (!container || profilesWithStories.length === 0) return;
 
-    let animationId: number;
-    let lastTime = Date.now();
-    const scrollSpeed = 20; // pixels per second
+    let lastTime = performance.now();
+    const scrollSpeed = 30; // pixels per second
 
-    const animate = () => {
+    const animate = (currentTime: number) => {
+      const delta = (currentTime - lastTime) / 1000; // seconds
+      lastTime = currentTime;
+
       if (!isUserScrolling && container) {
-        const now = Date.now();
-        const delta = (now - lastTime) / 1000; // seconds
-        lastTime = now;
-
         container.scrollLeft += scrollSpeed * delta;
 
         // Loop back to start
@@ -49,10 +47,11 @@ export default function StoryIcons() {
           container.scrollLeft = 0;
         }
       }
-      animationId = requestAnimationFrame(animate);
+
+      requestAnimationFrame(animate);
     };
 
-    animationId = requestAnimationFrame(animate);
+    const animationId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationId);
   }, [isUserScrolling, profilesWithStories.length]);
 
