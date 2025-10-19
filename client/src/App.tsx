@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
+import HomePage from "@/pages/HomePage";
 import YachtingHome from "@/pages/YachtingHome";
 import Exclusive from "@/pages/Exclusive";
 import ProfileDetail from "@/pages/ProfileDetail";
@@ -19,12 +20,14 @@ import Contact from "@/pages/Contact";
 import UserFeed from "@/pages/UserFeed";
 import CreatorDashboard from "@/pages/CreatorDashboard";
 import Settings from "@/pages/Settings";
+import BottomNav from "@/components/BottomNav";
 
 function Router() {
   return (
     <Switch>
       {/* Public routes - accessible to everyone */}
-      <Route path="/" component={YachtingHome} />
+      <Route path="/" component={HomePage} />
+      <Route path="/browse" component={YachtingHome} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
       <Route path="/contact" component={Contact} />
@@ -50,8 +53,9 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
         <Router />
+        <BottomNav />
+        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );

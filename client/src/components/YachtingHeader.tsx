@@ -100,9 +100,9 @@ export default function YachtingHeader() {
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = '/'} data-testid="button-home">
+                  <DropdownMenuItem onClick={() => window.location.href = '/browse'} data-testid="button-home">
                     <Home className="w-4 h-4 mr-2" />
-                    Home
+                    Browse
                   </DropdownMenuItem>
                   {user.userType === 'regular' ? (
                     <>

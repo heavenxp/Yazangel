@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { User, MessageCircle, Heart, User as UserIcon } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, MoreHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import BottomNav from "@/components/BottomNav";
 import type { Profile, Post as PostType } from "@shared/schema";
 
 export default function UserFeed() {
@@ -37,112 +39,93 @@ export default function UserFeed() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
-        <h1 className="text-2xl font-bold mb-6" data-testid="text-feed-title">Your Feed</h1>
-
-        {/* Following Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold flex items-center gap-2" data-testid="text-following-title">
-              <Heart className="w-5 h-5" />
-              Following ({following?.length || 0})
-            </h2>
-          </div>
-
-          {followingLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {[...Array(4)].map((_, i) => (
-                <Skeleton key={i} className="aspect-square rounded-lg" />
-              ))}
-            </div>
-          ) : following && following.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {following.map((profile) => (
+    <div className="min-h-screen bg-background pb-20 md:pb-0">
+      {/* Instagram-style centered feed */}
+      <div className="max-w-[630px] mx-auto px-0 md:px-4 pt-6">
+        
+        {/* Stories Section - Instagram Style */}
+        <div className="mb-6 px-4 md:px-0">
+          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            {followingLoading ? (
+              [...Array(8)].map((_, i) => (
+                <div key={i} className="flex flex-col items-center gap-2 min-w-[70px]">
+                  <Skeleton className="w-16 h-16 rounded-full" />
+                  <Skeleton className="h-3 w-14" />
+                </div>
+              ))
+            ) : following && following.length > 0 ? (
+              following.slice(0, 10).map((profile) => (
                 <button
                   key={profile.id}
                   onClick={() => window.location.href = `/profile/${profile.id}`}
-                  className="group relative aspect-square rounded-lg overflow-hidden hover-elevate active-elevate-2 transition-all"
-                  data-testid={`card-following-${profile.id}`}
+                  className="flex flex-col items-center gap-2 min-w-[70px] hover-elevate active-elevate-2"
+                  data-testid={`story-${profile.id}`}
                 >
-                  <img
-                    src={profile.imageUrl}
-                    alt={profile.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-2">
-                    <p className="text-white text-sm font-medium truncate" data-testid={`text-name-${profile.id}`}>
-                      {profile.name}
-                    </p>
-                    <div className="flex items-center gap-1 text-xs text-white/70">
-                      {profile.isOnline && (
-                        <div className="w-2 h-2 rounded-full bg-online" data-testid={`status-${profile.id}`} />
-                      )}
-                      <span>Online</span>
+                  <div className="relative">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[2px]">
+                      <div className="w-full h-full rounded-full bg-background p-[2px]">
+                        <Avatar className="w-full h-full">
+                          <AvatarImage src={profile.imageUrl} alt={profile.name} />
+                          <AvatarFallback className="bg-muted">
+                            {profile.name.substring(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
                     </div>
+                    {profile.isOnline && (
+                      <div className="absolute bottom-0 right-0 w-4 h-4 bg-online rounded-full border-2 border-background" />
+                    )}
                   </div>
+                  <p className="text-xs text-muted-foreground truncate w-full text-center">
+                    {profile.name.split(' ')[0]}
+                  </p>
                 </button>
-              ))}
-            </div>
-          ) : (
-            <Card className="p-8 text-center">
-              <UserIcon className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-              <p className="text-muted-foreground mb-4" data-testid="text-no-following">
-                You're not following anyone yet
-              </p>
-              <Button
-                onClick={() => window.location.href = '/'}
-                data-testid="button-explore"
-              >
-                Explore Profiles
-              </Button>
-            </Card>
-          )}
+              ))
+            ) : (
+              <div className="w-full text-center py-8">
+                <p className="text-muted-foreground text-sm" data-testid="text-no-stories">
+                  Follow escorts to see their stories here
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Posts Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold flex items-center gap-2" data-testid="text-posts-title">
-              <MessageCircle className="w-5 h-5" />
-              Latest Posts
-            </h2>
-          </div>
-
+        {/* Posts Feed - Instagram Style */}
+        <div className="space-y-4">
           {postsLoading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="p-4">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Skeleton className="w-10 h-10 rounded-full" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-3 w-20" />
-                    </div>
+            [...Array(3)].map((_, i) => (
+              <Card key={i} className="overflow-hidden border-0 md:border md:rounded-lg">
+                <div className="flex items-center gap-3 p-3">
+                  <Skeleton className="w-10 h-10 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+                <Skeleton className="w-full aspect-square" />
+                <div className="p-3 space-y-3">
+                  <div className="flex gap-4">
+                    <Skeleton className="w-6 h-6" />
+                    <Skeleton className="w-6 h-6" />
+                    <Skeleton className="w-6 h-6" />
                   </div>
-                  <Skeleton className="h-20 w-full" />
-                </Card>
-              ))}
-            </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+              </Card>
+            ))
           ) : feedPosts && feedPosts.length > 0 ? (
-            <div className="space-y-4">
-              {feedPosts.map((post) => (
-                <Card key={post.id} className="p-4" data-testid={`card-post-${post.id}`}>
-                  <div className="flex items-center gap-3 mb-3">
-                    {post.user?.profileImageUrl ? (
-                      <img
-                        src={post.user.profileImageUrl}
-                        alt={post.user.firstName || 'User'}
-                        className="w-10 h-10 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                        <UserIcon className="w-5 h-5 text-muted-foreground" />
-                      </div>
-                    )}
+            feedPosts.map((post) => (
+              <Card key={post.id} className="overflow-hidden border-0 md:border md:rounded-lg" data-testid={`post-${post.id}`}>
+                {/* Post Header */}
+                <div className="flex items-center justify-between p-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={post.user?.profileImageUrl} alt={post.user?.firstName || 'User'} />
+                      <AvatarFallback className="bg-muted text-xs">
+                        {post.user?.firstName?.[0] || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
                     <div>
-                      <p className="font-medium text-sm" data-testid={`text-post-author-${post.id}`}>
+                      <p className="font-semibold text-sm" data-testid={`text-author-${post.id}`}>
                         {post.user?.firstName} {post.user?.lastName}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -150,46 +133,69 @@ export default function UserFeed() {
                       </p>
                     </div>
                   </div>
-                  <p className="text-sm mb-3" data-testid={`text-post-content-${post.id}`}>
-                    {post.content}
-                  </p>
-                  {post.imageUrl && (
-                    <img
-                      src={post.imageUrl}
-                      alt="Post image"
-                      className="w-full rounded-md object-cover max-h-96"
-                      data-testid={`img-post-${post.id}`}
-                    />
-                  )}
-                </Card>
-              ))}
-            </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreHorizontal className="w-5 h-5" />
+                  </Button>
+                </div>
+
+                {/* Post Image */}
+                {post.imageUrl && (
+                  <img
+                    src={post.imageUrl}
+                    alt="Post"
+                    className="w-full aspect-square object-cover"
+                    data-testid={`img-post-${post.id}`}
+                  />
+                )}
+
+                {/* Post Actions */}
+                <div className="p-3 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-4">
+                      <button className="hover-elevate active-elevate-2" data-testid={`button-like-${post.id}`}>
+                        <Heart className="w-6 h-6" />
+                      </button>
+                      <button className="hover-elevate active-elevate-2" data-testid={`button-comment-${post.id}`}>
+                        <MessageCircle className="w-6 h-6" />
+                      </button>
+                    </div>
+                    <button className="hover-elevate active-elevate-2" data-testid={`button-save-${post.id}`}>
+                      <Bookmark className="w-6 h-6" />
+                    </button>
+                  </div>
+
+                  {/* Post Caption */}
+                  <div>
+                    <p className="text-sm" data-testid={`text-content-${post.id}`}>
+                      <span className="font-semibold mr-2">
+                        {post.user?.firstName}
+                      </span>
+                      {post.content}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            ))
           ) : (
-            <Card className="p-8 text-center">
-              <MessageCircle className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-              <p className="text-muted-foreground" data-testid="text-no-posts">
-                No posts yet from people you follow
+            <Card className="p-12 text-center border-0 md:border md:rounded-lg">
+              <MessageCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <h3 className="font-semibold text-lg mb-2">No posts yet</h3>
+              <p className="text-muted-foreground mb-6" data-testid="text-no-posts">
+                Follow escorts to see their posts in your feed
               </p>
+              <Button
+                onClick={() => window.location.href = '/'}
+                data-testid="button-explore-profiles"
+              >
+                Explore Profiles
+              </Button>
             </Card>
           )}
         </div>
-
-        {/* Messaging Placeholder */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold flex items-center gap-2" data-testid="text-messages-title">
-              <MessageCircle className="w-5 h-5" />
-              Messages
-            </h2>
-          </div>
-          <Card className="p-8 text-center">
-            <MessageCircle className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-            <p className="text-muted-foreground" data-testid="text-messages-coming-soon">
-              Messaging feature coming soon
-            </p>
-          </Card>
-        </div>
       </div>
+
+      {/* Bottom Navigation */}
+      <BottomNav />
     </div>
   );
 }
