@@ -225,21 +225,25 @@ export default function ProfileDetail() {
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {profile.isOnline && (
-                <div className="absolute bottom-1 right-1 w-6 h-6 bg-online rounded-full border-4 border-background" title="Online now" />
-              )}
+              {/* Verified/Unverified Badge - OnlyFans/Twitter style */}
+              <div className="absolute bottom-0 right-0 flex items-center justify-center" data-testid="verification-badge">
+                {profile.isExclusive ? (
+                  <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center border-2 border-background shadow-lg" title="Verified">
+                    <CheckCircle className="w-4 h-4 text-white fill-white" />
+                  </div>
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center border-2 border-background shadow-lg" title="Unverified">
+                    <XCircle className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
           <div className="text-center space-y-3">
-            {/* Name with verification badge */}
+            {/* Name */}
             <div>
-              <div className="flex items-center justify-center gap-2">
-                <h1 className="text-2xl font-bold" data-testid="text-profile-name">{profile.name}</h1>
-                {profile.isExclusive && (
-                  <CheckCircle className="w-5 h-5 text-primary" title="Verified" data-testid="verified-icon" />
-                )}
-              </div>
+              <h1 className="text-2xl font-bold" data-testid="text-profile-name">{profile.name}</h1>
               <p className="text-muted-foreground mt-1">
                 {profile.age && `${profile.age} • `}
                 <MapPin className="inline w-3.5 h-3.5 -mt-0.5" />
