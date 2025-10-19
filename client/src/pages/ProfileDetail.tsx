@@ -216,18 +216,28 @@ export default function ProfileDetail() {
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {/* Verification Badge - Bottom Right Corner */}
+              {/* Verification Badge - Twitter-style Professional */}
               <div className="absolute -bottom-1 -right-1" data-testid="verification-badge">
                 {profile.isExclusive ? (
-                  <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center border-4 border-background shadow-xl" title="Verified">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="white">
-                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                  <div className="relative">
+                    <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
+                      {/* Outer blue circle */}
+                      <circle cx="11" cy="11" r="11" fill="#1D9BF0"/>
+                      {/* White border */}
+                      <circle cx="11" cy="11" r="9.5" fill="#1D9BF0" stroke="white" strokeWidth="3"/>
+                      {/* White checkmark */}
+                      <path d="M7.5 11L9.5 13.5L14.5 8.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   </div>
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center border-4 border-background shadow-xl" title="Unverified">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="white">
-                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
+                  <div className="relative">
+                    <svg className="w-8 h-8 drop-shadow-lg" viewBox="0 0 22 22" fill="none">
+                      {/* Outer gray circle */}
+                      <circle cx="11" cy="11" r="11" fill="#536471"/>
+                      {/* White border */}
+                      <circle cx="11" cy="11" r="9.5" fill="#536471" stroke="white" strokeWidth="3"/>
+                      {/* White X */}
+                      <path d="M8 8L14 14M14 8L8 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
                     </svg>
                   </div>
                 )}
