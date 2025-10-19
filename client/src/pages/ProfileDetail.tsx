@@ -225,15 +225,19 @@ export default function ProfileDetail() {
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {/* Verified/Unverified Badge - OnlyFans/Twitter style */}
-              <div className="absolute bottom-0 right-0 flex items-center justify-center" data-testid="verification-badge">
+              {/* Online Status - Bottom Left */}
+              {profile.isOnline && (
+                <div className="absolute bottom-1 left-1 w-6 h-6 bg-online rounded-full border-4 border-background" title="Online now" />
+              )}
+              {/* Verified/Unverified Badge - Bottom Right */}
+              <div className="absolute bottom-1 right-1" data-testid="verification-badge">
                 {profile.isExclusive ? (
-                  <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center border-2 border-background shadow-lg" title="Verified">
+                  <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center border-3 border-background shadow-lg" title="Verified">
                     <CheckCircle className="w-4 h-4 text-white fill-white" />
                   </div>
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center border-2 border-background shadow-lg" title="Unverified">
-                    <XCircle className="w-4 h-4 text-muted-foreground" />
+                  <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center border-3 border-background shadow-lg" title="Unverified">
+                    <XCircle className="w-4 h-4 text-white" />
                   </div>
                 )}
               </div>
