@@ -4,6 +4,22 @@
 Modern Instagram-style escort directory website with dark theme, story-style navigation, and premium features. Built with React, Express, PostgreSQL, and Replit Auth.
 
 ## Recent Changes (October 19, 2025)
+**Comprehensive International Profiles & Advanced Filters** 🌍
+- **Expanded to 22 profiles** across 8 countries with diverse locations:
+  - United States: 7 profiles (Florida, California, New York, Texas)
+  - United Kingdom: 3 profiles (England, Scotland)
+  - Germany: 2 profiles (Berlin, Bavaria)
+  - UAE: 2 profiles (Dubai, Abu Dhabi)
+  - Australia: 2 profiles (NSW, Victoria)
+  - France: 2 profiles (Île-de-France, Provence)
+  - Canada: 2 profiles (Ontario, Quebec)
+  - Japan: 2 profiles (Tokyo, Osaka)
+- **Cascading Location Filters**: Country selection filters available states, state selection filters cities
+- **Purple Gradient Filter Button**: Vibrant purple-pink gradient matching brand aesthetic
+- **Working Attribute Filters**: All profile attributes properly filter (bodyType, ethnicity, hairColor, eyeColor, piercings, tattoos, smokes, drinks, education)
+- **Apply Filters Button**: Purple gradient button closes filter panel and applies selections
+- **Active Filter Count Badge**: Shows number of active filters on filter button
+
 **Picture Carousel & Transparent Tip Button** 🎠
 - Replaced grid gallery with single-image carousel using embla-carousel
 - Shows one picture at a time with swipe/scroll navigation
