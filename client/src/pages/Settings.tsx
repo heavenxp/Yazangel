@@ -3,6 +3,7 @@ import { Settings as SettingsIcon, Shield, User, Bell } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import YachtingHeader from "@/components/YachtingHeader";
 
 export default function Settings() {
   const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'] });
@@ -20,7 +21,9 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 md:pb-0">
+      <YachtingHeader />
+      
       <div className="container mx-auto px-4 py-6 max-w-3xl">
         <h1 className="text-2xl font-bold mb-6 flex items-center gap-2" data-testid="text-settings-title">
           <SettingsIcon className="w-6 h-6" />

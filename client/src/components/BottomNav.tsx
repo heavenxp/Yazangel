@@ -1,7 +1,6 @@
-import { Home, Search, Heart, User } from "lucide-react";
+import { Home, Search, Settings as SettingsIcon, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 
 export default function BottomNav() {
   const [location, setLocation] = useLocation();
@@ -12,8 +11,8 @@ export default function BottomNav() {
   const navItems = [
     { id: 'home', icon: Home, label: "Home", path: "/feed", testId: "nav-home" },
     { id: 'search', icon: Search, label: "Explore", path: "/browse", testId: "nav-search" },
-    { id: 'favorites', icon: Heart, label: "Favorites", path: "/favorites", testId: "nav-favorites" },
-    { id: 'profile', icon: User, label: "Profile", path: "/settings", testId: "nav-profile" },
+    { id: 'settings', icon: SettingsIcon, label: "Settings", path: "/settings", testId: "nav-settings" },
+    { id: 'profile', icon: User, label: "Profile", path: "/profile", testId: "nav-profile" },
   ];
 
   return (

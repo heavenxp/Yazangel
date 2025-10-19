@@ -20,6 +20,7 @@ import Contact from "@/pages/Contact";
 import UserFeed from "@/pages/UserFeed";
 import CreatorDashboard from "@/pages/CreatorDashboard";
 import Settings from "@/pages/Settings";
+import ProfileDashboard from "@/pages/ProfileDashboard";
 import BottomNav from "@/components/BottomNav";
 
 function Router() {
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/feed" component={YachtingHome} />
       <Route path="/creator/dashboard" component={CreatorDashboard} />
       <Route path="/settings" component={Settings} />
+      <Route path="/profile" component={ProfileDashboard} />
       
       {/* 404 */}
       <Route component={NotFound} />
