@@ -383,12 +383,12 @@ export default function ProfileDetail() {
           )}
         </div>
 
-        {/* Tabs: Pictures & Reviews */}
+        {/* Tabs: Album & Reviews */}
         <Tabs defaultValue="pictures" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="pictures" className="gap-2" data-testid="tab-pictures">
               <Image className="w-4 h-4" />
-              Pictures
+              Album
             </TabsTrigger>
             <TabsTrigger value="reviews" className="gap-2" data-testid="tab-reviews">
               <Star className="w-4 h-4" />
