@@ -37,7 +37,7 @@ export default function YachtingHeader() {
         <div className="flex h-14 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-4">
-            <h1 className="text-xl font-bold bg-gradient-to-r from-primary via-pink-500 to-yellow-400 bg-clip-text text-transparent" data-testid="logo-yachting">
+            <h1 className="text-base md:text-xl font-bold bg-gradient-to-r from-primary via-pink-500 to-yellow-400 bg-clip-text text-transparent" data-testid="logo-yachting">
               YACHTINGBABES
             </h1>
           </div>
@@ -128,12 +128,12 @@ export default function YachtingHeader() {
                   className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white border-0 hover:opacity-90"
                   data-testid="button-post-profile"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Post
+                  <Plus className="w-4 h-4 md:mr-2" />
+                  <span className="hidden md:inline">Post</span>
                 </Button>
                 <Button onClick={() => window.location.href = '/api/login'} size="sm" variant="outline" data-testid="button-login">
-                  <User className="w-4 h-4 mr-2" />
-                  Login
+                  <User className="w-4 h-4 md:mr-2" />
+                  <span className="hidden md:inline">Login</span>
                 </Button>
               </>
             )}
