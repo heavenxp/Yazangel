@@ -15,6 +15,7 @@ export default function YachtingHome() {
   const [selectedCity, setSelectedCity] = useState("");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
+  const [trendingOnly, setTrendingOnly] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState<FilterState>({
     ageMin: undefined,
     ageMax: undefined,
@@ -36,7 +37,7 @@ export default function YachtingHome() {
 
   const cities = Array.from(new Set(profiles.map(p => p.city))).sort();
 
-  const filteredProfiles = profiles.filter(profile => {
+  let filteredProfiles = profiles.filter(profile => {
     // Basic filters
     if (selectedCity && profile.city !== selectedCity) return false;
     if (verifiedOnly && !profile.rating) return false;
@@ -57,6 +58,15 @@ export default function YachtingHome() {
 
     return true;
   });
+
+  // Sort by trending (most reviews and highest rating)
+  if (trendingOnly) {
+    filteredProfiles = [...filteredProfiles].sort((a, b) => {
+      const scoreA = (a.reviewCount || 0) * (a.rating || 0);
+      const scoreB = (b.reviewCount || 0) * (b.rating || 0);
+      return scoreB - scoreA;
+    });
+  }
 
   const clearAdvancedFilters = () => {
     setAdvancedFilters({
@@ -90,6 +100,8 @@ export default function YachtingHome() {
               onlineOnly={onlineOnly}
               onOnlineChange={setOnlineOnly}
               cities={cities}
+              trendingOnly={trendingOnly}
+              onTrendingChange={setTrendingOnly}
             />
             <AdvancedFilters
               filters={advancedFilters}
@@ -120,11 +132,11 @@ export default function YachtingHome() {
             </div>
             <h3 className="text-xl font-semibold mb-2">No profiles found</h3>
             <p className="text-muted-foreground mb-6">
-              {selectedCity || verifiedOnly || onlineOnly || Object.values(advancedFilters).some(Boolean)
+              {selectedCity || verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)
                 ? "Try adjusting your filters to see more results."
                 : "No companions available at the moment."}
             </p>
-            {(selectedCity || verifiedOnly || onlineOnly || Object.values(advancedFilters).some(Boolean)) && (
+            {(selectedCity || verifiedOnly || onlineOnly || trendingOnly || Object.values(advancedFilters).some(Boolean)) && (
               <div className="flex gap-2 justify-center">
                 <Button
                   variant="outline"
@@ -132,6 +144,7 @@ export default function YachtingHome() {
                     setSelectedCity("");
                     setVerifiedOnly(false);
                     setOnlineOnly(false);
+                    setTrendingOnly(false);
                     clearAdvancedFilters();
                   }}
                   data-testid="button-clear-all-filters"
