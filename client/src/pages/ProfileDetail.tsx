@@ -270,17 +270,17 @@ export default function ProfileDetail() {
             </div>
 
             {/* Stats Row - Follow | Per Hour | Rating */}
-            <div className="flex items-center justify-center gap-6 text-center">
+            <div className="flex items-center justify-center gap-8 text-center">
               {/* Follow button */}
               <div>
                 {isAuthenticated ? (
                   <button
                     onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
                     disabled={favoriteMutation.isPending}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1"
+                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1.5"
                     data-testid="button-favorite-toggle"
                   >
-                    <Heart className={`w-5 h-5 ${isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
+                    <Heart className={`w-6 h-6 ${isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
                   </button>
                 ) : (
                   <button
@@ -293,31 +293,31 @@ export default function ProfileDetail() {
                         window.location.href = "/api/login";
                       }, 500);
                     }}
-                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1"
+                    className="hover-elevate active-elevate-2 rounded-full p-2 mb-1.5"
                     data-testid="button-favorite-login"
                   >
-                    <Heart className="w-5 h-5 text-muted-foreground" />
+                    <Heart className="w-6 h-6 text-muted-foreground" />
                   </button>
                 )}
-                <div className="text-xs text-muted-foreground uppercase tracking-wide">{isFavorite ? 'following' : 'follow'}</div>
+                <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">{isFavorite ? 'following' : 'follow'}</div>
               </div>
               
               {/* Per Hour */}
               {minRate && (
                 <div>
-                  <div className="text-xl font-bold text-primary">${minRate}</div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">per hour</div>
+                  <div className="text-2xl font-bold text-primary mb-0.5">${minRate}</div>
+                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">per hour</div>
                 </div>
               )}
               
               {/* Rating */}
               {profile.reviewCount > 0 && (
                 <div>
-                  <div className="text-xl font-bold flex items-center justify-center gap-1">
-                    <Star className="w-4 h-4 fill-primary text-primary -mt-0.5" />
+                  <div className="text-2xl font-bold flex items-center justify-center gap-1.5 mb-0.5">
+                    <Star className="w-5 h-5 fill-primary text-primary" />
                     <span data-testid="text-profile-rating">{profile.rating.toFixed(1)}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide" data-testid="text-profile-review-count">
+                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium" data-testid="text-profile-review-count">
                     rating
                   </div>
                 </div>
