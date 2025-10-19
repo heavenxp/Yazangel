@@ -57,7 +57,17 @@ export default function AdvancedFilters({
   const [isOpen, setIsOpen] = useState(false);
 
   const updateFilter = (key: keyof FilterState, value: string) => {
-    onFiltersChange({ ...filters, [key]: value });
+    const newFilters = { ...filters, [key]: value };
+    
+    // Clear dependent filters when parent changes
+    if (key === 'country') {
+      newFilters.state = undefined;
+      newFilters.city = undefined;
+    } else if (key === 'state') {
+      newFilters.city = undefined;
+    }
+    
+    onFiltersChange(newFilters);
   };
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
@@ -393,21 +403,29 @@ export default function AdvancedFilters({
             </Select>
           </div>
 
-          {/* Clear All Button */}
-          {activeFilterCount > 0 && (
+          {/* Action Buttons */}
+          <div className="flex gap-3 pt-4 border-t">
             <Button
-              variant="outline"
-              className="w-full gap-2"
-              onClick={() => {
-                onClearAll();
-                setIsOpen(false);
-              }}
-              data-testid="button-clear-filters"
+              className="flex-1"
+              onClick={() => setIsOpen(false)}
+              data-testid="button-apply-filters"
             >
-              <X className="w-4 h-4" />
-              Clear All Filters
+              Apply Filters
             </Button>
-          )}
+            {activeFilterCount > 0 && (
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => {
+                  onClearAll();
+                }}
+                data-testid="button-clear-filters"
+              >
+                <X className="w-4 h-4" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>

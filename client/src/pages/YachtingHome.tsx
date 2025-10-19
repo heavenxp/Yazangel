@@ -37,9 +37,28 @@ export default function YachtingHome() {
     queryKey: ['/api/profiles'],
   });
 
+  // Get unique countries
   const countries = Array.from(new Set(profiles.map(p => p.country).filter(Boolean) as string[])).sort();
-  const states = Array.from(new Set(profiles.map(p => p.state).filter(Boolean) as string[])).sort();
-  const cities = Array.from(new Set(profiles.map(p => p.city))).sort();
+  
+  // Filter states based on selected country
+  const states = Array.from(
+    new Set(
+      profiles
+        .filter(p => !advancedFilters.country || p.country === advancedFilters.country)
+        .map(p => p.state)
+        .filter(Boolean) as string[]
+    )
+  ).sort();
+  
+  // Filter cities based on selected country and state
+  const cities = Array.from(
+    new Set(
+      profiles
+        .filter(p => !advancedFilters.country || p.country === advancedFilters.country)
+        .filter(p => !advancedFilters.state || p.state === advancedFilters.state)
+        .map(p => p.city)
+    )
+  ).sort();
 
   let filteredProfiles = profiles.filter(profile => {
     // Basic filters
