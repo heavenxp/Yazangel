@@ -37,6 +37,7 @@ export default function ProfileDetail() {
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [imageSize, setImageSize] = useState<'standard' | 'large'>('standard');
   
   // Carousel for gallery
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' });
@@ -382,16 +383,40 @@ export default function ProfileDetail() {
 
         {/* Tabs: Album & Reviews */}
         <Tabs defaultValue="pictures" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="pictures" className="gap-2" data-testid="tab-pictures">
-              <Image className="w-4 h-4" />
-              Album
-            </TabsTrigger>
-            <TabsTrigger value="reviews" className="gap-2" data-testid="tab-reviews">
-              <Star className="w-4 h-4" />
-              Reviews
-            </TabsTrigger>
-          </TabsList>
+          <div className="flex items-center justify-between mb-6 gap-3">
+            <TabsList className="flex-1 grid grid-cols-2">
+              <TabsTrigger value="pictures" className="gap-2" data-testid="tab-pictures">
+                <Image className="w-4 h-4" />
+                Album
+              </TabsTrigger>
+              <TabsTrigger value="reviews" className="gap-2" data-testid="tab-reviews">
+                <Star className="w-4 h-4" />
+                Reviews
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Image Size Filter */}
+            <div className="flex gap-1 bg-muted rounded-lg p-1">
+              <Button
+                variant={imageSize === 'standard' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-8 px-3 text-xs"
+                onClick={() => setImageSize('standard')}
+                data-testid="button-size-standard"
+              >
+                Standard
+              </Button>
+              <Button
+                variant={imageSize === 'large' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-8 px-3 text-xs"
+                onClick={() => setImageSize('large')}
+                data-testid="button-size-large"
+              >
+                Large
+              </Button>
+            </div>
+          </div>
 
           {/* Pictures Tab */}
           <TabsContent value="pictures" className="mt-0">
@@ -406,7 +431,9 @@ export default function ProfileDetail() {
                         className="flex-[0_0_100%] min-w-0"
                         data-testid={`img-gallery-${idx}`}
                       >
-                        <div className="relative aspect-square rounded-lg overflow-hidden">
+                        <div className={`relative rounded-lg overflow-hidden ${
+                          imageSize === 'large' ? 'aspect-[3/4]' : 'aspect-square'
+                        }`}>
                           <img
                             src={img}
                             alt={`${profile.name} ${idx + 1}`}
