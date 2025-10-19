@@ -43,7 +43,7 @@ export default function YachtingHome() {
 
   let filteredProfiles = profiles.filter(profile => {
     // Basic filters
-    if (verifiedOnly && !profile.rating) return false;
+    if (verifiedOnly && !profile.isExclusive) return false;
     if (onlineOnly && !profile.isOnline) return false;
 
     // Location filters
