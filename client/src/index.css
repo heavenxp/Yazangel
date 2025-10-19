@@ -355,3 +355,30 @@
     inset: -1px;
   }
 }
+
+/* Hide scrollbar but allow scrolling */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Auto-scroll animation for story icons */
+@keyframes scroll-stories {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-stories {
+  animation: scroll-stories 60s linear infinite;
+}
+
+.animate-scroll-stories:hover {
+  animation-play-state: paused;
+}
