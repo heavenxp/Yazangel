@@ -55,6 +55,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/profiles/:id/favorites-count', async (req, res) => {
+    try {
+      const count = await storage.getProfileFavoritesCount(req.params.id);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching favorites count:", error);
+      res.status(500).json({ message: "Failed to fetch favorites count" });
+    }
+  });
+
   // Review routes
   app.get('/api/profiles/:id/reviews', async (req, res) => {
     try {

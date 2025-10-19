@@ -50,7 +50,12 @@ export default function ProfileDetail() {
     enabled: isAuthenticated,
   });
 
+  const { data: favoritesCountData } = useQuery<{ count: number }>({
+    queryKey: [`/api/profiles/${id}/favorites-count`],
+  });
+
   const isFavorite = favoriteData?.isFavorite ?? false;
+  const favoritesCount = favoritesCountData?.count ?? 0;
 
   const favoriteMutation = useMutation({
     mutationFn: async (action: 'add' | 'remove') => {
@@ -62,6 +67,7 @@ export default function ProfileDetail() {
     },
     onSuccess: (_data, action) => {
       queryClient.invalidateQueries({ queryKey: [`/api/favorites/check/${id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/profiles/${id}/favorites-count`] });
       toast({
         title: action === 'add' ? "Added" : "Removed",
         description: action === 'add' ? "Added to favorites" : "Removed from favorites",
@@ -241,20 +247,23 @@ export default function ProfileDetail() {
               </p>
             </div>
 
-            {/* Stats Row */}
-            <div className="flex items-center justify-center gap-4 text-center">
+            {/* Stats Row - Favourites | Per Hour | Rating */}
+            <div className="flex items-center justify-center gap-6 text-center">
+              {/* Favourites */}
+              <div>
+                <div className="text-xl font-bold">{favoritesCount.toLocaleString()}</div>
+                <div className="text-xs text-muted-foreground">favourites</div>
+              </div>
+              
+              {/* Per Hour */}
               {minRate && (
                 <div>
                   <div className="text-xl font-bold text-primary">${minRate}</div>
                   <div className="text-xs text-muted-foreground">per hour</div>
                 </div>
               )}
-              {profile.viewCount > 0 && (
-                <div>
-                  <div className="text-xl font-bold" data-testid="messages-count">{profile.viewCount.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground">messages</div>
-                </div>
-              )}
+              
+              {/* Rating */}
               {profile.reviewCount > 0 && (
                 <div>
                   <div className="text-xl font-bold flex items-center justify-center gap-1">
@@ -280,7 +289,7 @@ export default function ProfileDetail() {
             )}
           </div>
 
-          {/* Action Buttons - Full width on mobile */}
+          {/* Action Buttons - Message & Tip */}
           <div className="flex gap-3 mt-6">
             <Button
               className="flex-1 gap-2"
@@ -297,43 +306,32 @@ export default function ProfileDetail() {
                   toast({ title: "Message feature coming soon!" });
                 }
               }}
-              data-testid="fab-message"
+              data-testid="button-message"
             >
               <MessageCircle className="w-4 h-4" />
               Message
             </Button>
-            {isAuthenticated ? (
-              <Button
-                variant="outline"
-                className={`gap-2 ${
-                  isFavorite ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90' : ''
-                }`}
-                onClick={() => favoriteMutation.mutate(isFavorite ? 'remove' : 'add')}
-                disabled={favoriteMutation.isPending}
-                data-testid="fab-favorite"
-              >
-                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-                {isFavorite ? 'Favorited' : 'Favorite'}
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => {
+            <Button
+              variant="outline"
+              className="flex-1 gap-2"
+              onClick={() => {
+                if (!isAuthenticated) {
                   toast({
                     title: "Login Required",
-                    description: "Please log in to favorite profiles",
+                    description: "Please log in to send tips",
                   });
                   setTimeout(() => {
                     window.location.href = "/api/login";
                   }, 500);
-                }}
-                data-testid="fab-favorite-login"
-              >
-                <Heart className="w-4 h-4" />
-                Favorite
-              </Button>
-            )}
+                } else {
+                  toast({ title: "Tip feature coming soon!" });
+                }
+              }}
+              data-testid="button-tip"
+            >
+              <DollarSign className="w-4 h-4" />
+              Tip
+            </Button>
           </div>
 
           {profile.reviewCount > 0 && (

@@ -48,6 +48,7 @@ export interface IStorage {
   removeFavorite(userId: string, profileId: string): Promise<void>;
   isFavorite(userId: string, profileId: string): Promise<boolean>;
   getUserFavorites(userId: string): Promise<Profile[]>;
+  getProfileFavoritesCount(profileId: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -238,6 +239,15 @@ export class DatabaseStorage implements IStorage {
     return results
       .map(row => row.profiles)
       .filter((profile): profile is Profile => profile !== null);
+  }
+
+  async getProfileFavoritesCount(profileId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`cast(count(*) as integer)` })
+      .from(favorites)
+      .where(eq(favorites.profileId, profileId));
+    
+    return result[0]?.count ?? 0;
   }
 }
 
