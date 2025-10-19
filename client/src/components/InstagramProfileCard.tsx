@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Crown, Star, CheckCircle } from "lucide-react";
+import { useState, useRef } from "react";
 import type { Profile } from "@shared/schema";
 
 interface InstagramProfileCardProps {
@@ -7,8 +8,31 @@ interface InstagramProfileCardProps {
 }
 
 export default function InstagramProfileCard({ profile }: InstagramProfileCardProps) {
-  const handleClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
+  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
+  const touchMoveThreshold = 10; // pixels
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    setTouchStart({ x: touch.clientX, y: touch.clientY });
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStart) return;
+
+    const touch = e.changedTouches[0];
+    const deltaX = Math.abs(touch.clientX - touchStart.x);
+    const deltaY = Math.abs(touch.clientY - touchStart.y);
+
+    // Only navigate if touch moved less than threshold (it's a tap, not a scroll)
+    if (deltaX < touchMoveThreshold && deltaY < touchMoveThreshold) {
+      e.preventDefault();
+      window.location.href = `/profile/${profile.id}`;
+    }
+
+    setTouchStart(null);
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
     window.location.href = `/profile/${profile.id}`;
   };
 
@@ -25,7 +49,8 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
   return (
     <div
       onClick={handleClick}
-      onTouchEnd={handleClick}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       role="button"
       tabIndex={0}
       className="group overflow-hidden hover-elevate active-elevate-2 transition-all cursor-pointer rounded-lg border bg-card touch-manipulation"
