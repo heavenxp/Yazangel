@@ -5,6 +5,9 @@ import {
   reviews,
   verificationRequests,
   favorites,
+  follows,
+  posts,
+  profileUnlocks,
   type User,
   type UpsertUser,
   type Profile,
@@ -13,6 +16,9 @@ import {
   type InsertReview,
   type VerificationRequest,
   type InsertVerificationRequest,
+  type Follow,
+  type Post,
+  type InsertPost,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -21,6 +27,7 @@ export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, data: Partial<User>): Promise<User | undefined>;
   
   // Profile operations
   getAllProfiles(): Promise<Profile[]>;
@@ -49,6 +56,21 @@ export interface IStorage {
   isFavorite(userId: string, profileId: string): Promise<boolean>;
   getUserFavorites(userId: string): Promise<Profile[]>;
   getProfileFavoritesCount(profileId: string): Promise<number>;
+  
+  // Follow operations
+  followProfile(userId: string, profileId: string): Promise<void>;
+  unfollowProfile(userId: string, profileId: string): Promise<void>;
+  isFollowing(userId: string, profileId: string): Promise<boolean>;
+  getUserFollowing(userId: string): Promise<Profile[]>;
+  
+  // Post operations
+  createPost(post: InsertPost): Promise<Post>;
+  getUserPosts(userId: string): Promise<(Post & { user?: User })[]>;
+  getFeedPosts(userId: string): Promise<(Post & { user?: User })[]>;
+  
+  // Profile unlock operations
+  unlockProfile(userId: string, profileId: string): Promise<void>;
+  isProfileUnlocked(userId: string, profileId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -248,6 +270,118 @@ export class DatabaseStorage implements IStorage {
       .where(eq(favorites.profileId, profileId));
     
     return result[0]?.count ?? 0;
+  }
+
+  // Update user
+  async updateUser(id: string, data: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  // Follow operations
+  async followProfile(userId: string, profileId: string): Promise<void> {
+    await db.insert(follows).values({ userId, profileId });
+  }
+
+  async unfollowProfile(userId: string, profileId: string): Promise<void> {
+    await db.delete(follows).where(
+      and(
+        eq(follows.userId, userId),
+        eq(follows.profileId, profileId)
+      )
+    );
+  }
+
+  async isFollowing(userId: string, profileId: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.userId, userId),
+          eq(follows.profileId, profileId)
+        )
+      );
+    return !!result;
+  }
+
+  async getUserFollowing(userId: string): Promise<Profile[]> {
+    const results = await db
+      .select()
+      .from(follows)
+      .leftJoin(profiles, eq(follows.profileId, profiles.id))
+      .where(eq(follows.userId, userId))
+      .orderBy(desc(follows.createdAt));
+
+    return results
+      .map(row => row.profiles)
+      .filter((profile): profile is Profile => profile !== null);
+  }
+
+  // Post operations
+  async createPost(postData: InsertPost): Promise<Post> {
+    const [post] = await db.insert(posts).values(postData).returning();
+    return post;
+  }
+
+  async getUserPosts(userId: string): Promise<(Post & { user?: User })[]> {
+    const results = await db
+      .select()
+      .from(posts)
+      .leftJoin(users, eq(posts.userId, users.id))
+      .where(eq(posts.userId, userId))
+      .orderBy(desc(posts.createdAt));
+
+    return results.map(row => ({
+      ...row.posts,
+      user: row.users || undefined,
+    }));
+  }
+
+  async getFeedPosts(userId: string): Promise<(Post & { user?: User })[]> {
+    // Get posts from users the current user is following
+    const followingIds = await db
+      .select({ userId: follows.profileId })
+      .from(follows)
+      .where(eq(follows.userId, userId));
+
+    if (followingIds.length === 0) {
+      return [];
+    }
+
+    const results = await db
+      .select()
+      .from(posts)
+      .leftJoin(users, eq(posts.userId, users.id))
+      .orderBy(desc(posts.createdAt))
+      .limit(50);
+
+    return results.map(row => ({
+      ...row.posts,
+      user: row.users || undefined,
+    }));
+  }
+
+  // Profile unlock operations
+  async unlockProfile(userId: string, profileId: string): Promise<void> {
+    await db.insert(profileUnlocks).values({ userId, profileId });
+  }
+
+  async isProfileUnlocked(userId: string, profileId: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(profileUnlocks)
+      .where(
+        and(
+          eq(profileUnlocks.userId, userId),
+          eq(profileUnlocks.profileId, profileId)
+        )
+      );
+    return !!result;
   }
 }
 

@@ -32,6 +32,8 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  userType: varchar("user_type", { length: 20 }).notNull().default('regular'), // 'regular' or 'creator'
+  creatorProfileId: varchar("creator_profile_id"), // Links to profiles table if user is a creator
   isVerified: boolean("is_verified").default(false).notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -61,6 +63,8 @@ export const profiles = pgTable("profiles", {
   city: varchar("city", { length: 255 }).notNull(),
   imageUrl: text("image_url").notNull(),
   galleryImages: text("gallery_images").array().default(sql`ARRAY[]::text[]`).notNull(),
+  blurLockType: varchar("blur_lock_type", { length: 20 }).notNull().default('none'), // 'none', 'everyone', or 'price'
+  unlockPrice: integer("unlock_price"), // Price in dollars if blurLockType is 'price'
   availability: varchar("availability", { length: 50 }).notNull().default('unavailable'), // 'available_now', 'available_tonight', 'unavailable'
   availabilitySchedule: text("availability_schedule"), // Detailed schedule/hours
   policy: text("policy"), // Rules, requirements, terms
@@ -118,6 +122,31 @@ export const stories = pgTable("stories", {
   mediaType: varchar("media_type", { length: 20 }).notNull().default('image'), // 'image' or 'video'
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at").notNull(),
+});
+
+// Follows table - Regular users following creators
+export const follows = pgTable("follows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Posts table - User posts for feed
+export const posts = pgTable("posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  imageUrl: text("image_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Profile unlocks table - Track who unlocked which profiles
+export const profileUnlocks = pgTable("profile_unlocks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // Relations
@@ -204,3 +233,16 @@ export const insertStorySchema = createInsertSchema(stories).omit({
   id: true,
   createdAt: true,
 });
+
+export type Follow = typeof follows.$inferSelect;
+export type InsertFollow = typeof follows.$inferInsert;
+
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = typeof posts.$inferInsert;
+export const insertPostSchema = createInsertSchema(posts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type ProfileUnlock = typeof profileUnlocks.$inferSelect;
+export type InsertProfileUnlock = typeof profileUnlocks.$inferInsert;

@@ -263,6 +263,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User type management routes
+  app.post('/api/user/set-type', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { userType } = req.body;
+
+      if (!userType || !['regular', 'creator'].includes(userType)) {
+        return res.status(400).json({ message: "Invalid user type" });
+      }
+
+      const user = await storage.updateUser(userId, { userType });
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user type:", error);
+      res.status(500).json({ message: "Failed to update user type" });
+    }
+  });
+
+  // Follow routes
+  app.post('/api/follows/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      await storage.followProfile(userId, profileId);
+      res.status(201).json({ message: "Followed profile" });
+    } catch (error) {
+      console.error("Error following profile:", error);
+      res.status(500).json({ message: "Failed to follow profile" });
+    }
+  });
+
+  app.delete('/api/follows/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      await storage.unfollowProfile(userId, profileId);
+      res.json({ message: "Unfollowed profile" });
+    } catch (error) {
+      console.error("Error unfollowing profile:", error);
+      res.status(500).json({ message: "Failed to unfollow profile" });
+    }
+  });
+
+  app.get('/api/follows/check/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      const following = await storage.isFollowing(userId, profileId);
+      res.json({ isFollowing: following });
+    } catch (error) {
+      console.error("Error checking follow status:", error);
+      res.status(500).json({ message: "Failed to check follow status" });
+    }
+  });
+
+  app.get('/api/following', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const following = await storage.getUserFollowing(userId);
+      res.json(following);
+    } catch (error) {
+      console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Failed to fetch following" });
+    }
+  });
+
+  // Post routes
+  app.get('/api/posts/feed', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const feedPosts = await storage.getFeedPosts(userId);
+      res.json(feedPosts);
+    } catch (error) {
+      console.error("Error fetching feed:", error);
+      res.status(500).json({ message: "Failed to fetch feed" });
+    }
+  });
+
+  app.get('/api/posts/user/:userId', async (req, res) => {
+    try {
+      const posts = await storage.getUserPosts(req.params.userId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching user posts:", error);
+      res.status(500).json({ message: "Failed to fetch user posts" });
+    }
+  });
+
+  // Profile unlock routes
+  app.post('/api/unlocks/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      await storage.unlockProfile(userId, profileId);
+      res.status(201).json({ message: "Profile unlocked" });
+    } catch (error) {
+      console.error("Error unlocking profile:", error);
+      res.status(500).json({ message: "Failed to unlock profile" });
+    }
+  });
+
+  app.get('/api/unlocks/check/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileId } = req.params;
+      const unlocked = await storage.isProfileUnlocked(userId, profileId);
+      res.json({ isUnlocked: unlocked });
+    } catch (error) {
+      console.error("Error checking unlock status:", error);
+      res.status(500).json({ message: "Failed to check unlock status" });
+    }
+  });
+
+  // Creator profile management routes
+  app.post('/api/creator/profile/blur-lock', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.userType !== 'creator' || !user.creatorProfileId) {
+        return res.status(403).json({ message: "Only creators can update blur lock settings" });
+      }
+
+      const { blurLockType, unlockPrice } = req.body;
+
+      if (!['none', 'everyone', 'price'].includes(blurLockType)) {
+        return res.status(400).json({ message: "Invalid blur lock type" });
+      }
+
+      if (blurLockType === 'price' && (!unlockPrice || unlockPrice < 1)) {
+        return res.status(400).json({ message: "Unlock price must be at least $1" });
+      }
+
+      const profile = await storage.updateProfile(user.creatorProfileId, {
+        blurLockType,
+        unlockPrice: blurLockType === 'price' ? unlockPrice : null,
+      });
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating blur lock:", error);
+      res.status(500).json({ message: "Failed to update blur lock settings" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
