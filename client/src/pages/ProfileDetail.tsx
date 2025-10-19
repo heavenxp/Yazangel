@@ -404,27 +404,8 @@ export default function ProfileDetail() {
                 ))}
               </div>
 
-              {/* Scroll to Details Button */}
-              <div className="my-6 flex justify-center">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="gap-2 text-base"
-                  onClick={() => {
-                    const aboutSection = document.getElementById('about-section');
-                    if (aboutSection) {
-                      aboutSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                  }}
-                  data-testid="button-scroll-to-about"
-                >
-                  View Profile Details
-                  <ChevronDown className="w-5 h-5" />
-                </Button>
-              </div>
-
               {/* 4 Separate Collapsible Sections */}
-              <div className="space-y-3" id="about-section">
+              <div className="space-y-3">
                 {/* About */}
                 {profile.description && (
                   <Collapsible open={isAboutOpen} onOpenChange={setIsAboutOpen}>
