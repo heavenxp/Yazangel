@@ -1,4 +1,4 @@
-import { Home, Search, Settings as SettingsIcon, User } from "lucide-react";
+import { Home, Search, MessageCircle, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -11,7 +11,7 @@ export default function BottomNav() {
   const navItems = [
     { id: 'home', icon: Home, label: "Home", path: "/feed", testId: "nav-home" },
     { id: 'search', icon: Search, label: "Explore", path: "/browse", testId: "nav-search" },
-    { id: 'settings', icon: SettingsIcon, label: "Settings", path: "/settings", testId: "nav-settings" },
+    { id: 'messages', icon: MessageCircle, label: "Messages", path: "/messages", testId: "nav-messages" },
     { id: 'profile', icon: User, label: "Profile", path: "/profile", testId: "nav-profile" },
   ];
 
