@@ -1,20 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
 import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [isPaused, setIsPaused] = useState(false);
-
   const { data: profiles = [] } = useQuery<Profile[]>({
     queryKey: ['/api/profiles'],
   });
 
-  // Get profiles with active stories (show more for auto-scroll effect)
+  // Get profiles with active stories
   const profilesWithStories = profiles.filter(p => {
     const services = p.services as Service[] | undefined;
     return services && services.length > 0;
-  }).slice(0, 20); // Increased to 20 for better carousel
+  }).slice(0, 20);
 
   const getMinRate = (profile: Profile) => {
     const services = profile.services as Service[] | undefined;
@@ -23,31 +19,6 @@ export default function StoryIcons() {
     return Math.min(...rates);
   };
 
-  // Auto-scroll effect
-  useEffect(() => {
-    if (!scrollContainerRef.current || isPaused || profilesWithStories.length === 0) return;
-
-    const container = scrollContainerRef.current;
-    let scrollAmount = 0;
-    const scrollSpeed = 0.5; // pixels per frame
-    
-    const autoScroll = () => {
-      if (!isPaused && container) {
-        scrollAmount += scrollSpeed;
-        container.scrollLeft = scrollAmount;
-        
-        // Reset when reaching end
-        if (scrollAmount >= container.scrollWidth - container.clientWidth) {
-          scrollAmount = 0;
-        }
-      }
-      requestAnimationFrame(autoScroll);
-    };
-
-    const animationId = requestAnimationFrame(autoScroll);
-    return () => cancelAnimationFrame(animationId);
-  }, [isPaused, profilesWithStories.length]);
-
   // Simulate video stories (every 3rd profile has video)
   const hasVideo = (index: number) => index % 3 === 0;
 
@@ -55,10 +26,7 @@ export default function StoryIcons() {
     <div className="border-b bg-background">
       <div className="container mx-auto px-4 py-4">
         <div 
-          ref={scrollContainerRef}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className="flex gap-4 overflow-x-auto scrollbar-hide"
+          className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth"
         >
           {/* Profile Stories with Prices */}
           {profilesWithStories.map((profile, index) => {
