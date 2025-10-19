@@ -208,33 +208,33 @@ export default function ProfileDetail() {
           </Button>
         </div>
 
-        {/* Profile Header - Centered OnlyFans Style */}
+        {/* Profile Header - Clean & Balanced */}
         <div className="mb-6">
           <div className="text-center">
-            {/* Profile Picture - Centered */}
-            <div className="flex justify-center mb-4">
-              <Avatar className="w-32 h-32 border-4 border-primary shadow-lg" data-testid="avatar-profile">
+            {/* Profile Picture */}
+            <div className="flex justify-center mb-3">
+              <Avatar className="w-24 h-24 border-2 border-primary" data-testid="avatar-profile">
                 <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                <AvatarFallback className="text-2xl">{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                <AvatarFallback className="text-xl">{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
             </div>
 
-            {/* Name */}
-            <h1 className="text-3xl font-bold mb-2" data-testid="text-profile-name">
-              {profile.name}
+            {/* Name & Verification */}
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <h1 className="text-2xl font-bold" data-testid="text-profile-name">
+                {profile.name}
+              </h1>
               {profile.isExclusive && (
-                <CheckCircle className="inline-block w-6 h-6 ml-2 text-primary" title="Verified" data-testid="verified-icon" />
+                <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" title="Verified" data-testid="verified-icon" />
               )}
-            </h1>
+            </div>
 
-            {/* Age, Location, Online Status */}
-            <div className="flex items-center justify-center gap-3 text-muted-foreground mb-3 flex-wrap">
-              {profile.age && (
-                <span className="text-base">{profile.age} years old</span>
-              )}
-              <span>•</span>
+            {/* Age, Location, Online */}
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-3 flex-wrap">
+              {profile.age && <span>{profile.age}</span>}
+              {profile.age && <span>•</span>}
               <div className="flex items-center gap-1">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-3.5 h-3.5" />
                 <span data-testid="text-profile-location">{profile.city}, {profile.state}</span>
               </div>
               {profile.isOnline && (
@@ -242,36 +242,36 @@ export default function ProfileDetail() {
                   <span>•</span>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-online" />
-                    <span className="text-online font-medium">Online</span>
+                    <span className="text-online">Online</span>
                   </div>
                 </>
               )}
             </div>
 
-            {/* Starting Rate & Stats */}
-            <div className="flex items-center justify-center gap-3 mb-4 flex-wrap">
+            {/* Rate & Messages */}
+            <div className="flex items-center justify-center gap-2 mb-3 flex-wrap">
               {minRate && (
-                <Badge className="bg-primary text-primary-foreground border-0 gap-1 text-base font-bold px-4 py-1.5">
-                  <DollarSign className="w-4 h-4" />
-                  From ${minRate}/hr
+                <Badge className="bg-primary text-primary-foreground border-0 gap-1 text-sm">
+                  <DollarSign className="w-3.5 h-3.5" />
+                  ${minRate}/hr
                 </Badge>
               )}
               {profile.viewCount > 0 && (
-                <Badge variant="secondary" className="gap-1 text-sm px-3 py-1.5" data-testid="messages-count">
+                <Badge variant="secondary" className="gap-1 text-sm" data-testid="messages-count">
                   <Mail className="w-3 h-3" />
-                  {profile.viewCount.toLocaleString()} messages
+                  {profile.viewCount.toLocaleString()}
                 </Badge>
               )}
             </div>
 
             {/* Rating */}
             {profile.reviewCount > 0 && (
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <div className="flex items-center gap-1">
+              <div className="flex items-center justify-center gap-1.5 mb-3">
+                <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-4 h-4 ${
+                      className={`w-3.5 h-3.5 ${
                         i < Math.round(profile.rating)
                           ? 'fill-primary text-primary'
                           : 'fill-muted text-muted'
@@ -279,20 +279,20 @@ export default function ProfileDetail() {
                     />
                   ))}
                 </div>
-                <span className="font-semibold" data-testid="text-profile-rating">
+                <span className="text-sm font-semibold" data-testid="text-profile-rating">
                   {profile.rating.toFixed(1)}
                 </span>
-                <span className="text-muted-foreground text-sm" data-testid="text-profile-review-count">
-                  ({profile.reviewCount} reviews)
+                <span className="text-xs text-muted-foreground" data-testid="text-profile-review-count">
+                  ({profile.reviewCount})
                 </span>
               </div>
             )}
 
             {/* Tags */}
             {profile.tags && profile.tags.length > 0 && (
-              <div className="flex gap-2 flex-wrap justify-center mb-4">
+              <div className="flex gap-1.5 flex-wrap justify-center mb-4">
                 {profile.tags.filter(tag => tag !== 'Model').map((tag, index) => (
-                  <Badge key={index} variant="outline">
+                  <Badge key={index} variant="outline" className="text-xs">
                     {tag}
                   </Badge>
                 ))}
@@ -300,8 +300,8 @@ export default function ProfileDetail() {
             )}
           </div>
 
-          {/* Action Buttons - Message & Favorite */}
-          <div className="flex gap-3 mt-6 max-w-md mx-auto">
+          {/* Action Buttons */}
+          <div className="flex gap-2 max-w-sm mx-auto">
             <Button
               className="flex-1 gap-2"
               onClick={() => {
