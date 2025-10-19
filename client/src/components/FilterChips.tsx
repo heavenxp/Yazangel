@@ -20,16 +20,16 @@ export default function FilterChips({
   onTrendingChange,
 }: FilterChipsProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+    <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
       {/* Trending Filter */}
       <Button
         variant={trendingOnly ? "default" : "outline"}
         size="sm"
         onClick={() => onTrendingChange(!trendingOnly)}
-        className="rounded-full h-8"
+        className="rounded-full h-7 px-2.5 text-xs"
         data-testid="chip-trending"
       >
-        <TrendingUp className="w-4 h-4 mr-1" />
+        <TrendingUp className="w-3 h-3 mr-1" />
         Trending
       </Button>
 
@@ -38,10 +38,10 @@ export default function FilterChips({
         variant={verifiedOnly ? "default" : "outline"}
         size="sm"
         onClick={() => onVerifiedChange(!verifiedOnly)}
-        className="rounded-full h-8"
+        className="rounded-full h-7 px-2.5 text-xs"
         data-testid="chip-verified"
       >
-        <ShieldCheck className="w-4 h-4 mr-1" />
+        <ShieldCheck className="w-3 h-3 mr-1" />
         Verified
       </Button>
 
@@ -50,16 +50,16 @@ export default function FilterChips({
         variant={onlineOnly ? "default" : "outline"}
         size="sm"
         onClick={() => onOnlineChange(!onlineOnly)}
-        className="rounded-full h-8"
+        className="rounded-full h-7 px-2.5 text-xs"
         data-testid="chip-online"
       >
-        <Circle className={`w-3 h-3 mr-1 ${onlineOnly ? 'fill-current' : ''}`} />
+        <Circle className={`w-2.5 h-2.5 mr-1 ${onlineOnly ? 'fill-current' : ''}`} />
         Online
       </Button>
 
       {/* Active Filters Count */}
       {(verifiedOnly || onlineOnly || trendingOnly) && (
-        <Badge variant="secondary" className="rounded-full h-8 px-3 flex items-center">
+        <Badge variant="secondary" className="rounded-full h-7 px-2.5 flex items-center text-xs">
           {[verifiedOnly, onlineOnly, trendingOnly].filter(Boolean).length} active
         </Badge>
       )}
