@@ -1166,6 +1166,227 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==================== ADMIN MODERATION ROUTES ====================
+  
+  // Moderation Queue Management
+  app.get('/api/admin/moderation/queue', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { status } = req.query;
+      const items = await storage.getModerationQueueItems(status as string | undefined);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching moderation queue:", error);
+      res.status(500).json({ message: "Failed to fetch moderation queue" });
+    }
+  });
+  
+  app.get('/api/admin/moderation/queue/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const item = await storage.getModerationQueueItem(req.params.id);
+      if (!item) {
+        return res.status(404).json({ message: "Moderation item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching moderation item:", error);
+      res.status(500).json({ message: "Failed to fetch moderation item" });
+    }
+  });
+  
+  app.patch('/api/admin/moderation/queue/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { status, reviewNotes } = req.body;
+      
+      const item = await storage.updateModerationQueueItem(req.params.id, {
+        status,
+        reviewNotes,
+        reviewedBy: adminId,
+        reviewedAt: new Date(),
+      });
+      
+      // Log admin action
+      await storage.logAdminAction({
+        adminId,
+        action: `moderation_review_${status}`,
+        targetType: 'moderation_queue',
+        targetId: req.params.id,
+        details: { reviewNotes },
+      });
+      
+      res.json(item);
+    } catch (error) {
+      console.error("Error updating moderation item:", error);
+      res.status(500).json({ message: "Failed to update moderation item" });
+    }
+  });
+  
+  app.delete('/api/admin/moderation/queue/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      
+      await storage.deleteModerationQueueItem(req.params.id);
+      
+      // Log admin action
+      await storage.logAdminAction({
+        adminId,
+        action: 'moderation_delete',
+        targetType: 'moderation_queue',
+        targetId: req.params.id,
+      });
+      
+      res.json({ message: "Moderation item deleted" });
+    } catch (error) {
+      console.error("Error deleting moderation item:", error);
+      res.status(500).json({ message: "Failed to delete moderation item" });
+    }
+  });
+  
+  // Moderation Settings Management
+  app.get('/api/admin/moderation/settings', isAuthenticated, isAdmin, async (_req: any, res) => {
+    try {
+      const settings = await storage.getAllModerationSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching moderation settings:", error);
+      res.status(500).json({ message: "Failed to fetch moderation settings" });
+    }
+  });
+  
+  app.post('/api/admin/moderation/settings', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { settingKey, settingValue, description } = req.body;
+      
+      const setting = await storage.upsertModerationSetting({
+        settingKey,
+        settingValue,
+        description,
+        updatedBy: adminId,
+      });
+      
+      // Log admin action
+      await storage.logAdminAction({
+        adminId,
+        action: 'moderation_setting_update',
+        targetType: 'moderation_settings',
+        targetId: setting.id,
+        details: { settingKey, settingValue },
+      });
+      
+      res.json(setting);
+    } catch (error) {
+      console.error("Error updating moderation setting:", error);
+      res.status(500).json({ message: "Failed to update moderation setting" });
+    }
+  });
+  
+  // User Suspension Management
+  app.get('/api/admin/suspensions', isAuthenticated, isAdmin, async (_req: any, res) => {
+    try {
+      const suspensions = await storage.getAllSuspensions();
+      res.json(suspensions);
+    } catch (error) {
+      console.error("Error fetching suspensions:", error);
+      res.status(500).json({ message: "Failed to fetch suspensions" });
+    }
+  });
+  
+  app.post('/api/admin/users/:userId/suspend', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+      const { reason, expiresAt } = req.body;
+      
+      if (!reason) {
+        return res.status(400).json({ message: "Suspension reason is required" });
+      }
+      
+      const suspension = await storage.suspendUser({
+        userId,
+        reason,
+        suspendedBy: adminId,
+        expiresAt: expiresAt ? new Date(expiresAt) : null,
+      });
+      
+      // Log admin action
+      await storage.logAdminAction({
+        adminId,
+        action: 'user_suspend',
+        targetType: 'user',
+        targetId: userId,
+        details: { reason, expiresAt },
+      });
+      
+      res.json(suspension);
+    } catch (error) {
+      console.error("Error suspending user:", error);
+      res.status(500).json({ message: "Failed to suspend user" });
+    }
+  });
+  
+  app.post('/api/admin/users/:userId/unsuspend', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+      
+      await storage.unsuspendUser(userId);
+      
+      // Log admin action
+      await storage.logAdminAction({
+        adminId,
+        action: 'user_unsuspend',
+        targetType: 'user',
+        targetId: userId,
+      });
+      
+      res.json({ message: "User unsuspended successfully" });
+    } catch (error) {
+      console.error("Error unsuspending user:", error);
+      res.status(500).json({ message: "Failed to unsuspend user" });
+    }
+  });
+  
+  // Admin Action Logs
+  app.get('/api/admin/actions', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { adminId, limit } = req.query;
+      const actions = await storage.getAdminActions(
+        adminId as string | undefined,
+        limit ? parseInt(limit as string) : undefined
+      );
+      res.json(actions);
+    } catch (error) {
+      console.error("Error fetching admin actions:", error);
+      res.status(500).json({ message: "Failed to fetch admin actions" });
+    }
+  });
+  
+  // Dashboard Statistics
+  app.get('/api/admin/stats', isAuthenticated, isAdmin, async (_req: any, res) => {
+    try {
+      const [allUsers, allProfiles, allPosts, pendingQueue] = await Promise.all([
+        storage.getUser(''), // This will return undefined, but we'll improve this later
+        storage.getAllProfiles(),
+        storage.getFeedPosts(''),
+        storage.getModerationQueueItems('pending'),
+      ]);
+      
+      const stats = {
+        totalUsers: 0, // Will be calculated from actual user count query
+        totalProfiles: allProfiles.length,
+        totalPosts: allPosts.length,
+        pendingModeration: pendingQueue.length,
+        activeToday: 0, // Will be calculated from analytics
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
