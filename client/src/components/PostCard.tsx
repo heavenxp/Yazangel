@@ -114,14 +114,13 @@ export function PostCard({ post, currentUserId, showComments = true }: PostCardP
           <Avatar className="w-10 h-10">
             <AvatarImage src={post.user?.profileImageUrl || undefined} />
             <AvatarFallback className="bg-background/40 backdrop-blur-xl text-foreground/80 font-bold text-sm">
-              {post.user?.firstName?.[0]}
-              {post.user?.lastName?.[0]}
+              {post.user?.username?.[0]?.toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <p className="font-semibold text-sm" data-testid={`text-post-author-${post.id}`}>
-                {post.user?.firstName} {post.user?.lastName}
+                @{post.user?.username}
               </p>
               {isServicePost && (
                 <Badge variant="secondary" className="text-xs">
@@ -259,14 +258,13 @@ export function PostCard({ post, currentUserId, showComments = true }: PostCardP
                   <Avatar className="w-8 h-8">
                     <AvatarImage src={comment.user?.profileImageUrl || undefined} />
                     <AvatarFallback className="bg-background/40 backdrop-blur-xl text-foreground/80 font-bold text-xs">
-                      {comment.user?.firstName?.[0]}
-                      {comment.user?.lastName?.[0]}
+                      {comment.user?.username?.[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-sm">
-                        {comment.user?.firstName} {comment.user?.lastName}
+                        @{comment.user?.username}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(comment.createdAt), {

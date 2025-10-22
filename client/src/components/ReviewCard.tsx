@@ -16,9 +16,9 @@ export default function ReviewCard({ review }: ReviewCardProps) {
       <CardContent className="p-6">
         <div className="flex items-start gap-4">
           <Avatar className="h-12 w-12">
-            <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || 'User'} />
+            <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.username || 'User'} />
             <AvatarFallback className="bg-background/40 backdrop-blur-xl text-foreground/80 font-bold">
-              {user?.firstName?.[0] || user?.email?.[0] || 'U'}
+              {user?.username?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
           
@@ -26,7 +26,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <p className="font-semibold text-sm" data-testid={`text-reviewer-name-${review.id}`}>
-                  {user?.firstName} {user?.lastName}
+                  @{user?.username}
                 </p>
                 {user?.isVerified && (
                   <ShieldCheck className="w-4 h-4 text-verified" data-testid={`icon-verified-${review.id}`} />
