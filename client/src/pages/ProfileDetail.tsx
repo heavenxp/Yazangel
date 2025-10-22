@@ -1113,7 +1113,7 @@ export default function ProfileDetail() {
               
               {/* Header - Profile Info */}
               <div className="absolute top-0 left-0 right-0 z-50 bg-black p-4">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <Avatar className="w-11 h-11 border-2 border-white/20">
                       <AvatarImage src={profile.imageUrl} alt={profile.name} />
@@ -1123,7 +1123,7 @@ export default function ProfileDetail() {
                     </Avatar>
                     <div>
                       <p className="font-semibold text-white text-base">{profile.name}</p>
-                      <p className="text-sm text-white/70">@{profile.name.toLowerCase().replace(/\s+/g, '')}</p>
+                      <p className="text-sm text-white/70">@{profile.username}</p>
                     </div>
                   </div>
                   <Button
@@ -1136,6 +1136,12 @@ export default function ProfileDetail() {
                     <X className="w-6 h-6" />
                   </Button>
                 </div>
+                {/* Photo Caption */}
+                {currentPhoto.caption && (
+                  <p className="text-white/90 text-sm leading-relaxed" data-testid="text-photo-caption">
+                    {currentPhoto.caption}
+                  </p>
+                )}
               </div>
 
               {/* Main Image Container */}

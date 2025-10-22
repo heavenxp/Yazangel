@@ -98,6 +98,7 @@ export const profilePhotos = pgTable("profile_photos", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
   url: text("url").notNull(),
+  caption: text("caption"), // Description/caption for the photo
   isPrimary: boolean("is_primary").default(false).notNull(),
   likeCount: integer("like_count").default(0).notNull(),
   commentCount: integer("comment_count").default(0).notNull(),
