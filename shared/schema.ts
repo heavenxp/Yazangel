@@ -40,7 +40,7 @@ export const users = pgTable("users", {
   userType: varchar("user_type", { length: 20 }).notNull().default('regular'), // 'regular' or 'creator'
   creatorProfileId: varchar("creator_profile_id"), // Links to profiles table if user is a creator
   totalSpent: integer("total_spent").default(0).notNull(), // Total money spent on platform (in cents)
-  patronCount: integer("patron_count").default(0).notNull(), // Number of active patrons (for creators)
+  totalGiftsReceived: integer("total_gifts_received").default(0).notNull(), // Total gifts received by creator (in cents) - determines membership tier
   membershipLevel: varchar("membership_level", { length: 20 }).notNull().default('new'), // 'new', 'silver', 'bronze', 'gold', 'platinum', 'diamond', 'exclusive'
   isVerified: boolean("is_verified").default(false).notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
@@ -157,6 +157,17 @@ export const profileUnlocks = pgTable("profile_unlocks", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Gifts table - Track gift purchases and sends (like Twitch bits/subs)
+export const gifts = pgTable("gifts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fromUserId: varchar("from_user_id").notNull().references(() => users.id, { onDelete: 'cascade' }), // User who sent the gift
+  toUserId: varchar("to_user_id").notNull().references(() => users.id, { onDelete: 'cascade' }), // Creator who received the gift
+  giftType: varchar("gift_type", { length: 50 }).notNull(), // 'rose', 'diamond', 'yacht', etc.
+  amount: integer("amount").notNull(), // Value in cents
+  message: text("message"), // Optional message with gift
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
@@ -254,3 +265,10 @@ export const insertPostSchema = createInsertSchema(posts).omit({
 
 export type ProfileUnlock = typeof profileUnlocks.$inferSelect;
 export type InsertProfileUnlock = typeof profileUnlocks.$inferInsert;
+
+export type Gift = typeof gifts.$inferSelect;
+export type InsertGift = typeof gifts.$inferInsert;
+export const insertGiftSchema = createInsertSchema(gifts).omit({
+  id: true,
+  createdAt: true,
+});
