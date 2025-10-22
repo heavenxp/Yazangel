@@ -36,22 +36,22 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   const getBadgeStyle = () => {
     switch (level) {
       case 'elite':
-        return 'bg-[#FF1493] border border-pink-200 text-white';
+        return 'bg-black border border-gray-600 text-white';
       case 'exclusive':
         return 'bg-[#FF0000] border border-red-200 text-white';
       case 'diamond':
         return 'bg-[#00D9FF] border border-cyan-100 text-gray-900';
       case 'platinum':
-        return 'bg-gradient-to-br from-slate-500 to-slate-600 border border-slate-300/30';
+        return 'bg-gradient-to-br from-zinc-400 to-zinc-500 border border-zinc-300/40';
       case 'gold':
         return 'bg-gradient-to-br from-amber-600 to-amber-700 border border-amber-400/30';
       case 'bronze':
         return 'bg-gradient-to-br from-orange-700 to-orange-800 border border-orange-500/30';
       case 'silver':
-        return 'bg-gradient-to-br from-gray-500 to-gray-600 border border-gray-300/30';
+        return 'bg-gradient-to-br from-slate-300 to-slate-400 border border-slate-200/50 text-gray-900';
       case 'new':
       default:
-        return 'bg-gradient-to-br from-gray-700 to-gray-800 border border-gray-600/30';
+        return 'bg-gradient-to-br from-purple-600 to-purple-700 border border-purple-400/30';
     }
   };
   
