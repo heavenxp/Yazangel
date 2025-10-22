@@ -98,7 +98,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-pink-500',
     gradient: 'from-pink-500 via-pink-400 to-pink-600',
     benefits: [
-      '40% gift discount'
+      '50% gift discount'
     ]
   }
 };

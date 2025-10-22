@@ -42,13 +42,13 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
       case 'diamond':
         return 'bg-[#00D9FF] border border-cyan-100 text-gray-900';
       case 'platinum':
-        return 'bg-gradient-to-br from-zinc-400 to-zinc-500 border border-zinc-300/40';
+        return 'bg-gradient-to-br from-zinc-500 to-zinc-600 border border-zinc-400/40';
       case 'gold':
-        return 'bg-gradient-to-br from-amber-600 to-amber-700 border border-amber-400/30';
+        return 'bg-gradient-to-br from-yellow-500 to-yellow-600 border border-yellow-400/30';
       case 'bronze':
         return 'bg-gradient-to-br from-orange-700 to-orange-800 border border-orange-500/30';
       case 'silver':
-        return 'bg-gradient-to-br from-slate-300 to-slate-400 border border-slate-200/50 text-gray-900';
+        return 'bg-gradient-to-br from-slate-200 to-slate-300 border border-slate-100/50 text-gray-900';
       case 'new':
       default:
         return 'bg-gradient-to-br from-purple-600 to-purple-700 border border-purple-400/30';
