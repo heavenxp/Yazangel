@@ -3,12 +3,18 @@ import { Shield, User, Wallet, HelpCircle, FileText, LogOut, ChevronRight } from
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import MembershipBadge from "@/components/MembershipBadge";
+import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
 
 export default function SettingsDrawer() {
   const { data: user } = useQuery<any>({ 
     queryKey: ['/api/auth/user'],
     staleTime: 5 * 60 * 1000,
   });
+
+  // Calculate membership level dynamically
+  const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
+  const membershipLevel = user ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays) : 'new' as MembershipLevel;
 
   if (!user) {
     return (
@@ -39,13 +45,18 @@ export default function SettingsDrawer() {
           <p className="text-sm text-muted-foreground truncate" data-testid="text-user-email">
             {user.email}
           </p>
-          <Badge 
-            variant={user.userType === 'creator' ? 'default' : 'secondary'}
-            className="mt-2 text-xs"
-            data-testid="badge-user-type"
-          >
-            {user.userType === 'creator' ? 'Creator Account' : 'Member'}
-          </Badge>
+          <div className="mt-2">
+            {user.userType === 'creator' ? (
+              <Badge 
+                className="bg-gradient-to-r from-primary to-pink-500 text-white text-xs"
+                data-testid="badge-user-type"
+              >
+                Creator Account
+              </Badge>
+            ) : (
+              <MembershipBadge level={membershipLevel} className="text-xs" />
+            )}
+          </div>
         </div>
       </div>
 

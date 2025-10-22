@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import YachtingHeader from "@/components/YachtingHeader";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
+import MembershipBadge from "@/components/MembershipBadge";
 import type { Profile } from "@shared/schema";
+import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
 import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,10 @@ import { Badge } from "@/components/ui/badge";
 
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
+  
+  // Calculate membership level dynamically
+  const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
+  const membershipLevel = user ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays) : 'new' as MembershipLevel;
 
   const { data: favorites = [], isLoading: favoritesLoading } = useQuery<Profile[]>({
     queryKey: ['/api/favorites'],
@@ -94,13 +100,18 @@ export default function ProfileDashboard() {
                 <h1 className="text-2xl md:text-3xl font-bold" data-testid="text-user-name">
                   {user.firstName} {user.lastName}
                 </h1>
-                <Badge 
-                  variant={user.userType === 'creator' ? 'default' : 'secondary'}
-                  className={user.userType === 'creator' ? 'bg-gradient-to-r from-primary to-pink-500' : ''}
-                  data-testid="badge-user-type"
-                >
-                  {user.userType === 'creator' ? 'Creator' : 'Member'}
-                </Badge>
+                <div className="flex gap-2">
+                  {user.userType === 'creator' ? (
+                    <Badge 
+                      className="bg-gradient-to-r from-primary to-pink-500 text-white"
+                      data-testid="badge-user-type"
+                    >
+                      Creator
+                    </Badge>
+                  ) : (
+                    <MembershipBadge level={membershipLevel} />
+                  )}
+                </div>
               </div>
 
               <div className="flex gap-6 text-sm mb-3">
