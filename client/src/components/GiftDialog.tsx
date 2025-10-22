@@ -13,7 +13,14 @@ import { Label } from "@/components/ui/label";
 import { GIFT_TYPES, formatCurrency } from "@shared/membership";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Gift, Loader2 } from "lucide-react";
+import { Gift, Loader2, Flower2, Wine, Diamond, Ship } from "lucide-react";
+
+const iconMap: Record<string, any> = {
+  Flower2,
+  Wine,
+  Diamond,
+  Ship
+};
 
 interface GiftDialogProps {
   open: boolean;
@@ -78,24 +85,29 @@ export default function GiftDialog({ open, onOpenChange, creatorId, creatorName 
         <div className="space-y-4">
           {/* Gift Options */}
           <div className="grid grid-cols-2 gap-3">
-            {GIFT_TYPES.map((gift) => (
-              <button
-                key={gift.id}
-                onClick={() => setSelectedGift(gift.id)}
-                className={`p-4 rounded-lg border-2 transition-all hover-elevate active-elevate-2 ${
-                  selectedGift === gift.id
-                    ? 'border-primary bg-primary/10'
-                    : 'border-border'
-                }`}
-                data-testid={`button-gift-${gift.id}`}
-              >
-                <div className="text-3xl mb-2">{gift.icon}</div>
-                <div className="text-sm font-medium mb-1">{gift.name}</div>
-                <div className="text-lg font-bold text-primary">
-                  {formatCurrency(gift.amount)}
-                </div>
-              </button>
-            ))}
+            {GIFT_TYPES.map((gift) => {
+              const IconComponent = iconMap[gift.icon];
+              return (
+                <button
+                  key={gift.id}
+                  onClick={() => setSelectedGift(gift.id)}
+                  className={`p-4 rounded-lg border-2 transition-all hover-elevate active-elevate-2 ${
+                    selectedGift === gift.id
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border'
+                  }`}
+                  data-testid={`button-gift-${gift.id}`}
+                >
+                  <div className="flex justify-center mb-2">
+                    {IconComponent && <IconComponent className="w-10 h-10 text-primary" />}
+                  </div>
+                  <div className="text-sm font-medium mb-1">{gift.name}</div>
+                  <div className="text-lg font-bold text-primary">
+                    {formatCurrency(gift.amount)}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* Optional Message */}

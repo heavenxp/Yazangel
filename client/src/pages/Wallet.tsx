@@ -70,19 +70,11 @@ export default function Wallet() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Total Spent on Gifts</p>
-                <p className="text-2xl font-bold" data-testid="text-total-spent">
-                  {formatCurrency(totalSpent)}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Member Since</p>
-                <p className="text-2xl font-bold" data-testid="text-account-age">
-                  {accountAgeDays} days
-                </p>
-              </div>
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Total Spent on Gifts</p>
+              <p className="text-2xl font-bold" data-testid="text-total-spent">
+                {formatCurrency(totalSpent)}
+              </p>
             </div>
 
             {/* Benefits */}
@@ -116,7 +108,7 @@ export default function Wallet() {
               {/* Spending Progress */}
               <div>
                 <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Spending Progress</span>
+                  <span className="text-sm font-medium">Progress to {nextTier.name}</span>
                   <span className="text-sm text-muted-foreground">
                     {formatCurrency(totalSpent)} / {formatCurrency(nextTier.minSpent)}
                   </span>
@@ -124,48 +116,22 @@ export default function Wallet() {
                 <Progress value={progress.spentProgress} className="h-2" />
                 {progress.spentNeeded > 0 && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Spend {formatCurrency(progress.spentNeeded)} more to reach {nextTier.name}
+                    Spend {formatCurrency(progress.spentNeeded)} more to unlock {nextTier.name}
                   </p>
                 )}
               </div>
 
-              {/* Time Progress */}
-              <div>
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Time Progress</span>
-                  <span className="text-sm text-muted-foreground">
-                    {accountAgeDays} / {nextTier.minDays} days
-                  </span>
-                </div>
-                <Progress value={progress.daysProgress} className="h-2" />
-                {progress.daysNeeded > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {progress.daysNeeded} more days to reach {nextTier.name}
-                  </p>
-                )}
-              </div>
-
-              {/* Requirements */}
+              {/* Next Tier Benefits */}
               <div className="pt-4 border-t">
-                <p className="text-sm font-medium mb-2">Requirements to unlock {nextTier.name}:</p>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${progress.spentProgress >= 100 ? 'bg-primary text-white' : 'bg-muted'}`}>
-                      {progress.spentProgress >= 100 ? '✓' : '○'}
-                    </div>
-                    <span className="text-sm text-muted-foreground">
-                      Spend at least {formatCurrency(nextTier.minSpent)} on gifts
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${progress.daysProgress >= 100 ? 'bg-primary text-white' : 'bg-muted'}`}>
-                      {progress.daysProgress >= 100 ? '✓' : '○'}
-                    </div>
-                    <span className="text-sm text-muted-foreground">
-                      Be a member for at least {nextTier.minDays} days
-                    </span>
-                  </div>
-                </div>
+                <p className="text-sm font-medium mb-2">Unlock {nextTier.name} benefits:</p>
+                <ul className="space-y-1">
+                  {nextTier.benefits.slice(0, 3).map((benefit, index) => (
+                    <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="text-primary mt-0.5">★</span>
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </CardContent>
           </Card>

@@ -19,7 +19,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 0,
     minDays: 0,
     color: 'text-gray-400',
-    gradient: 'from-gray-400 to-gray-500',
+    gradient: 'from-gray-500 via-gray-600 to-gray-700',
     benefits: [
       'Browse all profiles',
       'Send gifts to creators',
@@ -32,7 +32,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 5000, // $50 spent on gifts
     minDays: 7,
     color: 'text-slate-400',
-    gradient: 'from-slate-300 to-slate-500',
+    gradient: 'from-slate-400 via-slate-500 to-slate-600',
     benefits: [
       'Priority support',
       'Special profile badge',
@@ -46,7 +46,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 15000, // $150 spent on gifts
     minDays: 14,
     color: 'text-amber-600',
-    gradient: 'from-amber-600 to-amber-700',
+    gradient: 'from-orange-500 via-amber-600 to-orange-700',
     benefits: [
       'All Silver benefits',
       'Priority in creator feeds',
@@ -60,7 +60,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 50000, // $500 spent on gifts
     minDays: 30,
     color: 'text-yellow-500',
-    gradient: 'from-yellow-400 to-yellow-600',
+    gradient: 'from-yellow-400 via-yellow-500 to-orange-500',
     benefits: [
       'All Bronze benefits',
       'VIP badge on profile',
@@ -74,7 +74,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 100000, // $1000 spent on gifts
     minDays: 90,
     color: 'text-cyan-400',
-    gradient: 'from-cyan-300 to-cyan-600',
+    gradient: 'from-sky-400 via-cyan-500 to-blue-600',
     benefits: [
       'All Gold benefits',
       'VIP support (24/7)',
@@ -89,7 +89,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 250000, // $2500 spent on gifts
     minDays: 180,
     color: 'text-purple-400',
-    gradient: 'from-purple-400 via-pink-400 to-purple-600',
+    gradient: 'from-violet-500 via-purple-600 to-fuchsia-600',
     benefits: [
       'All Platinum benefits',
       'Personal account manager',
@@ -104,7 +104,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 500000, // $5000 spent on gifts
     minDays: 365,
     color: 'text-pink-500',
-    gradient: 'from-pink-500 via-rose-500 to-purple-600',
+    gradient: 'from-pink-600 via-rose-600 to-red-600',
     benefits: [
       'All Diamond benefits',
       'Lifetime VIP status',
@@ -181,7 +181,7 @@ export function formatCurrency(cents: number): string {
 export interface GiftType {
   id: string;
   name: string;
-  icon: string;
+  icon: string; // lucide-react icon name
   amount: number; // in cents
   description: string;
 }
@@ -190,28 +190,28 @@ export const GIFT_TYPES: GiftType[] = [
   {
     id: 'rose',
     name: 'Rose',
-    icon: '🌹',
+    icon: 'Flower2',
     amount: 100, // $1
     description: 'Show your appreciation'
   },
   {
     id: 'champagne',
     name: 'Champagne',
-    icon: '🍾',
+    icon: 'Wine',
     amount: 500, // $5
     description: 'Celebrate in style'
   },
   {
     id: 'diamond',
     name: 'Diamond',
-    icon: '💎',
+    icon: 'Diamond',
     amount: 2500, // $25
     description: 'A precious gift'
   },
   {
     id: 'yacht',
     name: 'Yacht',
-    icon: '🛥️',
+    icon: 'Ship',
     amount: 10000, // $100
     description: 'The ultimate luxury'
   }
