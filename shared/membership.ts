@@ -111,7 +111,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     name: 'Exclusive',
     minSpent: 500000, // $5000
     minDays: 365,
-    minPatrons: 300,
+    minPatrons: 500,
     color: 'text-pink-500',
     gradient: 'from-pink-500 via-rose-500 to-purple-600',
     benefits: [

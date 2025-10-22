@@ -14,7 +14,7 @@ export default function SettingsDrawer() {
 
   // Calculate membership level dynamically
   const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
-  const membershipLevel = user ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays) : 'new' as MembershipLevel;
+  const membershipLevel = user ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays, user.patronCount || 0) : 'new' as MembershipLevel;
 
   if (!user) {
     return (
