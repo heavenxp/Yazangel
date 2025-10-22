@@ -997,7 +997,7 @@ export default function ProfileDetail() {
                     <Heart className="w-10 h-10 text-pink-500" />
                   </div>
                   <p className="text-5xl font-bold mb-2" data-testid="text-favorites-count">
-                    {favoritesCount?.count || 0}
+                    {favoritesCount || 0}
                   </p>
                   <p className="text-muted-foreground">Users favorited this profile</p>
                 </CardContent>
@@ -1022,7 +1022,7 @@ export default function ProfileDetail() {
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">Favorites</p>
                         <p className="text-3xl font-bold" data-testid="text-analytics-favorites">
-                          {favoritesCount?.count || 0}
+                          {favoritesCount || 0}
                         </p>
                       </div>
                       <div className="space-y-2">
