@@ -28,9 +28,12 @@ import {
   type InsertCreatorApplication,
   type ProfilePhoto,
   type InsertProfilePhoto,
+  analyticsEvents,
+  type AnalyticsEvent,
+  type InsertAnalyticsEvent,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -99,6 +102,11 @@ export interface IStorage {
   addProfilePhoto(photo: InsertProfilePhoto): Promise<ProfilePhoto>;
   deleteProfilePhoto(id: number): Promise<void>;
   setProfilePhotoPrimary(profileId: string, photoId: number): Promise<void>;
+  
+  // Analytics operations
+  incrementProfileView(profileId: string): Promise<void>;
+  recordAnalyticsEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
+  getAnalyticsData(profileId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsEvent[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -543,6 +551,57 @@ export class DatabaseStorage implements IStorage {
       .update(profilePhotos)
       .set({ isPrimary: true })
       .where(eq(profilePhotos.id, photoId));
+  }
+  
+  // Analytics operations
+  async incrementProfileView(profileId: string): Promise<void> {
+    // Atomically increment the profile's view count
+    await db
+      .update(profiles)
+      .set({ 
+        viewCount: sql`${profiles.viewCount} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(profiles.id, profileId));
+  }
+  
+  async recordAnalyticsEvent(eventData: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
+    const [event] = await db.insert(analyticsEvents).values(eventData).returning();
+    return event;
+  }
+  
+  async getAnalyticsData(profileId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsEvent[]> {
+    let query = db
+      .select()
+      .from(analyticsEvents)
+      .where(eq(analyticsEvents.profileId, profileId));
+    
+    // Apply date filters if provided
+    if (startDate && endDate) {
+      query = query.where(
+        and(
+          eq(analyticsEvents.profileId, profileId),
+          gte(analyticsEvents.date, startDate),
+          lte(analyticsEvents.date, endDate)
+        )
+      );
+    } else if (startDate) {
+      query = query.where(
+        and(
+          eq(analyticsEvents.profileId, profileId),
+          gte(analyticsEvents.date, startDate)
+        )
+      );
+    } else if (endDate) {
+      query = query.where(
+        and(
+          eq(analyticsEvents.profileId, profileId),
+          lte(analyticsEvents.date, endDate)
+        )
+      );
+    }
+    
+    return await query.orderBy(desc(analyticsEvents.date));
   }
 }
 

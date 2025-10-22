@@ -70,12 +70,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/profiles/:id', async (req, res) => {
+  app.get('/api/profiles/:id', async (req: any, res) => {
     try {
       const profile = await storage.getProfile(req.params.id);
       if (!profile) {
         return res.status(404).json({ message: "Profile not found" });
       }
+      
+      // Track view if user is authenticated and not viewing their own profile
+      if (req.user && req.user.claims?.sub !== profile.ownerUserId) {
+        // Asynchronously increment view count (don't wait for it)
+        storage.incrementProfileView(req.params.id).catch(err => 
+          console.error("Failed to track profile view:", err)
+        );
+      }
+      
       res.json(profile);
     } catch (error) {
       console.error("Error fetching profile:", error);
