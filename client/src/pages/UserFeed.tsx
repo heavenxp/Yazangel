@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Heart, MessageCircle, Bookmark, MoreHorizontal, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, MoreHorizontal, Sparkles, Plus } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import YachtingHeader from "@/components/YachtingHeader";
+import { PostCard } from "@/components/PostCard";
+import { CreatePostDialog } from "@/components/CreatePostDialog";
+import { MessagingDialog } from "@/components/MessagingDialog";
 import type { Profile, Post as PostType } from "@shared/schema";
 
 export default function UserFeed() {
@@ -114,9 +117,22 @@ export default function UserFeed() {
 
             {/* Posts Feed - Yachting Style */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4 px-4 md:px-0">
-                <MessageCircle className="w-5 h-5 text-primary" />
-                <h2 className="text-lg font-semibold">Latest Posts</h2>
+              <div className="flex items-center justify-between gap-2 mb-4 px-4 md:px-0">
+                <div className="flex items-center gap-2">
+                  <MessageCircle className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-semibold">Latest Posts</h2>
+                </div>
+                <div className="flex gap-2">
+                  <MessagingDialog currentUserId={user.id} />
+                  <CreatePostDialog
+                    trigger={
+                      <Button size="sm" className="gap-2">
+                        <Plus className="w-4 h-4" />
+                        Post
+                      </Button>
+                    }
+                  />
+                </div>
               </div>
 
               {postsLoading ? (
@@ -140,69 +156,13 @@ export default function UserFeed() {
                 ))
               ) : feedPosts && feedPosts.length > 0 ? (
                 feedPosts.map((post) => (
-                  <Card key={post.id} className="overflow-hidden border-0 md:border md:rounded-lg bg-card hover-elevate transition-all" data-testid={`post-${post.id}`}>
-                    {/* Post Header */}
-                    <div className="flex items-center justify-between p-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="w-10 h-10 ring-2 ring-primary/20">
-                          <AvatarImage src={post.user?.profileImageUrl} alt={post.user?.firstName || 'User'} />
-                          <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-xs">
-                            {post.user?.firstName?.[0] || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-semibold text-sm" data-testid={`text-author-${post.id}`}>
-                            {post.user?.firstName} {post.user?.lastName}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(post.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="w-5 h-5" />
-                      </Button>
-                    </div>
-
-                    {/* Post Image */}
-                    {post.imageUrl && (
-                      <div className="relative">
-                        <img
-                          src={post.imageUrl}
-                          alt="Post"
-                          className="w-full aspect-square object-cover"
-                          data-testid={`img-post-${post.id}`}
-                        />
-                      </div>
-                    )}
-
-                    {/* Post Actions */}
-                    <div className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex gap-4">
-                          <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-like-${post.id}`}>
-                            <Heart className="w-6 h-6 text-primary" />
-                          </button>
-                          <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-comment-${post.id}`}>
-                            <MessageCircle className="w-6 h-6" />
-                          </button>
-                        </div>
-                        <button className="hover-elevate active-elevate-2 rounded-full p-1 transition-all" data-testid={`button-save-${post.id}`}>
-                          <Bookmark className="w-6 h-6" />
-                        </button>
-                      </div>
-
-                      {/* Post Caption */}
-                      <div>
-                        <p className="text-sm leading-relaxed" data-testid={`text-content-${post.id}`}>
-                          <span className="font-semibold bg-gradient-to-r from-primary to-pink-500 bg-clip-text text-transparent mr-2">
-                            {post.user?.firstName}
-                          </span>
-                          {post.content}
-                        </p>
-                      </div>
-                    </div>
-                  </Card>
+                  <div key={post.id} className="px-4 md:px-0">
+                    <PostCard
+                      post={post}
+                      currentUserId={user?.id}
+                      showComments={true}
+                    />
+                  </div>
                 ))
               ) : (
                 <Card className="p-12 text-center border-0 md:border md:rounded-lg bg-card">
