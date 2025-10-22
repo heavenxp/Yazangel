@@ -5,7 +5,7 @@ import InstagramProfileCard from "@/components/InstagramProfileCard";
 import MembershipBadge from "@/components/MembershipBadge";
 import type { Profile } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
-import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon } from "lucide-react";
+import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3 } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,6 +22,24 @@ export default function ProfileDashboard() {
     queryKey: ['/api/favorites'],
     enabled: isAuthenticated,
     staleTime: 2 * 60 * 1000,
+  });
+
+  // Fetch creator profile data if user is a creator
+  const { data: creatorProfile } = useQuery<any>({
+    queryKey: ['/api/profiles', user?.creatorProfileId],
+    enabled: user?.userType === 'creator' && !!user?.creatorProfileId,
+  });
+
+  // Fetch reviews for creator
+  const { data: reviews = [] } = useQuery<any[]>({
+    queryKey: ['/api/profiles', user?.creatorProfileId, 'reviews'],
+    enabled: user?.userType === 'creator' && !!user?.creatorProfileId,
+  });
+
+  // Fetch favorites count for creator
+  const { data: favoritesCountData } = useQuery<{ count: number }>({
+    queryKey: ['/api/profiles', user?.creatorProfileId, 'favorites-count'],
+    enabled: user?.userType === 'creator' && !!user?.creatorProfileId,
   });
 
   if (!isAuthenticated || !user) {
@@ -192,31 +210,167 @@ export default function ProfileDashboard() {
           </div>
 
           {/* Tabs */}
-          <Tabs defaultValue="favorites" className="w-full mt-6">
+          <Tabs defaultValue={user.userType === 'creator' ? 'album' : 'favorites'} className="w-full mt-6">
             <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent">
-              <TabsTrigger 
-                value="favorites" 
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                data-testid="tab-favorites"
-              >
-                <Heart className="w-4 h-4 mr-2" />
-                Favorites
-              </TabsTrigger>
-              <TabsTrigger 
-                value="posts" 
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                data-testid="tab-posts"
-              >
-                Posts
-              </TabsTrigger>
-              <TabsTrigger 
-                value="media" 
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                data-testid="tab-media"
-              >
-                Media
-              </TabsTrigger>
+              {user.userType === 'creator' ? (
+                <>
+                  <TabsTrigger 
+                    value="album" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-album"
+                  >
+                    <Image className="w-4 h-4 mr-2" />
+                    Album
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="reviews" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-reviews"
+                  >
+                    <Star className="w-4 h-4 mr-2" />
+                    Reviews
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="favorites" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-favorites"
+                  >
+                    <Heart className="w-4 h-4 mr-2" />
+                    Favorites
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="analytics" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-analytics"
+                  >
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Analytics
+                  </TabsTrigger>
+                </>
+              ) : (
+                <>
+                  <TabsTrigger 
+                    value="favorites" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-favorites"
+                  >
+                    <Heart className="w-4 h-4 mr-2" />
+                    Favorites
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="posts" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-posts"
+                  >
+                    Posts
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="media" 
+                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
+                    data-testid="tab-media"
+                  >
+                    Media
+                  </TabsTrigger>
+                </>
+              )}
             </TabsList>
+
+            {/* Album Tab - Creator Only */}
+            {user.userType === 'creator' && (
+              <TabsContent value="album" className="mt-6">
+                {creatorProfile?.galleryImages && creatorProfile.galleryImages.length > 0 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {creatorProfile.galleryImages.map((img: string, i: number) => (
+                      <div key={i} className="aspect-square rounded-lg overflow-hidden bg-muted">
+                        <img src={img} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-16 px-4">
+                    <Image className="w-16 h-16 mx-auto text-muted-foreground mb-3" />
+                    <h3 className="text-xl font-semibold mb-2">No photos yet</h3>
+                    <p className="text-muted-foreground">Upload photos to your gallery</p>
+                  </div>
+                )}
+              </TabsContent>
+            )}
+
+            {/* Reviews Tab - Creator Only */}
+            {user.userType === 'creator' && (
+              <TabsContent value="reviews" className="mt-6">
+                {reviews.length > 0 ? (
+                  <div className="space-y-4">
+                    {reviews.map((review: any) => (
+                      <div key={review.id} className="border rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <div className="flex">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                  key={star}
+                                  className={`w-4 h-4 ${
+                                    star <= review.rating
+                                      ? 'fill-yellow-400 text-yellow-400'
+                                      : 'text-gray-300'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="font-semibold">{review.rating}/5</span>
+                          </div>
+                          <span className="text-sm text-muted-foreground">
+                            {new Date(review.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <p className="text-sm">{review.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-16 px-4">
+                    <Star className="w-16 h-16 mx-auto text-muted-foreground mb-3" />
+                    <h3 className="text-xl font-semibold mb-2">No reviews yet</h3>
+                    <p className="text-muted-foreground">Reviews will appear here</p>
+                  </div>
+                )}
+              </TabsContent>
+            )}
+
+            {/* Analytics Tab - Creator Only */}
+            {user.userType === 'creator' && (
+              <TabsContent value="analytics" className="mt-6">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="border rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground mb-1">Total Views</p>
+                      <p className="text-3xl font-bold">{creatorProfile?.viewCount || 0}</p>
+                    </div>
+                    <div className="border rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground mb-1">Favorites</p>
+                      <p className="text-3xl font-bold">{favoritesCountData?.count || 0}</p>
+                    </div>
+                    <div className="border rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground mb-1">Reviews</p>
+                      <p className="text-3xl font-bold">{creatorProfile?.reviewCount || 0}</p>
+                    </div>
+                    <div className="border rounded-lg p-4">
+                      <p className="text-sm text-muted-foreground mb-1">Rating</p>
+                      <p className="text-3xl font-bold flex items-center gap-1">
+                        {creatorProfile?.rating?.toFixed(1) || '0.0'}
+                        <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                      </p>
+                    </div>
+                  </div>
+                  <div className="border rounded-lg p-4">
+                    <p className="text-sm text-muted-foreground mb-2">Total Earnings</p>
+                    <p className="text-4xl font-bold">
+                      ${((user?.totalGiftsReceived || 0) / 100).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </TabsContent>
+            )}
 
             {/* Favorites Tab */}
             <TabsContent value="favorites" className="mt-6">
