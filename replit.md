@@ -28,7 +28,7 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Content Management**: Blurred review previews with a subscribe gate, and a verification system for profiles.
 - **Contact Information**: Integrated display of phone numbers and social media links on profile pages.
 - **Content Organization**: Profile sections (About, Rate, Availability, Policy) are collapsible and organized under the photo gallery for improved content flow.
-- **Membership Tier System**: 6-tier gamified membership system (New, Bronze, Silver, Gold, Platinum, Diamond) based on spending and account tenure. Each tier unlocks progressive benefits and is displayed with custom gradient badges across the platform.
+- **Membership Tier System**: 7-tier gamified membership system (New Member, Silver, Bronze, Gold, Platinum, Diamond, Exclusive) based on spending, account tenure, and active patron count. Each tier unlocks progressive benefits and is displayed with custom gradient badges across the platform.
 
 ### Feature Specifications
 - **Global Coverage**: Profiles across 137 cities in 32 countries with tiered location filtering.
@@ -36,14 +36,16 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Profile Cards**: Redesigned to be compact and professional, displaying name, location, badges, and message counts.
 - **Verified Indicators**: Circular purple checkmark icons for verified profiles.
 - **Escort Tags**: Standardized escort-specific terminology for tags (e.g., GFE, PSE, SB).
-- **Membership Tiers**: 
-  - New Member ($0 spent, 0+ days) - Basic access
-  - Bronze Member ($50 spent, 7+ days) - Priority support, 5 unlocks/month
-  - Silver Member ($250 spent, 30+ days) - 15 unlocks/month, verified badge, advanced filters
-  - Gold Member ($500 spent, 90+ days) - Unlimited unlocks, featured in search
-  - Platinum Member ($1000 spent, 180+ days) - VIP 24/7 support, early access, concierge
-  - Diamond Member ($2500 spent, 365+ days) - Personal manager, exclusive events, lifetime VIP
-- **Wallet & Progression**: Comprehensive wallet page showing current tier, spending/time progress to next level, requirements checklist, and full tier catalog with benefits.
+- **Membership Tiers** (7 levels based on spending, patron count, and account age):
+  - New Member ($0, 0 patrons, 0+ days) - Basic access
+  - Silver ($50, 5 patrons, 7+ days) - Priority support, 5 unlocks/month, verified badge
+  - Bronze Member ($150, 15 patrons, 14+ days) - 10 unlocks/month, custom themes
+  - Gold ($500, 30 patrons, 30+ days) - 25 unlocks/month, featured in search, advanced filters
+  - Platinum Member ($1000, 75 patrons, 90+ days) - Unlimited unlocks, VIP 24/7 support, concierge
+  - Diamond Member ($2500, 150 patrons, 180+ days) - Personal manager, exclusive events, custom branding
+  - Exclusive ($5000, 500 patrons, 365+ days) - Lifetime VIP, revenue share, dedicated concierge team
+- **Patronage System**: Twitch-style patron/subscription system where creators gain membership tiers based on number of active patrons supporting them. Higher tiers require more patrons.
+- **Wallet & Progression**: Comprehensive wallet page showing current tier, spending/time/patron progress to next level, requirements checklist with three criteria (spending, patrons, time), and full tier catalog with benefits.
 
 ### System Design Choices
 - **Frontend**: React, Wouter for routing, TanStack Query for data fetching, Tailwind CSS and shadcn/ui for styling.
