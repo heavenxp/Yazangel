@@ -70,23 +70,24 @@ export default function Wallet() {
               <MembershipBadge level={membershipLevel} />
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Gift Balance</p>
-              <p className="text-2xl font-bold" data-testid="text-total-spent">
-                {formatCurrency(totalSpent)}
-              </p>
+          <CardContent>
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Gift Balance</p>
+                <p className="text-2xl font-bold" data-testid="text-total-spent">
+                  {formatCurrency(totalSpent)}
+                </p>
+              </div>
+              <Button 
+                onClick={() => setLocation('/payment')} 
+                variant="outline"
+                size="sm"
+                data-testid="button-manage-payment"
+              >
+                <CreditCard className="w-3.5 h-3.5 mr-2" />
+                Manage Payment
+              </Button>
             </div>
-            <Button 
-              onClick={() => setLocation('/payment')} 
-              variant="outline"
-              size="sm"
-              className="w-full mt-2"
-              data-testid="button-manage-payment"
-            >
-              <CreditCard className="w-3.5 h-3.5 mr-2" />
-              Manage Payment & Subscriptions
-            </Button>
           </CardContent>
         </Card>
 
