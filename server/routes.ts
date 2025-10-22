@@ -915,7 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           location: application.location,
           country: application.country,
           city: application.city,
-          imageUrl: application.selfieUrl || 'https://via.placeholder.com/400',
+          imageUrl: application.selfieUrl || 'https://randomuser.me/api/portraits/women/32.jpg',
           tags: application.services,
           phoneNumber: application.phoneNumber,
           socialMedia: application.socialMedia,
@@ -954,7 +954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location: 'New York, USA',
         country: 'USA',
         city: 'New York',
-        imageUrl: 'https://via.placeholder.com/400',
+        imageUrl: 'https://randomuser.me/api/portraits/women/67.jpg',
         tags: ['GFE', 'Dinner'],
       });
 

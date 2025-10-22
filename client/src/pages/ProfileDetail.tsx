@@ -788,7 +788,8 @@ export default function ProfileDetail() {
                 )}
               </div>
 
-              {(profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
+              {/* Contact Information - Login Required */}
+              {isAuthenticated && (profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
                 <Card>
                   <CardContent className="p-6 space-y-4">
                     <h3 className="font-semibold text-lg">Contact</h3>
@@ -856,6 +857,26 @@ export default function ProfileDetail() {
                         </>
                       )}
                     </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {/* Login Prompt for Contact - Non-authenticated users */}
+              {!isAuthenticated && (profile.phoneNumber || (profile.socialMedia && typeof profile.socialMedia === 'object' && Object.keys(profile.socialMedia).length > 0)) && (
+                <Card className="border-primary/20">
+                  <CardContent className="p-6 text-center space-y-3">
+                    <Lock className="w-8 h-8 mx-auto text-muted-foreground" />
+                    <h3 className="font-semibold">Contact Information Hidden</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Please log in to view contact details
+                    </p>
+                    <Button 
+                      onClick={() => window.location.href = "/api/login"}
+                      className="gap-2"
+                      data-testid="button-login-contact"
+                    >
+                      Login to View Contact
+                    </Button>
                   </CardContent>
                 </Card>
               )}
