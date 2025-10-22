@@ -88,28 +88,29 @@ export default function ProfileDashboard() {
 
         {/* Profile Info Section */}
         <div className="px-4 md:px-6">
-          <div className="flex flex-col md:flex-row items-start md:items-end gap-4 -mt-16 md:-mt-20 pb-4 border-b">
-            {/* Profile Picture */}
-            <div className="relative">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[3px]">
-                <div className="w-full h-full rounded-full bg-background p-[3px]">
-                  <Avatar className="w-full h-full">
-                    <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'Profile'} />
-                    <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-3xl">
-                      {user.firstName?.[0]}{user.lastName?.[0]}
-                    </AvatarFallback>
-                  </Avatar>
+          <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 -mt-16 md:-mt-20 pb-4 border-b">
+            <div className="flex flex-col md:flex-row items-start md:items-end gap-4 flex-1">
+              {/* Profile Picture */}
+              <div className="relative">
+                <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[3px]">
+                  <div className="w-full h-full rounded-full bg-background p-[3px]">
+                    <Avatar className="w-full h-full">
+                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'Profile'} />
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-3xl">
+                        {user.firstName?.[0]}{user.lastName?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-background border-2 border-background shadow-lg"
+                  data-testid="button-edit-avatar"
+                >
+                  <Camera className="w-4 h-4" />
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-background border-2 border-background shadow-lg"
-                data-testid="button-edit-avatar"
-              >
-                <Camera className="w-4 h-4" />
-              </Button>
-            </div>
 
             {/* Name and Stats */}
             <div className="flex-1 pb-4 md:pb-0">
@@ -196,19 +197,20 @@ export default function ProfileDashboard() {
                 )}
               </div>
             </div>
+            </div>
 
             {/* Analytics Button - Creator Only */}
-            {user.userType === 'creator' ? (
+            {user.userType === 'creator' && (
               <Button
                 variant="outline"
                 onClick={() => window.location.href = '/creator/dashboard'}
-                className="md:mb-4"
+                className="self-end md:mb-4"
                 data-testid="button-analytics"
               >
                 <BarChart3 className="w-4 h-4 mr-2" />
                 Analytics
               </Button>
-            ) : null}
+            )}
           </div>
 
           {/* Tabs */}
