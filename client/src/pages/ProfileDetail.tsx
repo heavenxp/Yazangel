@@ -1103,177 +1103,141 @@ export default function ProfileDetail() {
 
 
 
-        {/* Lightbox Modal - Fanvue/Fansly Style */}
+        {/* Lightbox Modal - Clean Instagram/Fanvue Style */}
         {lightboxIndex !== null && currentPhoto && (
           <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-            <DialogContent className="max-w-6xl w-full h-[90vh] p-0 bg-background overflow-hidden">
+            <DialogContent className="max-w-4xl w-full h-[95vh] p-0 bg-black overflow-hidden">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
-              <div className="flex h-full">
-                {/* Left side - Image */}
-                <div className="relative flex-1 bg-black flex items-center justify-center">
-                  {/* Close button */}
+              
+              {/* Header - Profile Info */}
+              <div className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="w-11 h-11 border-2 border-white/20">
+                      <AvatarImage src={profile.imageUrl} alt={profile.name} />
+                      <AvatarFallback className="bg-primary/20 text-white">
+                        {profile.name[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold text-white text-base">{profile.name}</p>
+                      <p className="text-sm text-white/70">@{profile.name.toLowerCase().replace(/\s+/g, '')}</p>
+                    </div>
+                  </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
+                    className="text-white hover:bg-white/20"
                     onClick={() => setLightboxIndex(null)}
                     data-testid="button-close-lightbox"
                   >
                     <X className="w-6 h-6" />
                   </Button>
-
-                  {/* Previous arrow */}
-                  {lightboxIndex > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12"
-                      onClick={() => setLightboxIndex(lightboxIndex - 1)}
-                      data-testid="button-prev-image"
-                    >
-                      <ChevronLeft className="w-8 h-8" />
-                    </Button>
-                  )}
-
-                  {/* Next arrow */}
-                  {lightboxIndex < profilePhotos.length - 1 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12"
-                      onClick={() => setLightboxIndex(lightboxIndex + 1)}
-                      data-testid="button-next-image"
-                    >
-                      <ChevronRight className="w-8 h-8" />
-                    </Button>
-                  )}
-
-                  {/* Image */}
-                  <img
-                    src={currentPhoto.url}
-                    alt={`${profile.name} ${lightboxIndex + 1}`}
-                    className="max-w-full max-h-full object-contain"
-                    data-testid="img-lightbox"
-                  />
-
-                  {/* Image counter and Like button */}
-                  <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between z-40">
-                    <div className="bg-black/70 text-white px-4 py-2 rounded-full text-sm">
-                      {lightboxIndex + 1} / {profilePhotos.length}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`bg-black/70 hover:bg-black/80 text-white w-12 h-12 rounded-full ${
-                        isPhotoLiked ? 'text-pink-500' : ''
-                      }`}
-                      onClick={handlePhotoLike}
-                      disabled={!isAuthenticated}
-                      data-testid="button-like-photo"
-                    >
-                      <Heart className={`w-6 h-6 ${isPhotoLiked ? 'fill-current' : ''}`} />
-                    </Button>
-                  </div>
                 </div>
+              </div>
 
-                {/* Right side - Comments */}
-                <div className="w-96 flex flex-col bg-card border-l">
-                  {/* Header */}
-                  <div className="p-4 border-b">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                        <AvatarFallback>{profile.name[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <p className="font-semibold text-sm">{profile.name}</p>
-                        <p className="text-xs text-muted-foreground">@{profile.name.toLowerCase().replace(/\s+/g, '')}</p>
-                      </div>
-                    </div>
-                  </div>
+              {/* Main Image Container */}
+              <div className="relative w-full h-full flex items-center justify-center">
+                {/* Navigation Arrows */}
+                {lightboxIndex > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
+                    onClick={() => setLightboxIndex(lightboxIndex - 1)}
+                    data-testid="button-prev-image"
+                  >
+                    <ChevronLeft className="w-8 h-8" />
+                  </Button>
+                )}
 
-                  {/* Likes count */}
-                  <div className="px-4 py-3 border-b">
-                    <div className="flex items-center gap-2">
-                      <Heart className={`w-5 h-5 ${currentPhoto.likeCount > 0 ? 'text-pink-500' : 'text-muted-foreground'}`} />
-                      <span className="text-sm font-medium">
-                        {currentPhoto.likeCount} {currentPhoto.likeCount === 1 ? 'like' : 'likes'}
-                      </span>
-                    </div>
-                  </div>
+                {lightboxIndex < profilePhotos.length - 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
+                    onClick={() => setLightboxIndex(lightboxIndex + 1)}
+                    data-testid="button-next-image"
+                  >
+                    <ChevronRight className="w-8 h-8" />
+                  </Button>
+                )}
 
-                  {/* Comments list */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                    {photoCommentsData.length === 0 ? (
-                      <div className="text-center text-muted-foreground text-sm py-8">
-                        <MessageSquare className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                        <p>No comments yet</p>
-                        <p className="text-xs mt-1">Be the first to comment!</p>
-                      </div>
-                    ) : (
-                      photoCommentsData.map((comment: any) => (
-                        <div key={comment.id} className="flex gap-3">
-                          <Avatar className="w-8 h-8 flex-shrink-0">
-                            <AvatarFallback className="text-xs">
-                              {comment.user?.username?.[0]?.toUpperCase() || '?'}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="bg-muted rounded-lg p-3">
-                              <p className="font-semibold text-xs mb-1">
-                                @{comment.user?.username || 'Unknown'}
-                              </p>
-                              <p className="text-sm break-words">{comment.content}</p>
+                {/* Image */}
+                <img
+                  src={currentPhoto.url}
+                  alt={`${profile.name} ${lightboxIndex + 1}`}
+                  className={`max-w-full max-h-full object-contain ${shouldBlurPhotos() ? 'blur-2xl' : ''}`}
+                  data-testid="img-lightbox"
+                />
+
+                {/* Unlock Overlay - Only show if blurred */}
+                {shouldBlurPhotos() && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Card className="w-96 bg-card/95 backdrop-blur-xl border-2 border-primary/20 shadow-2xl">
+                      <CardContent className="p-8 text-center space-y-6">
+                        <div className="flex justify-center">
+                          <div className="relative">
+                            <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
+                              <AvatarImage src={profile.imageUrl} alt={profile.name} />
+                              <AvatarFallback className="text-2xl bg-primary/20">
+                                {profile.name[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-background border-2 border-primary flex items-center justify-center">
+                              <Lock className="w-5 h-5 text-primary" />
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1 ml-3">
-                              {new Date(comment.createdAt).toLocaleDateString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </p>
                           </div>
                         </div>
-                      ))
-                    )}
-                  </div>
+                        
+                        <div className="space-y-2">
+                          <h3 className="text-xl font-bold">Unlock to view</h3>
+                          <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                            <Image className="w-4 h-4" />
+                            <span className="text-sm">{profilePhotos.length} {profilePhotos.length === 1 ? 'Image' : 'Images'}</span>
+                          </div>
+                        </div>
 
-                  {/* Comment input */}
-                  <div className="p-4 border-t">
-                    {isAuthenticated ? (
-                      <div className="flex gap-2">
-                        <Textarea
-                          value={photoComment}
-                          onChange={(e) => setPhotoComment(e.target.value)}
-                          placeholder="Add a comment..."
-                          className="resize-none h-10 min-h-[40px]"
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              handlePhotoComment();
-                            }
-                          }}
-                          data-testid="input-photo-comment"
-                        />
-                        <Button
-                          onClick={handlePhotoComment}
-                          disabled={!photoComment.trim() || photoCommentMutation.isPending}
-                          size="icon"
-                          data-testid="button-post-photo-comment"
-                        >
-                          <MessageSquare className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="text-center text-sm text-muted-foreground py-2">
-                        <a href="/api/login" className="text-primary hover:underline">
-                          Log in
-                        </a>{' '}
-                        to comment
-                      </div>
-                    )}
+                        {profile.blurLockType === 'price' && profile.unlockPrice && (
+                          <Button 
+                            className="w-full" 
+                            size="lg"
+                            onClick={() => unlockMutation.mutate()}
+                            disabled={unlockMutation.isPending}
+                            data-testid="button-unlock-photos"
+                          >
+                            Unlock for ${profile.unlockPrice}
+                          </Button>
+                        )}
+                        
+                        {profile.blurLockType === 'everyone' && (
+                          <p className="text-sm text-muted-foreground">
+                            Contact {profile.name} to unlock photos
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
                   </div>
+                )}
+              </div>
+
+              {/* Bottom - Image Counter & CTA */}
+              <div className="absolute bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/80 to-transparent p-6">
+                <div className="flex items-center justify-between">
+                  <div className="bg-black/70 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
+                    {lightboxIndex + 1} / {profilePhotos.length}
+                  </div>
+                  
+                  {!shouldBlurPhotos() && profile.phoneNumber && (
+                    <Button 
+                      className="bg-gradient-to-r from-primary to-pink-500 hover:opacity-90 shadow-lg"
+                      onClick={() => window.open(`tel:${profile.phoneNumber}`, '_self')}
+                      data-testid="button-contact-cta"
+                    >
+                      <Phone className="w-4 h-4 mr-2" />
+                      Contact {profile.name}
+                    </Button>
+                  )}
                 </div>
               </div>
             </DialogContent>
