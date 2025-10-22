@@ -19,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight, LayoutGrid, Grid2x2, SquareIcon, Gift } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight, LayoutGrid, Grid2x2, SquareIcon, Gift, BarChart3 } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import useEmblaCarousel from "embla-carousel-react";
@@ -73,9 +73,10 @@ export default function ProfileDetail() {
 
   const { data: favoriteData } = useQuery<{ isFavorite: boolean }>({
     queryKey: [`/api/favorites/check/${id}`],
-    enabled: isAuthenticated,
+    enabled: !!isAuthenticated && !!id,
   });
 
+  // Fetch favorites count for creator profiles
   const { data: favoritesCountData } = useQuery<{ count: number }>({
     queryKey: [`/api/profiles/${id}/favorites-count`],
   });
@@ -458,10 +459,10 @@ export default function ProfileDetail() {
           </div>
         </div>
 
-        {/* Tabs: Album & Reviews */}
+        {/* Tabs: Album, Reviews, Favorites, Analytics (for creators) */}
         <Tabs defaultValue="pictures" className="w-full">
           <div className="flex items-center justify-between mb-6 gap-3">
-            <TabsList className="flex-1 grid grid-cols-2">
+            <TabsList className={`flex-1 grid ${profile.ownerUserId ? 'grid-cols-4' : 'grid-cols-2'}`}>
               <TabsTrigger value="pictures" className="gap-2" data-testid="tab-pictures">
                 <Image className="w-4 h-4" />
                 Album
@@ -470,6 +471,18 @@ export default function ProfileDetail() {
                 <Star className="w-4 h-4" />
                 Reviews
               </TabsTrigger>
+              {profile.ownerUserId && (
+                <>
+                  <TabsTrigger value="favorites" className="gap-2" data-testid="tab-favorites">
+                    <Heart className="w-4 h-4" />
+                    Favorites
+                  </TabsTrigger>
+                  <TabsTrigger value="analytics" className="gap-2" data-testid="tab-analytics">
+                    <BarChart3 className="w-4 h-4" />
+                    Analytics
+                  </TabsTrigger>
+                </>
+              )}
             </TabsList>
             
             {/* Image Layout Filter - Dropdown */}
@@ -974,6 +987,63 @@ export default function ProfileDetail() {
               )}
             </div>
           </TabsContent>
+
+          {/* Favorites Tab - Only for creator profiles */}
+          {profile.ownerUserId && (
+            <TabsContent value="favorites" className="mt-0">
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-pink-500/10 mb-4">
+                    <Heart className="w-10 h-10 text-pink-500" />
+                  </div>
+                  <p className="text-5xl font-bold mb-2" data-testid="text-favorites-count">
+                    {favoritesCount?.count || 0}
+                  </p>
+                  <p className="text-muted-foreground">Users favorited this profile</p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+
+          {/* Analytics Tab - Only for creator profiles */}
+          {profile.ownerUserId && (
+            <TabsContent value="analytics" className="mt-0">
+              <div className="space-y-4">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-lg mb-4">Profile Performance</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Total Views</p>
+                        <p className="text-3xl font-bold" data-testid="text-analytics-views">
+                          {profile.viewCount || 0}
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Favorites</p>
+                        <p className="text-3xl font-bold" data-testid="text-analytics-favorites">
+                          {favoritesCount?.count || 0}
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Reviews</p>
+                        <p className="text-3xl font-bold" data-testid="text-analytics-reviews">
+                          {profile.reviewCount || 0}
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Rating</p>
+                        <p className="text-3xl font-bold flex items-center gap-1" data-testid="text-analytics-rating">
+                          {profile.rating?.toFixed(1) || '0.0'}
+                          <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          )}
         </Tabs>
 
 
