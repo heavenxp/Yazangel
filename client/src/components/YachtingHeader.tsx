@@ -95,7 +95,7 @@ export default function YachtingHeader() {
               ) : (
                 <>
                   <Button 
-                    onClick={() => window.location.href = '/api/login'} 
+                    onClick={() => window.location.href = '/login'} 
                     size="sm" 
                     className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white border-0 hover:opacity-90"
                     data-testid="button-post-profile"
@@ -103,7 +103,7 @@ export default function YachtingHeader() {
                     <Plus className="w-4 h-4 md:mr-2" />
                     <span className="hidden md:inline">Post</span>
                   </Button>
-                  <Button onClick={() => window.location.href = '/api/login'} size="sm" variant="outline" data-testid="button-login">
+                  <Button onClick={() => window.location.href = '/login'} size="sm" variant="outline" data-testid="button-login">
                     <User className="w-4 h-4 md:mr-2" />
                     <span className="hidden md:inline">Login</span>
                   </Button>

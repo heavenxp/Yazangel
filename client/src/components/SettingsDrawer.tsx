@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Shield, User, Wallet, HelpCircle, FileText, LogOut, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,12 +6,29 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import MembershipBadge from "@/components/MembershipBadge";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
 import { useLocation } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsDrawer() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const { data: user } = useQuery<any>({ 
     queryKey: ['/api/auth/user'],
     staleTime: 5 * 60 * 1000,
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/logout", "POST", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Logged out",
+        description: "You have been successfully logged out.",
+      });
+      window.location.href = "/";
+    },
   });
 
   // Calculate membership level dynamically (for regular users based on spending ONLY)
@@ -168,11 +185,12 @@ export default function SettingsDrawer() {
         <Button
           variant="destructive"
           className="w-full"
-          onClick={() => window.location.href = '/api/logout'}
+          onClick={() => logoutMutation.mutate()}
+          disabled={logoutMutation.isPending}
           data-testid="button-logout"
         >
           <LogOut className="w-4 h-4 mr-2" />
-          Log Out
+          {logoutMutation.isPending ? "Logging out..." : "Log Out"}
         </Button>
       </div>
     </div>

@@ -108,7 +108,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Automatic content moderation for user bio
       try {
-        const settings = await storage.getModerationSettings();
+        const allSettings = await storage.getAllModerationSettings();
+        const settings = allSettings.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as any);
         if (settings?.monitorProfiles && bio) {
           const moderationResult = await moderateContent(bio);
           
@@ -119,7 +120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             const severity = getSeverityFromScore(moderationResult.highestScore || 0);
             
-            await storage.addToModerationQueue({
+            await storage.createModerationQueueItem({
               contentType: 'user_profile',
               contentId: userId,
               userId: userId,
@@ -239,7 +240,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Automatic content moderation for profile description
       try {
-        const settings = await storage.getModerationSettings();
+        const allSettings = await storage.getAllModerationSettings();
+        const settings = allSettings.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as any);
         if (settings?.monitorProfiles && req.body.description) {
           const moderationResult = await moderateContent(req.body.description);
           
@@ -250,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             const severity = getSeverityFromScore(moderationResult.highestScore || 0);
             
-            await storage.addToModerationQueue({
+            await storage.createModerationQueueItem({
               contentType: 'profile',
               contentId: profileId,
               userId: userId,
@@ -603,7 +605,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Automatic content moderation
       try {
-        const settings = await storage.getModerationSettings();
+        const allSettings = await storage.getAllModerationSettings();
+        const settings = allSettings.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as any);
         if (settings?.monitorPosts) {
           const moderationResult = await moderateContent(content);
           
@@ -616,7 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const severity = getSeverityFromScore(moderationResult.highestScore || 0);
             
             // Add to moderation queue
-            await storage.addToModerationQueue({
+            await storage.createModerationQueueItem({
               contentType: 'post',
               contentId: post.id,
               userId: userId,
