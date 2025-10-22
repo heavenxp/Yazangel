@@ -109,15 +109,10 @@ export default function Wallet() {
 
               {/* Next Tier Benefits */}
               <div className="pt-4 border-t">
-                <p className="text-sm font-medium mb-2">Unlock {nextTier.name} benefits:</p>
-                <ul className="space-y-1">
-                  {nextTier.benefits.slice(0, 3).map((benefit, index) => (
-                    <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
-                      <span className="text-primary mt-0.5">★</span>
-                      <span>{benefit}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-sm font-medium mb-2">Unlock:</p>
+                <p className="text-lg font-bold text-primary">
+                  {nextTier.benefits[0]}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -160,19 +155,11 @@ export default function Wallet() {
                         </p>
                       </div>
                     </div>
-                    <ul className="space-y-1 mt-3">
-                      {tier.benefits.slice(0, 2).map((benefit, index) => (
-                        <li key={index} className="text-xs text-muted-foreground flex items-start gap-1">
-                          <span className="text-primary mt-0.5">•</span>
-                          <span>{benefit}</span>
-                        </li>
-                      ))}
-                      {tier.benefits.length > 2 && (
-                        <li className="text-xs text-muted-foreground">
-                          +{tier.benefits.length - 2} more benefits
-                        </li>
-                      )}
-                    </ul>
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-primary">
+                        {tier.benefits[0]}
+                      </p>
+                    </div>
                   </div>
                 );
               })}

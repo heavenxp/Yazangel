@@ -14,6 +14,8 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     if (!showIcon) return null;
     
     switch (level) {
+      case 'legendary':
+        return <Crown className="w-3 h-3 mr-1" />;
       case 'exclusive':
         return <Sparkles className="w-3 h-3 mr-1" />;
       case 'diamond':

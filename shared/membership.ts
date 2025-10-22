@@ -1,6 +1,6 @@
 // Membership tier system for regular users based on gift spending
 
-export type MembershipLevel = 'new' | 'silver' | 'bronze' | 'gold' | 'platinum' | 'diamond' | 'exclusive';
+export type MembershipLevel = 'new' | 'silver' | 'bronze' | 'gold' | 'platinum' | 'diamond' | 'exclusive' | 'legendary';
 
 export interface MembershipTier {
   level: MembershipLevel;
@@ -21,9 +21,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-gray-400',
     gradient: 'from-black via-gray-900 to-black',
     benefits: [
-      'Browse all profiles',
-      'Send gifts to creators',
-      'Save favorites'
+      '0% gift discount'
     ]
   },
   silver: {
@@ -34,10 +32,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-slate-400',
     gradient: 'from-slate-300 via-gray-400 to-slate-500',
     benefits: [
-      'Priority support',
-      'Special profile badge',
-      'Exclusive gift options',
-      'Enhanced messaging'
+      '5% gift discount'
     ]
   },
   bronze: {
@@ -48,10 +43,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-amber-600',
     gradient: 'from-amber-700 via-orange-600 to-amber-800',
     benefits: [
-      'All Silver benefits',
-      'Priority in creator feeds',
-      'Custom profile themes',
-      'Advanced search filters'
+      '10% gift discount'
     ]
   },
   gold: {
@@ -62,10 +54,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-yellow-500',
     gradient: 'from-yellow-500 via-amber-400 to-yellow-600',
     benefits: [
-      'All Bronze benefits',
-      'VIP badge on profile',
-      'Exclusive creator access',
-      'Premium gift animations'
+      '15% gift discount'
     ]
   },
   platinum: {
@@ -76,11 +65,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-cyan-400',
     gradient: 'from-cyan-400 via-blue-500 to-indigo-600',
     benefits: [
-      'All Gold benefits',
-      'VIP support (24/7)',
-      'Early feature access',
-      'Concierge service',
-      'Special gift discounts'
+      '20% gift discount'
     ]
   },
   diamond: {
@@ -91,11 +76,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-purple-400',
     gradient: 'from-purple-500 via-fuchsia-500 to-pink-600',
     benefits: [
-      'All Platinum benefits',
-      'Personal account manager',
-      'Exclusive events access',
-      'Premium partner status',
-      'Custom gift options'
+      '25% gift discount'
     ]
   },
   exclusive: {
@@ -106,19 +87,25 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-pink-500',
     gradient: 'from-rose-500 via-red-500 to-orange-600',
     benefits: [
-      'All Diamond benefits',
-      'Lifetime VIP status',
-      'Elite networking events',
-      'Dedicated concierge team',
-      'Platform perks & rewards',
-      'Custom feature requests'
+      '30% gift discount'
+    ]
+  },
+  legendary: {
+    level: 'legendary',
+    name: 'Legendary',
+    minSpent: 1000000, // $10000 spent on gifts
+    minDays: 0,
+    color: 'text-amber-500',
+    gradient: 'from-amber-500 via-yellow-300 to-amber-600',
+    benefits: [
+      '40% gift discount'
     ]
   }
 };
 
 // Calculate membership level based on total spent on gifts ONLY (regular users only)
 export function calculateMembershipLevel(totalSpentCents: number): MembershipLevel {
-  const levels: MembershipLevel[] = ['exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
+  const levels: MembershipLevel[] = ['legendary', 'exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
   
   for (const level of levels) {
     const tier = MEMBERSHIP_TIERS[level];
