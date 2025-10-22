@@ -31,12 +31,11 @@ export default function Wallet() {
   }
 
   const totalSpent = user.totalSpent || 0;
-  const accountAgeDays = Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  const membershipLevel = calculateMembershipLevel(totalSpent, accountAgeDays);
+  const membershipLevel = calculateMembershipLevel(totalSpent);
   
   const currentTier = MEMBERSHIP_TIERS[membershipLevel];
   const nextTier = getNextTier(membershipLevel);
-  const progress = getProgressToNextLevel(totalSpent, accountAgeDays, membershipLevel);
+  const progress = getProgressToNextLevel(totalSpent, membershipLevel);
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -150,7 +149,7 @@ export default function Wallet() {
               {(Object.keys(MEMBERSHIP_TIERS) as MembershipLevel[]).map((level) => {
                 const tier = MEMBERSHIP_TIERS[level];
                 const isCurrentLevel = level === membershipLevel;
-                const isLocked = totalSpent < tier.minSpent || accountAgeDays < tier.minDays;
+                const isLocked = totalSpent < tier.minSpent;
 
                 return (
                   <div 
@@ -168,9 +167,9 @@ export default function Wallet() {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground">Requirements</p>
+                        <p className="text-xs text-muted-foreground">Requirement</p>
                         <p className="text-sm font-medium">
-                          {formatCurrency(tier.minSpent)} • {tier.minDays}d
+                          {formatCurrency(tier.minSpent)}
                         </p>
                       </div>
                     </div>

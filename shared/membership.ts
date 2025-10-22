@@ -116,13 +116,13 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
   }
 };
 
-// Calculate membership level based on total spent on gifts (regular users only)
-export function calculateMembershipLevel(totalSpentCents: number, accountAgeDays: number): MembershipLevel {
+// Calculate membership level based on total spent on gifts ONLY (regular users only)
+export function calculateMembershipLevel(totalSpentCents: number): MembershipLevel {
   const levels: MembershipLevel[] = ['exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
   
   for (const level of levels) {
     const tier = MEMBERSHIP_TIERS[level];
-    if (totalSpentCents >= tier.minSpent && accountAgeDays >= tier.minDays) {
+    if (totalSpentCents >= tier.minSpent) {
       return level;
     }
   }
@@ -141,35 +141,25 @@ export function getNextTier(currentLevel: MembershipLevel): MembershipTier | nul
   return MEMBERSHIP_TIERS[levels[currentIndex + 1]];
 }
 
-export function getProgressToNextLevel(totalSpentCents: number, accountAgeDays: number, currentLevel: MembershipLevel): {
+export function getProgressToNextLevel(totalSpentCents: number, currentLevel: MembershipLevel): {
   spentProgress: number; // 0-100
-  daysProgress: number; // 0-100
   spentNeeded: number; // in cents
-  daysNeeded: number;
 } {
   const nextTier = getNextTier(currentLevel);
   
   if (!nextTier) {
     return {
       spentProgress: 100,
-      daysProgress: 100,
-      spentNeeded: 0,
-      daysNeeded: 0
+      spentNeeded: 0
     };
   }
   
-  const currentTier = MEMBERSHIP_TIERS[currentLevel];
   const spentNeeded = nextTier.minSpent - totalSpentCents;
-  const daysNeeded = nextTier.minDays - accountAgeDays;
-  
   const spentProgress = Math.min(100, (totalSpentCents / nextTier.minSpent) * 100);
-  const daysProgress = Math.min(100, (accountAgeDays / nextTier.minDays) * 100);
   
   return {
     spentProgress,
-    daysProgress,
-    spentNeeded: Math.max(0, spentNeeded),
-    daysNeeded: Math.max(0, daysNeeded)
+    spentNeeded: Math.max(0, spentNeeded)
   };
 }
 

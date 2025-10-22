@@ -15,9 +15,8 @@ import { Badge } from "@/components/ui/badge";
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
   
-  // Calculate membership level dynamically (for regular users based on spending)
-  const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
-  const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays) : 'new' as MembershipLevel;
+  // Calculate membership level dynamically (for regular users based on spending ONLY)
+  const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0) : 'new' as MembershipLevel;
 
   const { data: favorites = [], isLoading: favoritesLoading } = useQuery<Profile[]>({
     queryKey: ['/api/favorites'],
