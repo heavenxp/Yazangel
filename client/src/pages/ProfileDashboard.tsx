@@ -197,16 +197,18 @@ export default function ProfileDashboard() {
               </div>
             </div>
 
-            {/* Edit Profile Button */}
-            <Button
-              variant="outline"
-              onClick={() => window.location.href = '/account'}
-              className="md:mb-4"
-              data-testid="button-edit-profile"
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Edit Profile
-            </Button>
+            {/* Analytics Button - Creator Only */}
+            {user.userType === 'creator' ? (
+              <Button
+                variant="outline"
+                onClick={() => window.location.href = '/creator/dashboard'}
+                className="md:mb-4"
+                data-testid="button-analytics"
+              >
+                <BarChart3 className="w-4 h-4 mr-2" />
+                Analytics
+              </Button>
+            ) : null}
           </div>
 
           {/* Tabs */}
