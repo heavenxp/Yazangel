@@ -40,7 +40,8 @@ export const users = pgTable("users", {
   userType: varchar("user_type", { length: 20 }).notNull().default('regular'), // 'regular' or 'creator'
   creatorProfileId: varchar("creator_profile_id"), // Links to profiles table if user is a creator
   totalSpent: integer("total_spent").default(0).notNull(), // Total money spent on platform (in cents)
-  membershipLevel: varchar("membership_level", { length: 20 }).notNull().default('new'), // 'new', 'bronze', 'silver', 'gold', 'platinum', 'diamond'
+  patronCount: integer("patron_count").default(0).notNull(), // Number of active patrons (for creators)
+  membershipLevel: varchar("membership_level", { length: 20 }).notNull().default('new'), // 'new', 'silver', 'bronze', 'gold', 'platinum', 'diamond', 'exclusive'
   isVerified: boolean("is_verified").default(false).notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
