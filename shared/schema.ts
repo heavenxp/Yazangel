@@ -169,6 +169,29 @@ export const gifts = pgTable("gifts", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Creator applications table - Track applications to become a creator
+export const creatorApplications = pgTable("creator_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  why: text("why").notNull(), // Why they want to join
+  location: varchar("location", { length: 255 }).notNull(),
+  country: varchar("country", { length: 100 }).notNull(),
+  city: varchar("city", { length: 255 }).notNull(),
+  bio: text("bio").notNull(),
+  age: integer("age").notNull(),
+  services: text("services").array().default(sql`ARRAY[]::text[]`).notNull(), // Tags for services offered
+  socialMedia: jsonb("social_media").default(sql`'{}'::jsonb`).notNull(), // { instagram: "url", twitter: "url" }
+  documentUrl: text("document_url"), // Optional ID verification
+  selfieUrl: text("selfie_url"), // Optional selfie verification
+  phoneNumber: varchar("phone_number", { length: 50 }),
+  status: varchar("status", { length: 50 }).notNull().default('pending'), // 'pending', 'approved', 'rejected'
+  rejectionReason: text("rejection_reason"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
@@ -272,4 +295,23 @@ export type InsertGift = typeof gifts.$inferInsert;
 export const insertGiftSchema = createInsertSchema(gifts).omit({
   id: true,
   createdAt: true,
+});
+
+export type CreatorApplication = typeof creatorApplications.$inferSelect;
+export type InsertCreatorApplication = typeof creatorApplications.$inferInsert;
+export const insertCreatorApplicationSchema = createInsertSchema(creatorApplications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  status: true,
+  rejectionReason: true,
+  reviewedBy: true,
+  reviewedAt: true,
+}).extend({
+  why: z.string().min(20, "Please explain in at least 20 characters"),
+  bio: z.string().min(50, "Bio must be at least 50 characters"),
+  age: z.number().min(18, "Must be 18 or older"),
+  phoneNumber: z.string().optional(),
+  documentUrl: z.string().optional(),
+  selfieUrl: z.string().optional(),
 });

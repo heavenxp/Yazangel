@@ -9,6 +9,7 @@ import {
   posts,
   profileUnlocks,
   gifts,
+  creatorApplications,
   type User,
   type UpsertUser,
   type Profile,
@@ -22,6 +23,8 @@ import {
   type InsertPost,
   type Gift,
   type InsertGift,
+  type CreatorApplication,
+  type InsertCreatorApplication,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -79,6 +82,12 @@ export interface IStorage {
   sendGift(gift: InsertGift): Promise<Gift>;
   getUserGiftsSent(userId: string): Promise<Gift[]>;
   getUserGiftsReceived(userId: string): Promise<Gift[]>;
+  
+  // Creator application operations
+  createCreatorApplication(application: InsertCreatorApplication): Promise<CreatorApplication>;
+  getUserCreatorApplication(userId: string): Promise<CreatorApplication | undefined>;
+  getAllCreatorApplications(): Promise<(CreatorApplication & { user?: User })[]>;
+  updateCreatorApplication(id: string, data: Partial<CreatorApplication>): Promise<CreatorApplication | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -432,6 +441,44 @@ export class DatabaseStorage implements IStorage {
       .from(gifts)
       .where(eq(gifts.toUserId, userId))
       .orderBy(desc(gifts.createdAt));
+  }
+
+  // Creator application operations
+  async createCreatorApplication(applicationData: InsertCreatorApplication): Promise<CreatorApplication> {
+    const [application] = await db.insert(creatorApplications).values(applicationData).returning();
+    return application;
+  }
+
+  async getUserCreatorApplication(userId: string): Promise<CreatorApplication | undefined> {
+    const [application] = await db
+      .select()
+      .from(creatorApplications)
+      .where(eq(creatorApplications.userId, userId))
+      .orderBy(desc(creatorApplications.createdAt))
+      .limit(1);
+    return application;
+  }
+
+  async getAllCreatorApplications(): Promise<(CreatorApplication & { user?: User })[]> {
+    const results = await db
+      .select()
+      .from(creatorApplications)
+      .leftJoin(users, eq(creatorApplications.userId, users.id))
+      .orderBy(desc(creatorApplications.createdAt));
+
+    return results.map(row => ({
+      ...row.creator_applications,
+      user: row.users || undefined,
+    }));
+  }
+
+  async updateCreatorApplication(id: string, data: Partial<CreatorApplication>): Promise<CreatorApplication | undefined> {
+    const [application] = await db
+      .update(creatorApplications)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(creatorApplications.id, id))
+      .returning();
+    return application;
   }
 }
 

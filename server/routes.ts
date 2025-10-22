@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin, isVerified } from "./replitAuth";
-import { insertReviewSchema, insertVerificationRequestSchema } from "@shared/schema";
+import { insertReviewSchema, insertVerificationRequestSchema, insertCreatorApplicationSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -433,6 +433,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating blur lock:", error);
       res.status(500).json({ message: "Failed to update blur lock settings" });
+    }
+  });
+
+  // Creator application routes
+  app.post('/api/creator/apply', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user already has an application
+      const existingApplication = await storage.getUserCreatorApplication(userId);
+      if (existingApplication && existingApplication.status === 'pending') {
+        return res.status(400).json({ message: "You already have a pending application" });
+      }
+
+      // Validate application data
+      const validationResult = insertCreatorApplicationSchema.safeParse({
+        ...req.body,
+        userId,
+      });
+
+      if (!validationResult.success) {
+        return res.status(400).json({
+          message: "Invalid application data",
+          errors: validationResult.error.errors,
+        });
+      }
+
+      const application = await storage.createCreatorApplication(validationResult.data);
+      res.status(201).json(application);
+    } catch (error) {
+      console.error("Error creating creator application:", error);
+      res.status(500).json({ message: "Failed to submit application" });
+    }
+  });
+
+  app.get('/api/creator/application', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const application = await storage.getUserCreatorApplication(userId);
+      res.json(application);
+    } catch (error) {
+      console.error("Error fetching application:", error);
+      res.status(500).json({ message: "Failed to fetch application" });
+    }
+  });
+
+  app.get('/api/admin/creator-applications', isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const applications = await storage.getAllCreatorApplications();
+      res.json(applications);
+    } catch (error) {
+      console.error("Error fetching applications:", error);
+      res.status(500).json({ message: "Failed to fetch applications" });
+    }
+  });
+
+  app.patch('/api/admin/creator-applications/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { status, rejectionReason } = req.body;
+      const reviewerId = req.user.claims.sub;
+
+      if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      // Update application status
+      const application = await storage.updateCreatorApplication(id, {
+        status,
+        rejectionReason: status === 'rejected' ? rejectionReason : null,
+        reviewedBy: reviewerId,
+        reviewedAt: new Date(),
+      });
+
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      // If approved, convert user to creator and create profile
+      if (status === 'approved') {
+        await storage.updateUser(application.userId, {
+          userType: 'creator',
+        });
+
+        // Create creator profile
+        const profile = await storage.createProfile({
+          ownerUserId: application.userId,
+          name: `${application.bio.substring(0, 50)}`, // Use first part of bio as temporary name
+          age: application.age,
+          description: application.bio,
+          location: application.location,
+          country: application.country,
+          city: application.city,
+          imageUrl: application.selfieUrl || 'https://via.placeholder.com/400',
+          tags: application.services,
+          phoneNumber: application.phoneNumber,
+          socialMedia: application.socialMedia,
+        });
+
+        // Link profile to user
+        await storage.updateUser(application.userId, {
+          creatorProfileId: profile.id,
+        });
+      }
+
+      res.json(application);
+    } catch (error) {
+      console.error("Error updating application:", error);
+      res.status(500).json({ message: "Failed to update application" });
     }
   });
 
