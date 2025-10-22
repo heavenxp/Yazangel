@@ -1106,7 +1106,7 @@ export default function ProfileDetail() {
         {/* Lightbox Modal - Clean Instagram/Fanvue Style */}
         {lightboxIndex !== null && currentPhoto && (
           <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-            <DialogContent className="max-w-4xl w-full h-[95vh] p-0 bg-black overflow-hidden">
+            <DialogContent className="max-w-4xl w-full h-[95vh] p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
               <DialogDescription className="sr-only">View profile photos</DialogDescription>
               
@@ -1250,6 +1250,7 @@ export default function ProfileDetail() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Share Profile</DialogTitle>
+              <DialogDescription>Copy the link below to share this profile</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
