@@ -15,9 +15,9 @@ import { Badge } from "@/components/ui/badge";
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
   
-  // Calculate membership level dynamically
+  // Calculate membership level dynamically (for creators only)
   const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
-  const membershipLevel = user ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays, user.patronCount || 0) : 'new' as MembershipLevel;
+  const membershipLevel = user && user.userType === 'creator' ? calculateMembershipLevel(user.totalGiftsReceived || 0, accountAgeDays) : 'new' as MembershipLevel;
 
   const { data: favorites = [], isLoading: favoritesLoading } = useQuery<Profile[]>({
     queryKey: ['/api/favorites'],
@@ -101,14 +101,7 @@ export default function ProfileDashboard() {
                   {user.firstName} {user.lastName}
                 </h1>
                 <div className="flex gap-2">
-                  {user.userType === 'creator' ? (
-                    <Badge 
-                      className="bg-gradient-to-r from-primary to-pink-500 text-white"
-                      data-testid="badge-user-type"
-                    >
-                      Creator
-                    </Badge>
-                  ) : (
+                  {user.userType === 'creator' && (
                     <MembershipBadge level={membershipLevel} />
                   )}
                 </div>
