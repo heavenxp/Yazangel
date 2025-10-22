@@ -36,22 +36,22 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   const getGradientClass = () => {
     switch (level) {
       case 'legendary':
-        return 'from-yellow-400 via-amber-300 to-yellow-500';
+        return 'from-indigo-500 via-purple-500 to-pink-500';
       case 'exclusive':
-        return 'from-pink-500 via-rose-400 to-red-500';
+        return 'from-red-600 via-rose-500 to-pink-600';
       case 'diamond':
-        return 'from-violet-600 via-purple-500 to-fuchsia-600';
+        return 'from-cyan-400 via-blue-300 to-purple-400';
       case 'platinum':
-        return 'from-sky-400 via-cyan-300 to-blue-500';
+        return 'from-slate-400 via-zinc-300 to-slate-500';
       case 'gold':
-        return 'from-yellow-600 via-yellow-500 to-amber-500';
+        return 'from-amber-500 via-yellow-400 to-orange-500';
       case 'bronze':
-        return 'from-orange-700 via-orange-500 to-amber-700';
+        return 'from-orange-600 via-amber-600 to-yellow-700';
       case 'silver':
-        return 'from-gray-400 via-slate-300 to-gray-500';
+        return 'from-gray-300 via-slate-200 to-gray-400';
       case 'new':
       default:
-        return 'from-gray-800 via-gray-900 to-black';
+        return 'from-gray-900 via-black to-gray-900';
     }
   };
   
