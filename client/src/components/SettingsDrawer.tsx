@@ -12,9 +12,9 @@ export default function SettingsDrawer() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Calculate membership level dynamically (for creators only)
+  // Calculate membership level dynamically (for regular users based on spending)
   const accountAgeDays = user ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)) : 0;
-  const membershipLevel = user && user.userType === 'creator' ? calculateMembershipLevel(user.totalGiftsReceived || 0, accountAgeDays) : 'new' as MembershipLevel;
+  const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0, accountAgeDays) : 'new' as MembershipLevel;
 
   if (!user) {
     return (

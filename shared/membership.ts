@@ -1,11 +1,11 @@
-// Membership tier system with gifting (creators only)
+// Membership tier system for regular users based on gift spending
 
 export type MembershipLevel = 'new' | 'silver' | 'bronze' | 'gold' | 'platinum' | 'diamond' | 'exclusive';
 
 export interface MembershipTier {
   level: MembershipLevel;
   name: string;
-  minGiftsReceived: number; // Total gifts received in cents
+  minSpent: number; // Total spent on gifts in cents
   minDays: number; // Account age in days
   color: string; // Tailwind color class
   gradient: string; // Gradient for badge
@@ -15,78 +15,78 @@ export interface MembershipTier {
 export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
   new: {
     level: 'new',
-    name: 'New Creator',
-    minGiftsReceived: 0,
+    name: 'New Member',
+    minSpent: 0,
     minDays: 0,
     color: 'text-gray-400',
     gradient: 'from-gray-400 to-gray-500',
     benefits: [
-      'Create your profile',
-      'Receive gifts from fans',
-      'Basic creator dashboard'
+      'Browse all profiles',
+      'Send gifts to creators',
+      'Save favorites'
     ]
   },
   silver: {
     level: 'silver',
     name: 'Silver',
-    minGiftsReceived: 5000, // $50 in gifts
+    minSpent: 5000, // $50 spent on gifts
     minDays: 7,
     color: 'text-slate-400',
     gradient: 'from-slate-300 to-slate-500',
     benefits: [
       'Priority support',
-      'Featured in category',
-      'Verified creator badge',
-      'Custom profile themes'
+      'Special profile badge',
+      'Exclusive gift options',
+      'Enhanced messaging'
     ]
   },
   bronze: {
     level: 'bronze',
     name: 'Bronze',
-    minGiftsReceived: 15000, // $150 in gifts
+    minSpent: 15000, // $150 spent on gifts
     minDays: 14,
     color: 'text-amber-600',
     gradient: 'from-amber-600 to-amber-700',
     benefits: [
       'All Silver benefits',
-      'Advanced analytics',
-      'Priority in search results',
-      'Exclusive creator tools'
+      'Priority in creator feeds',
+      'Custom profile themes',
+      'Advanced search filters'
     ]
   },
   gold: {
     level: 'gold',
     name: 'Gold',
-    minGiftsReceived: 50000, // $500 in gifts
+    minSpent: 50000, // $500 spent on gifts
     minDays: 30,
     color: 'text-yellow-500',
     gradient: 'from-yellow-400 to-yellow-600',
     benefits: [
       'All Bronze benefits',
-      'Top featured placement',
-      'Custom branding options',
-      'Dedicated account manager'
+      'VIP badge on profile',
+      'Exclusive creator access',
+      'Premium gift animations'
     ]
   },
   platinum: {
     level: 'platinum',
     name: 'Platinum',
-    minGiftsReceived: 100000, // $1000 in gifts
+    minSpent: 100000, // $1000 spent on gifts
     minDays: 90,
     color: 'text-cyan-400',
     gradient: 'from-cyan-300 to-cyan-600',
     benefits: [
       'All Gold benefits',
       'VIP support (24/7)',
-      'Promotional opportunities',
-      'Early access to new features',
-      'Concierge service'
+      'Early feature access',
+      'Concierge service',
+      'Special gift discounts'
     ]
   },
   diamond: {
     level: 'diamond',
     name: 'Diamond',
-    minGiftsReceived: 250000, // $2500 in gifts
+    minSpent: 250000, // $2500 spent on gifts
     minDays: 180,
     color: 'text-purple-400',
     gradient: 'from-purple-400 via-pink-400 to-purple-600',
@@ -95,13 +95,13 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
       'Personal account manager',
       'Exclusive events access',
       'Premium partner status',
-      'Custom profile features'
+      'Custom gift options'
     ]
   },
   exclusive: {
     level: 'exclusive',
     name: 'Exclusive',
-    minGiftsReceived: 500000, // $5000 in gifts
+    minSpent: 500000, // $5000 spent on gifts
     minDays: 365,
     color: 'text-pink-500',
     gradient: 'from-pink-500 via-rose-500 to-purple-600',
@@ -110,19 +110,19 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
       'Lifetime VIP status',
       'Elite networking events',
       'Dedicated concierge team',
-      'Platform revenue share (5%)',
+      'Platform perks & rewards',
       'Custom feature requests'
     ]
   }
 };
 
-// Calculate membership level based on gifts received (creators only)
-export function calculateMembershipLevel(totalGiftsReceivedCents: number, accountAgeDays: number): MembershipLevel {
+// Calculate membership level based on total spent on gifts (regular users only)
+export function calculateMembershipLevel(totalSpentCents: number, accountAgeDays: number): MembershipLevel {
   const levels: MembershipLevel[] = ['exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
   
   for (const level of levels) {
     const tier = MEMBERSHIP_TIERS[level];
-    if (totalGiftsReceivedCents >= tier.minGiftsReceived && accountAgeDays >= tier.minDays) {
+    if (totalSpentCents >= tier.minSpent && accountAgeDays >= tier.minDays) {
       return level;
     }
   }
@@ -141,34 +141,34 @@ export function getNextTier(currentLevel: MembershipLevel): MembershipTier | nul
   return MEMBERSHIP_TIERS[levels[currentIndex + 1]];
 }
 
-export function getProgressToNextLevel(totalGiftsReceivedCents: number, accountAgeDays: number, currentLevel: MembershipLevel): {
-  giftsProgress: number; // 0-100
+export function getProgressToNextLevel(totalSpentCents: number, accountAgeDays: number, currentLevel: MembershipLevel): {
+  spentProgress: number; // 0-100
   daysProgress: number; // 0-100
-  giftsNeeded: number; // in cents
+  spentNeeded: number; // in cents
   daysNeeded: number;
 } {
   const nextTier = getNextTier(currentLevel);
   
   if (!nextTier) {
     return {
-      giftsProgress: 100,
+      spentProgress: 100,
       daysProgress: 100,
-      giftsNeeded: 0,
+      spentNeeded: 0,
       daysNeeded: 0
     };
   }
   
   const currentTier = MEMBERSHIP_TIERS[currentLevel];
-  const giftsNeeded = nextTier.minGiftsReceived - totalGiftsReceivedCents;
+  const spentNeeded = nextTier.minSpent - totalSpentCents;
   const daysNeeded = nextTier.minDays - accountAgeDays;
   
-  const giftsProgress = Math.min(100, (totalGiftsReceivedCents / nextTier.minGiftsReceived) * 100);
+  const spentProgress = Math.min(100, (totalSpentCents / nextTier.minSpent) * 100);
   const daysProgress = Math.min(100, (accountAgeDays / nextTier.minDays) * 100);
   
   return {
-    giftsProgress,
+    spentProgress,
     daysProgress,
-    giftsNeeded: Math.max(0, giftsNeeded),
+    spentNeeded: Math.max(0, spentNeeded),
     daysNeeded: Math.max(0, daysNeeded)
   };
 }
