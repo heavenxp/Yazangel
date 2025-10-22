@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Shield, Users } from "lucide-react";
+import { Shield, Users, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
 
 export default function AdminUsers() {
   const [filter, setFilter] = useState<'all' | 'creators' | 'regular'>('all');
@@ -14,9 +15,16 @@ export default function AdminUsers() {
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold" data-testid="heading-user-management">User Management</h1>
-        <p className="text-muted-foreground">Manage platform users and suspensions</p>
+      <div className="flex items-center gap-4">
+        <Link href="/admin">
+          <Button variant="ghost" size="icon" data-testid="button-back-to-admin">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-3xl font-bold" data-testid="heading-user-management">User Management</h1>
+          <p className="text-muted-foreground">Manage platform users and suspensions</p>
+        </div>
       </div>
 
       <div className="flex gap-2">

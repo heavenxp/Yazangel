@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircle, CheckCircle, XCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, XCircle, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
 
 export default function AdminModeration() {
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -65,9 +66,16 @@ export default function AdminModeration() {
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold" data-testid="heading-moderation-queue">Content Moderation Queue</h1>
-        <p className="text-muted-foreground">Review AI-flagged content for policy violations</p>
+      <div className="flex items-center gap-4">
+        <Link href="/admin">
+          <Button variant="ghost" size="icon" data-testid="button-back-to-admin">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-3xl font-bold" data-testid="heading-moderation-queue">Content Moderation Queue</h1>
+          <p className="text-muted-foreground">Review AI-flagged content for policy violations</p>
+        </div>
       </div>
 
       {queue.length === 0 ? (

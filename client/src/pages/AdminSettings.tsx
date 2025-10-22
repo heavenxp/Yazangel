@@ -7,7 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Save, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
 
 export default function AdminSettings() {
   const { toast } = useToast();
@@ -68,9 +69,16 @@ export default function AdminSettings() {
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold" data-testid="text-page-title">Moderation Settings</h1>
-            <p className="text-muted-foreground mt-1">Configure AI moderation thresholds and automated actions</p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin">
+              <Button variant="ghost" size="icon" data-testid="button-back-to-admin">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold" data-testid="text-page-title">Moderation Settings</h1>
+              <p className="text-muted-foreground mt-1">Configure AI moderation thresholds and automated actions</p>
+            </div>
           </div>
           <Button
             onClick={handleSave}
