@@ -62,6 +62,7 @@ export interface IStorage {
   isFavorite(userId: string, profileId: string): Promise<boolean>;
   getUserFavorites(userId: string): Promise<Profile[]>;
   getProfileFavoritesCount(profileId: string): Promise<number>;
+  getProfileFans(profileId: string): Promise<User[]>;
   
   // Follow operations
   followProfile(userId: string, profileId: string): Promise<void>;
@@ -287,6 +288,19 @@ export class DatabaseStorage implements IStorage {
       .where(eq(favorites.profileId, profileId));
     
     return result[0]?.count ?? 0;
+  }
+
+  async getProfileFans(profileId: string): Promise<User[]> {
+    const results = await db
+      .select()
+      .from(favorites)
+      .leftJoin(users, eq(favorites.userId, users.id))
+      .where(eq(favorites.profileId, profileId))
+      .orderBy(desc(favorites.createdAt));
+
+    return results
+      .map(row => row.users)
+      .filter((user): user is User => user !== null);
   }
 
   // Update user

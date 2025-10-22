@@ -93,6 +93,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/profiles/:id/fans', async (req, res) => {
+    try {
+      const fans = await storage.getProfileFans(req.params.id);
+      res.json(fans);
+    } catch (error) {
+      console.error("Error fetching profile fans:", error);
+      res.status(500).json({ message: "Failed to fetch profile fans" });
+    }
+  });
+
   // Review routes
   app.get('/api/profiles/:id/reviews', async (req, res) => {
     try {

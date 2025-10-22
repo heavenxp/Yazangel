@@ -29,6 +29,10 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Contact Information**: Integrated display of phone numbers and social media links on profile pages.
 - **Content Organization**: Profile sections (About, Rate, Availability, Policy) are collapsible and organized under the photo gallery for improved content flow.
 - **Membership Tier System**: 7-tier gamified membership system (New Member, Silver, Bronze, Gold, Platinum, Diamond, Exclusive) for regular users based on gift spending and account tenure. Each tier unlocks progressive benefits and is displayed with custom gradient badges across the platform. Only regular users get membership badges - creators have a "Creator" badge instead.
+- **Profile Dashboard Tabs**: Conditional tab display based on user type:
+  - **Creators** see 3 tabs: Album (photo gallery), Reviews (received reviews), and Fans (users who favorited their profile)
+  - **Regular Users** see 3 tabs: Favorites (profiles they favorited), Posts (their posts), and Media (their media)
+  - **Analytics Access**: Creators have an Analytics button on their profile header that links to the full Creator Dashboard (removed redundant Analytics tab)
 
 ### Feature Specifications
 - **Global Coverage**: Profiles across 137 cities in 32 countries with tiered location filtering.

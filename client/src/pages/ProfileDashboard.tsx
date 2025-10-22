@@ -3,9 +3,9 @@ import { useAuth } from "@/hooks/useAuth";
 import YachtingHeader from "@/components/YachtingHeader";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import MembershipBadge from "@/components/MembershipBadge";
-import type { Profile } from "@shared/schema";
+import type { Profile, User } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
-import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3 } from "lucide-react";
+import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,9 +18,17 @@ export default function ProfileDashboard() {
   // Calculate membership level dynamically (for regular users based on spending ONLY)
   const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0) : 'new' as MembershipLevel;
 
+  // For regular users: fetch their favorites (profiles they favorited)
   const { data: favorites = [], isLoading: favoritesLoading } = useQuery<Profile[]>({
     queryKey: ['/api/favorites'],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && user?.userType === 'regular',
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // For creators: fetch their fans (users who favorited them)
+  const { data: fans = [], isLoading: fansLoading } = useQuery<User[]>({
+    queryKey: ['/api/profiles', user?.creatorProfileId, 'fans'],
+    enabled: user?.userType === 'creator' && !!user?.creatorProfileId,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -235,20 +243,12 @@ export default function ProfileDashboard() {
                     Reviews
                   </TabsTrigger>
                   <TabsTrigger 
-                    value="favorites" 
+                    value="fans" 
                     className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                    data-testid="tab-favorites"
+                    data-testid="tab-fans"
                   >
-                    <Heart className="w-4 h-4 mr-2" />
-                    Favorites
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="analytics" 
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                    data-testid="tab-analytics"
-                  >
-                    <BarChart3 className="w-4 h-4 mr-2" />
-                    Analytics
+                    <Users className="w-4 h-4 mr-2" />
+                    Fans
                   </TabsTrigger>
                 </>
               ) : (
@@ -341,43 +341,70 @@ export default function ProfileDashboard() {
               </TabsContent>
             )}
 
-            {/* Analytics Tab - Creator Only */}
+            {/* Fans Tab - Creator Only */}
             {user.userType === 'creator' && (
-              <TabsContent value="analytics" className="mt-6">
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Total Views</p>
-                      <p className="text-3xl font-bold">{creatorProfile?.viewCount || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Favorites</p>
-                      <p className="text-3xl font-bold">{favoritesCountData?.count || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Reviews</p>
-                      <p className="text-3xl font-bold">{creatorProfile?.reviewCount || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Rating</p>
-                      <p className="text-3xl font-bold flex items-center gap-1">
-                        {creatorProfile?.rating?.toFixed(1) || '0.0'}
-                        <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                      </p>
-                    </div>
+              <TabsContent value="fans" className="mt-6">
+                {fansLoading ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div 
+                        key={i} 
+                        className="aspect-square bg-muted animate-pulse rounded-lg"
+                      />
+                    ))}
                   </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground mb-2">Total Earnings</p>
-                    <p className="text-4xl font-bold">
-                      ${((user?.totalGiftsReceived || 0) / 100).toFixed(2)}
+                ) : fans.length === 0 ? (
+                  <div className="text-center py-16 px-4">
+                    <div className="mb-6 opacity-50">
+                      <Users className="w-16 h-16 mx-auto text-muted-foreground" />
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2">No fans yet</h3>
+                    <p className="text-muted-foreground">
+                      When users favorite your profile, they'll appear here
                     </p>
                   </div>
-                </div>
+                ) : (
+                  <div 
+                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+                    data-testid="grid-fans"
+                  >
+                    {fans.map((fan) => (
+                      <div 
+                        key={fan.id} 
+                        className="border rounded-lg p-4 hover-elevate cursor-pointer"
+                        data-testid={`card-fan-${fan.id}`}
+                      >
+                        <div className="flex flex-col items-center text-center gap-3">
+                          <Avatar className="w-20 h-20">
+                            <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.firstName || 'User'} />
+                            <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-xl">
+                              {fan.firstName?.[0]}{fan.lastName?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-semibold" data-testid={`text-fan-name-${fan.id}`}>
+                              {fan.firstName} {fan.lastName}
+                            </h3>
+                            {fan.location && (
+                              <p className="text-xs text-muted-foreground flex items-center justify-center gap-1 mt-1">
+                                <MapPin className="w-3 h-3" />
+                                {fan.location}
+                              </p>
+                            )}
+                          </div>
+                          {fan.userType === 'regular' && (
+                            <MembershipBadge level={calculateMembershipLevel(fan.totalSpent || 0)} />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </TabsContent>
             )}
 
-            {/* Favorites Tab */}
-            <TabsContent value="favorites" className="mt-6">
+            {user.userType === 'regular' && (
+              <TabsContent value="favorites" className="mt-6">
               {favoritesLoading ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {[1, 2, 3, 4].map((i) => (
@@ -414,27 +441,30 @@ export default function ProfileDashboard() {
                   ))}
                 </div>
               )}
-            </TabsContent>
+              </TabsContent>
+            )}
 
-            {/* Posts Tab */}
-            <TabsContent value="posts" className="mt-6">
+            {user.userType === 'regular' && (
+              <TabsContent value="posts" className="mt-6">
               <div className="text-center py-16 px-4">
                 <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
                 <p className="text-muted-foreground">
                   Share your first post to get started
                 </p>
               </div>
-            </TabsContent>
+              </TabsContent>
+            )}
 
-            {/* Media Tab */}
-            <TabsContent value="media" className="mt-6">
+            {user.userType === 'regular' && (
+              <TabsContent value="media" className="mt-6">
               <div className="text-center py-16 px-4">
                 <h3 className="text-xl font-semibold mb-2">No media yet</h3>
                 <p className="text-muted-foreground">
                   Upload photos and videos to your profile
                 </p>
               </div>
-            </TabsContent>
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </div>
