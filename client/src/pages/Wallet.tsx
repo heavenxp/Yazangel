@@ -75,19 +75,6 @@ export default function Wallet() {
                 {formatCurrency(totalSpent)}
               </p>
             </div>
-
-            {/* Benefits */}
-            <div className="pt-4 border-t">
-              <p className="text-sm font-medium mb-2">Your Benefits:</p>
-              <ul className="space-y-1">
-                {currentTier.benefits.map((benefit, index) => (
-                  <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
-                    <span className="text-primary mt-0.5">✓</span>
-                    <span>{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </CardContent>
         </Card>
 
