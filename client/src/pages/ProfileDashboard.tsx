@@ -242,14 +242,6 @@ export default function ProfileDashboard() {
                     <Heart className="w-4 h-4 mr-2" />
                     Favorites
                   </TabsTrigger>
-                  <TabsTrigger 
-                    value="analytics" 
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent"
-                    data-testid="tab-analytics"
-                  >
-                    <BarChart3 className="w-4 h-4 mr-2" />
-                    Analytics
-                  </TabsTrigger>
                 </>
               ) : (
                 <>
@@ -338,41 +330,6 @@ export default function ProfileDashboard() {
                     <p className="text-muted-foreground">Reviews will appear here</p>
                   </div>
                 )}
-              </TabsContent>
-            )}
-
-            {/* Analytics Tab - Creator Only */}
-            {user.userType === 'creator' && (
-              <TabsContent value="analytics" className="mt-6">
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Total Views</p>
-                      <p className="text-3xl font-bold">{creatorProfile?.viewCount || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Favorites</p>
-                      <p className="text-3xl font-bold">{favoritesCountData?.count || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Reviews</p>
-                      <p className="text-3xl font-bold">{creatorProfile?.reviewCount || 0}</p>
-                    </div>
-                    <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Rating</p>
-                      <p className="text-3xl font-bold flex items-center gap-1">
-                        {creatorProfile?.rating?.toFixed(1) || '0.0'}
-                        <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                      </p>
-                    </div>
-                  </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground mb-2">Total Earnings</p>
-                    <p className="text-4xl font-bold">
-                      ${((user?.totalGiftsReceived || 0) / 100).toFixed(2)}
-                    </p>
-                  </div>
-                </div>
               </TabsContent>
             )}
 
