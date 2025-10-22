@@ -50,7 +50,7 @@ export default function Payment() {
 
         <h1 className="text-2xl font-bold mb-2 flex items-center gap-2">
           <CreditCard className="w-6 h-6" />
-          Payment
+          Payments
         </h1>
         <p className="text-muted-foreground mb-6">
           Purchase gift credits and manage payment methods
