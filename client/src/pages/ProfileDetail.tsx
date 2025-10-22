@@ -988,6 +988,7 @@ export default function ProfileDetail() {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Write a Review</DialogTitle>
+                      <DialogDescription>Share your experience with this creator</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
                       <div>
