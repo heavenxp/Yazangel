@@ -14,7 +14,7 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     if (!showIcon) return null;
     
     switch (level) {
-      case 'legendary':
+      case 'elite':
         return <Zap className="w-3 h-3 mr-1" />;
       case 'exclusive':
         return <Sparkles className="w-3 h-3 mr-1" />;
@@ -35,12 +35,12 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   
   const getBadgeStyle = () => {
     switch (level) {
-      case 'legendary':
-        return 'bg-gradient-to-br from-purple-600 to-purple-700 border border-purple-400/30';
+      case 'elite':
+        return 'bg-pink-500 border border-pink-300/50 shadow-[0_0_10px_rgba(236,72,153,0.5)]';
       case 'exclusive':
-        return 'bg-gradient-to-br from-rose-600 to-rose-700 border border-rose-400/30';
+        return 'bg-red-500 border border-red-300/50 shadow-[0_0_10px_rgba(239,68,68,0.5)]';
       case 'diamond':
-        return 'bg-gradient-to-br from-blue-600 to-blue-700 border border-blue-400/30';
+        return 'bg-cyan-400 border border-cyan-200/50 shadow-[0_0_10px_rgba(34,211,238,0.5)] text-gray-900';
       case 'platinum':
         return 'bg-gradient-to-br from-slate-500 to-slate-600 border border-slate-300/30';
       case 'gold':

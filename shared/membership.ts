@@ -1,6 +1,6 @@
 // Membership tier system for regular users based on gift spending
 
-export type MembershipLevel = 'new' | 'silver' | 'bronze' | 'gold' | 'platinum' | 'diamond' | 'exclusive' | 'legendary';
+export type MembershipLevel = 'new' | 'silver' | 'bronze' | 'gold' | 'platinum' | 'diamond' | 'exclusive' | 'elite';
 
 export interface MembershipTier {
   level: MembershipLevel;
@@ -90,13 +90,13 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
       '30% gift discount'
     ]
   },
-  legendary: {
-    level: 'legendary',
-    name: 'Legendary',
+  elite: {
+    level: 'elite',
+    name: 'Elite',
     minSpent: 1000000, // $10000 spent on gifts
     minDays: 0,
-    color: 'text-amber-500',
-    gradient: 'from-amber-500 via-yellow-300 to-amber-600',
+    color: 'text-pink-500',
+    gradient: 'from-pink-500 via-pink-400 to-pink-600',
     benefits: [
       '40% gift discount'
     ]
@@ -105,7 +105,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
 
 // Calculate membership level based on total spent on gifts ONLY (regular users only)
 export function calculateMembershipLevel(totalSpentCents: number): MembershipLevel {
-  const levels: MembershipLevel[] = ['legendary', 'exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
+  const levels: MembershipLevel[] = ['elite', 'exclusive', 'diamond', 'platinum', 'gold', 'bronze', 'silver', 'new'];
   
   for (const level of levels) {
     const tier = MEMBERSHIP_TIERS[level];
@@ -118,7 +118,7 @@ export function calculateMembershipLevel(totalSpentCents: number): MembershipLev
 }
 
 export function getNextTier(currentLevel: MembershipLevel): MembershipTier | null {
-  const levels: MembershipLevel[] = ['new', 'silver', 'bronze', 'gold', 'platinum', 'diamond', 'exclusive'];
+  const levels: MembershipLevel[] = ['new', 'silver', 'bronze', 'gold', 'platinum', 'diamond', 'exclusive', 'elite'];
   const currentIndex = levels.indexOf(currentLevel);
   
   if (currentIndex === -1 || currentIndex === levels.length - 1) {
