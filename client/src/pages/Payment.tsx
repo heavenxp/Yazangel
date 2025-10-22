@@ -49,11 +49,11 @@ export default function Payment() {
         </Button>
 
         <h1 className="text-2xl font-bold mb-2 flex items-center gap-2">
-          <Gift className="w-6 h-6" />
-          Add Balance
+          <CreditCard className="w-6 h-6" />
+          Payment
         </h1>
         <p className="text-muted-foreground mb-6">
-          Purchase gift credits to send to creators
+          Purchase gift credits and manage payment methods
         </p>
 
         {/* Gift Purchase */}
