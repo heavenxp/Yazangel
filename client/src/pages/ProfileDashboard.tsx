@@ -5,15 +5,20 @@ import InstagramProfileCard from "@/components/InstagramProfileCard";
 import MembershipBadge from "@/components/MembershipBadge";
 import type { Profile, User } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
-import { Heart, Camera, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users } from "lucide-react";
+import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useState } from "react";
 
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
+  const [showFavoritesModal, setShowFavoritesModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
   
   // Calculate membership level dynamically (for regular users based on spending ONLY)
   const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0) : 'new' as MembershipLevel;
@@ -83,15 +88,6 @@ export default function ProfileDashboard() {
         {/* Cover Photo */}
         <div className="relative w-full h-48 md:h-64 bg-gradient-to-br from-primary/20 via-pink-500/20 to-yellow-400/20">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/80"></div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="absolute top-4 right-4 bg-background/50 backdrop-blur-sm"
-            data-testid="button-edit-cover"
-          >
-            <Camera className="w-4 h-4 mr-2" />
-            Edit Cover
-          </Button>
         </div>
 
         {/* Profile Info Section */}
@@ -110,14 +106,6 @@ export default function ProfileDashboard() {
                     </Avatar>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-background border-2 border-background shadow-lg"
-                  data-testid="button-edit-avatar"
-                >
-                  <Camera className="w-4 h-4" />
-                </Button>
               </div>
 
             {/* Name and Stats */}
@@ -141,18 +129,30 @@ export default function ProfileDashboard() {
               </div>
 
               <div className="flex gap-6 text-sm mb-3">
-                <div>
-                  <span className="font-bold">{favorites.length}</span>
+                <button
+                  onClick={() => setShowFavoritesModal(true)}
+                  className="hover-elevate rounded-md px-2 py-1 transition-colors"
+                  data-testid="button-show-favorites"
+                >
+                  <span className="font-bold">{user.userType === 'creator' ? (favoritesCountData?.count || 0) : favorites.length}</span>
                   <span className="text-muted-foreground ml-1">Favorites</span>
-                </div>
-                <div>
+                </button>
+                <button
+                  onClick={() => setShowFollowingModal(true)}
+                  className="hover-elevate rounded-md px-2 py-1 transition-colors"
+                  data-testid="button-show-following"
+                >
                   <span className="font-bold">0</span>
                   <span className="text-muted-foreground ml-1">Following</span>
-                </div>
-                <div>
+                </button>
+                <button
+                  onClick={() => setShowFollowersModal(true)}
+                  className="hover-elevate rounded-md px-2 py-1 transition-colors"
+                  data-testid="button-show-followers"
+                >
                   <span className="font-bold">0</span>
                   <span className="text-muted-foreground ml-1">Followers</span>
-                </div>
+                </button>
               </div>
 
               {/* Bio */}
@@ -207,6 +207,16 @@ export default function ProfileDashboard() {
             </div>
             </div>
 
+            {/* Settings Button */}
+            <Button
+              variant="outline"
+              onClick={() => window.location.href = '/settings'}
+              className="self-end md:mb-4"
+              data-testid="button-settings"
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Edit Profile
+            </Button>
           </div>
 
           {/* Tabs */}
@@ -499,6 +509,90 @@ export default function ProfileDashboard() {
           </Tabs>
         </div>
       </div>
+
+      {/* Favorites Modal */}
+      <Dialog open={showFavoritesModal} onOpenChange={setShowFavoritesModal}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Favorites ({user.userType === 'creator' ? (favoritesCountData?.count || 0) : favorites.length})</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 mt-4">
+            {user.userType === 'creator' ? (
+              fans.length > 0 ? (
+                fans.map((fan) => (
+                  <div key={fan.id} className="flex items-center gap-3 p-3 rounded-lg hover-elevate" data-testid={`modal-fan-${fan.id}`}>
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.firstName || 'User'} />
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20">
+                        {fan.firstName?.[0]}{fan.lastName?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <h4 className="font-semibold">{fan.firstName} {fan.lastName}</h4>
+                      {fan.location && (
+                        <p className="text-xs text-muted-foreground">{fan.location}</p>
+                      )}
+                    </div>
+                    {fan.userType === 'regular' && (
+                      <MembershipBadge level={calculateMembershipLevel(fan.totalSpent || 0)} />
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p className="text-center text-muted-foreground py-8">No fans yet</p>
+              )
+            ) : (
+              favorites.length > 0 ? (
+                favorites.map((profile) => (
+                  <div 
+                    key={profile.id} 
+                    className="flex items-center gap-3 p-3 rounded-lg hover-elevate cursor-pointer"
+                    onClick={() => window.location.href = `/profiles/${profile.id}`}
+                    data-testid={`modal-favorite-${profile.id}`}
+                  >
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src={profile.imageUrl || undefined} alt={profile.name} />
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20">
+                        {profile.name[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <h4 className="font-semibold">{profile.name}</h4>
+                      <p className="text-xs text-muted-foreground">{profile.location}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-center text-muted-foreground py-8">No favorites yet</p>
+              )
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Following Modal */}
+      <Dialog open={showFollowingModal} onOpenChange={setShowFollowingModal}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Following (0)</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 mt-4">
+            <p className="text-center text-muted-foreground py-8">Not following anyone yet</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Followers Modal */}
+      <Dialog open={showFollowersModal} onOpenChange={setShowFollowersModal}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Followers (0)</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 mt-4">
+            <p className="text-center text-muted-foreground py-8">No followers yet</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
