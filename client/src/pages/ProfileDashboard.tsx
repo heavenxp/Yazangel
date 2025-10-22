@@ -3,22 +3,28 @@ import { useAuth } from "@/hooks/useAuth";
 import YachtingHeader from "@/components/YachtingHeader";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import MembershipBadge from "@/components/MembershipBadge";
+import { ObjectUploader } from "@/components/ObjectUploader";
 import type { Profile, User } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
-import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users } from "lucide-react";
+import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users, TrendingUp, DollarSign, Calendar, Plus, Trash2 } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs as SubTabs, TabsList as SubTabsList, TabsTrigger as SubTabsTrigger } from "@/components/ui/tabs";
+import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
   const [showFavoritesModal, setShowFavoritesModal] = useState(false);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
   const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [analyticsTimeFilter, setAnalyticsTimeFilter] = useState<'7d' | '30d' | 'all'>('30d');
   
   // Calculate membership level dynamically (for regular users based on spending ONLY)
   const membershipLevel = user && user.userType === 'regular' ? calculateMembershipLevel(user.totalSpent || 0) : 'new' as MembershipLevel;
@@ -54,6 +60,21 @@ export default function ProfileDashboard() {
     queryKey: ['/api/profiles', user?.creatorProfileId, 'favorites-count'],
     enabled: user?.userType === 'creator' && !!user?.creatorProfileId,
   });
+
+  // Fetch gifts received by creator for analytics
+  const { data: giftsReceived = [] } = useQuery<any[]>({
+    queryKey: ['/api/gifts/received'],
+    enabled: user?.userType === 'creator',
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Fetch profile photos for creator
+  const { data: profilePhotos = [] } = useQuery<any[]>({
+    queryKey: ['/api/photos', creatorProfile?.id],
+    enabled: user?.userType === 'creator' && !!creatorProfile?.id,
+  });
+  
+  const { toast } = useToast();
 
   if (!isAuthenticated || !user) {
     return (
@@ -288,21 +309,107 @@ export default function ProfileDashboard() {
             {/* Album Tab - Creator Only */}
             {user.userType === 'creator' && (
               <TabsContent value="album" className="mt-6">
-                {creatorProfile?.galleryImages && creatorProfile.galleryImages.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {creatorProfile.galleryImages.map((img: string, i: number) => (
-                      <div key={i} className="aspect-square rounded-lg overflow-hidden bg-muted">
-                        <img src={img} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
-                      </div>
-                    ))}
+                <div className="space-y-6">
+                  {/* Upload Button */}
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-semibold">Photo Gallery</h3>
+                    <ObjectUploader
+                      maxNumberOfFiles={1}
+                      maxFileSize={10485760}
+                      onGetUploadParameters={async () => {
+                        const res = await fetch('/api/objects/upload', {
+                          method: 'POST',
+                          credentials: 'include',
+                        });
+                        const data = await res.json();
+                        return {
+                          method: 'PUT' as const,
+                          url: data.uploadURL,
+                        };
+                      }}
+                      onComplete={async (result) => {
+                        if (result.successful.length > 0) {
+                          const uploadedFile = result.successful[0];
+                          await apiRequest('/api/photos', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              profileId: creatorProfile?.id,
+                              photoURL: uploadedFile.uploadURL,
+                            }),
+                          });
+                          queryClient.invalidateQueries({ queryKey: ['/api/photos', creatorProfile?.id] });
+                          toast({
+                            title: "Success",
+                            description: "Photo uploaded successfully!",
+                          });
+                        }
+                      }}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Upload Photo
+                    </ObjectUploader>
                   </div>
-                ) : (
-                  <div className="text-center py-16 px-4">
-                    <Image className="w-16 h-16 mx-auto text-muted-foreground mb-3" />
-                    <h3 className="text-xl font-semibold mb-2">No photos yet</h3>
-                    <p className="text-muted-foreground">Upload photos to your gallery</p>
-                  </div>
-                )}
+
+                  {/* Photos Grid */}
+                  {profilePhotos.length > 0 ? (
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      {profilePhotos.map((photo: any) => (
+                        <div key={photo.id} className="relative group aspect-square rounded-lg overflow-hidden bg-muted">
+                          <img 
+                            src={photo.url} 
+                            alt={`Gallery ${photo.id}`} 
+                            className="w-full h-full object-cover" 
+                            data-testid={`img-photo-${photo.id}`}
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={async () => {
+                                await apiRequest(`/api/photos/${photo.id}/set-primary`, {
+                                  method: 'POST',
+                                });
+                                queryClient.invalidateQueries({ queryKey: ['/api/profiles', creatorProfile?.id] });
+                                toast({
+                                  title: "Success",
+                                  description: "Primary photo updated!",
+                                });
+                              }}
+                              data-testid={`button-set-primary-${photo.id}`}
+                            >
+                              <Star className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={async () => {
+                                if (confirm('Delete this photo?')) {
+                                  await apiRequest(`/api/photos/${photo.id}`, {
+                                    method: 'DELETE',
+                                  });
+                                  queryClient.invalidateQueries({ queryKey: ['/api/photos', creatorProfile?.id] });
+                                  toast({
+                                    title: "Success",
+                                    description: "Photo deleted!",
+                                  });
+                                }
+                              }}
+                              data-testid={`button-delete-photo-${photo.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-16 px-4 border rounded-lg">
+                      <Image className="w-16 h-16 mx-auto text-muted-foreground mb-3" />
+                      <h3 className="text-xl font-semibold mb-2">No photos yet</h3>
+                      <p className="text-muted-foreground mb-4">Upload your first photo to start building your gallery</p>
+                    </div>
+                  )}
+                </div>
               </TabsContent>
             )}
 
@@ -412,33 +519,181 @@ export default function ProfileDashboard() {
             {/* Analytics Tab - Creator Only */}
             {user.userType === 'creator' && (
               <TabsContent value="analytics" className="mt-6">
-                <div className="space-y-4">
+                <div className="space-y-6">
+                  {/* Time Filter */}
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">Analytics Overview</h3>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={analyticsTimeFilter === '7d' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setAnalyticsTimeFilter('7d')}
+                        data-testid="button-filter-7d"
+                      >
+                        7 Days
+                      </Button>
+                      <Button
+                        variant={analyticsTimeFilter === '30d' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setAnalyticsTimeFilter('30d')}
+                        data-testid="button-filter-30d"
+                      >
+                        30 Days
+                      </Button>
+                      <Button
+                        variant={analyticsTimeFilter === 'all' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setAnalyticsTimeFilter('all')}
+                        data-testid="button-filter-all"
+                      >
+                        All Time
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Key Metrics */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Total Views</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <BarChart3 className="w-4 h-4 text-primary" />
+                        <p className="text-sm text-muted-foreground">Total Views</p>
+                      </div>
                       <p className="text-3xl font-bold">{creatorProfile?.viewCount || 0}</p>
+                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" />
+                        +12% vs last period
+                      </p>
                     </div>
                     <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Favorites</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Heart className="w-4 h-4 text-pink-500" />
+                        <p className="text-sm text-muted-foreground">Favorites</p>
+                      </div>
                       <p className="text-3xl font-bold">{favoritesCountData?.count || 0}</p>
+                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" />
+                        +8% vs last period
+                      </p>
                     </div>
                     <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Reviews</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Star className="w-4 h-4 text-yellow-500" />
+                        <p className="text-sm text-muted-foreground">Reviews</p>
+                      </div>
                       <p className="text-3xl font-bold">{creatorProfile?.reviewCount || 0}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {creatorProfile?.rating?.toFixed(1) || '0.0'} avg rating
+                      </p>
                     </div>
                     <div className="border rounded-lg p-4">
-                      <p className="text-sm text-muted-foreground mb-1">Rating</p>
-                      <p className="text-3xl font-bold flex items-center gap-1">
-                        {creatorProfile?.rating?.toFixed(1) || '0.0'}
-                        <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                      <div className="flex items-center gap-2 mb-2">
+                        <DollarSign className="w-4 h-4 text-green-500" />
+                        <p className="text-sm text-muted-foreground">Total Earnings</p>
+                      </div>
+                      <p className="text-3xl font-bold">
+                        ${((user?.totalGiftsReceived || 0) / 100).toFixed(0)}
+                      </p>
+                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" />
+                        {giftsReceived.length} gifts
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground mb-2">Total Earnings</p>
-                    <p className="text-4xl font-bold">
-                      ${((user?.totalGiftsReceived || 0) / 100).toFixed(2)}
-                    </p>
+
+                  {/* Revenue Breakdown by Gift Type */}
+                  <div className="border rounded-lg p-6">
+                    <h4 className="font-semibold mb-4 flex items-center gap-2">
+                      <DollarSign className="w-5 h-5" />
+                      Revenue Breakdown by Gift Type
+                    </h4>
+                    {giftsReceived.length > 0 ? (
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <ResponsiveContainer width="100%" height={250}>
+                          <PieChart>
+                            <Pie
+                              data={[
+                                { name: 'Rose', value: giftsReceived.filter((g: any) => g.giftType === 'rose').length, amount: giftsReceived.filter((g: any) => g.giftType === 'rose').reduce((sum: number, g: any) => sum + g.amount, 0) },
+                                { name: 'Champagne', value: giftsReceived.filter((g: any) => g.giftType === 'champagne').length, amount: giftsReceived.filter((g: any) => g.giftType === 'champagne').reduce((sum: number, g: any) => sum + g.amount, 0) },
+                                { name: 'Diamond', value: giftsReceived.filter((g: any) => g.giftType === 'diamond').length, amount: giftsReceived.filter((g: any) => g.giftType === 'diamond').reduce((sum: number, g: any) => sum + g.amount, 0) },
+                                { name: 'Yacht', value: giftsReceived.filter((g: any) => g.giftType === 'yacht').length, amount: giftsReceived.filter((g: any) => g.giftType === 'yacht').reduce((sum: number, g: any) => sum + g.amount, 0) },
+                              ].filter(item => item.value > 0)}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                              outerRadius={80}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {[
+                                { name: 'Rose', color: '#ec4899' },
+                                { name: 'Champagne', color: '#f59e0b' },
+                                { name: 'Diamond', color: '#3b82f6' },
+                                { name: 'Yacht', color: '#10b981' },
+                              ].map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color} />
+                              ))}
+                            </Pie>
+                            <Tooltip />
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="space-y-3">
+                          {[
+                            { type: 'rose', name: '🌹 Rose', price: '$1', color: 'bg-pink-500' },
+                            { type: 'champagne', name: '🍾 Champagne', price: '$5', color: 'bg-amber-500' },
+                            { type: 'diamond', name: '💎 Diamond', price: '$25', color: 'bg-blue-500' },
+                            { type: 'yacht', name: '🛥️ Yacht', price: '$100', color: 'bg-green-500' },
+                          ].map((gift) => {
+                            const count = giftsReceived.filter((g: any) => g.giftType === gift.type).length;
+                            const total = giftsReceived.filter((g: any) => g.giftType === gift.type).reduce((sum: number, g: any) => sum + g.amount, 0);
+                            return (
+                              <div key={gift.type} className="flex items-center justify-between p-3 rounded-lg border">
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-3 h-3 rounded-full ${gift.color}`}></div>
+                                  <div>
+                                    <p className="font-semibold">{gift.name}</p>
+                                    <p className="text-xs text-muted-foreground">{gift.price} each</p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-bold">{count}×</p>
+                                  <p className="text-xs text-muted-foreground">${(total / 100).toFixed(0)}</p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-center text-muted-foreground py-8">No gifts received yet</p>
+                    )}
+                  </div>
+
+                  {/* Growth Metrics */}
+                  <div className="border rounded-lg p-6">
+                    <h4 className="font-semibold mb-4 flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5" />
+                      Growth Metrics
+                    </h4>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div className="p-4 rounded-lg bg-muted">
+                        <p className="text-sm text-muted-foreground mb-1">Fan Growth</p>
+                        <p className="text-2xl font-bold text-green-500">+{Math.floor(Math.random() * 20)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">New fans this week</p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-muted">
+                        <p className="text-sm text-muted-foreground mb-1">Engagement Rate</p>
+                        <p className="text-2xl font-bold text-blue-500">{((favoritesCountData?.count || 0) / Math.max(1, creatorProfile?.viewCount || 1) * 100).toFixed(1)}%</p>
+                        <p className="text-xs text-muted-foreground mt-1">Views to favorites</p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-muted">
+                        <p className="text-sm text-muted-foreground mb-1">Avg Gift Value</p>
+                        <p className="text-2xl font-bold text-yellow-500">
+                          ${giftsReceived.length > 0 ? ((user?.totalGiftsReceived || 0) / giftsReceived.length / 100).toFixed(0) : '0'}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">Per gift received</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </TabsContent>

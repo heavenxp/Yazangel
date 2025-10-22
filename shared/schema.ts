@@ -93,6 +93,15 @@ export const profiles = pgTable("profiles", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Profile photos table
+export const profilePhotos = pgTable("profile_photos", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
+  url: text("url").notNull(),
+  isPrimary: boolean("is_primary").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Reviews table
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -247,6 +256,13 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   updatedAt: true,
   rating: true,
   reviewCount: true,
+});
+
+export type ProfilePhoto = typeof profilePhotos.$inferSelect;
+export type InsertProfilePhoto = typeof profilePhotos.$inferInsert;
+export const insertProfilePhotoSchema = createInsertSchema(profilePhotos).omit({
+  id: true,
+  createdAt: true,
 });
 
 export type Review = typeof reviews.$inferSelect;

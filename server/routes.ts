@@ -591,7 +591,163 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Object Storage routes (for photo uploads)
+  app.get('/objects/:objectPath(*)', isAuthenticated, async (req: any, res) => {
+    const userId = req.user?.claims?.sub;
+    const { ObjectStorageService, ObjectNotFoundError } = await import('./objectStorage');
+    const { ObjectPermission } = await import('./objectAcl');
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post('/api/objects/upload', isAuthenticated, async (req: any, res) => {
+    const { ObjectStorageService } = await import('./objectStorage');
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL" });
+    }
+  });
+
+  app.post('/api/photos', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { photoURL, profileId } = req.body;
+
+      if (!photoURL || !profileId) {
+        return res.status(400).json({ message: "photoURL and profileId are required" });
+      }
+
+      // Verify user owns this profile
+      const profile = await storage.getProfile(profileId);
+      if (!profile || profile.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized: You don't own this profile" });
+      }
+
+      const { ObjectStorageService } = await import('./objectStorage');
+      const objectStorageService = new ObjectStorageService();
+      
+      // Set ACL policy for the uploaded photo
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        photoURL,
+        {
+          owner: userId,
+          visibility: "public", // Profile photos are public
+        }
+      );
+
+      // Save photo metadata to database
+      const photo = await storage.addProfilePhoto({
+        profileId: profileId,
+        url: objectPath,
+      });
+
+      res.status(201).json(photo);
+    } catch (error) {
+      console.error("Error saving photo:", error);
+      res.status(500).json({ message: "Failed to save photo" });
+    }
+  });
+
+  app.delete('/api/photos/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const photoId = parseInt(req.params.id);
+
+      // Verify photo ownership
+      const photo = await storage.getProfilePhoto(photoId);
+      if (!photo) {
+        return res.status(404).json({ message: "Photo not found" });
+      }
+
+      const profile = await storage.getProfile(photo.profileId);
+      if (profile?.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      await storage.deleteProfilePhoto(photoId);
+      res.json({ message: "Photo deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting photo:", error);
+      res.status(500).json({ message: "Failed to delete photo" });
+    }
+  });
+
+  app.get('/api/photos/:profileId', async (req: any, res) => {
+    try {
+      const profileId = req.params.profileId;
+      const photos = await storage.getProfilePhotos(profileId);
+      res.json(photos);
+    } catch (error) {
+      console.error("Error fetching profile photos:", error);
+      res.status(500).json({ message: "Failed to fetch photos" });
+    }
+  });
+
+  app.post('/api/photos/:id/set-primary', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const photoId = parseInt(req.params.id);
+
+      // Get the photo
+      const photo = await storage.getProfilePhoto(photoId);
+      if (!photo) {
+        return res.status(404).json({ message: "Photo not found" });
+      }
+
+      // Verify user owns the profile this photo belongs to
+      const profile = await storage.getProfile(photo.profileId);
+      if (!profile || profile.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized: You don't own this profile" });
+      }
+
+      // Set this photo as primary (atomically unsets others)
+      await storage.setProfilePhotoPrimary(photo.profileId, photoId);
+      
+      // Also update the profile's main imageUrl
+      await storage.updateProfile(photo.profileId, {
+        imageUrl: photo.url,
+      });
+
+      res.json({ message: "Primary photo updated successfully" });
+    } catch (error) {
+      console.error("Error setting primary photo:", error);
+      res.status(500).json({ message: "Failed to set primary photo" });
+    }
+  });
+
   // Gift routes
+  app.get('/api/gifts/received', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const gifts = await storage.getUserGiftsReceived(userId);
+      res.json(gifts);
+    } catch (error) {
+      console.error("Error fetching gifts received:", error);
+      res.status(500).json({ message: "Failed to fetch gifts" });
+    }
+  });
+
   app.post('/api/gifts', isAuthenticated, async (req: any, res) => {
     try {
       const fromUserId = req.user.claims.sub;

@@ -10,6 +10,7 @@ import {
   profileUnlocks,
   gifts,
   creatorApplications,
+  profilePhotos,
   type User,
   type UpsertUser,
   type Profile,
@@ -25,6 +26,8 @@ import {
   type InsertGift,
   type CreatorApplication,
   type InsertCreatorApplication,
+  type ProfilePhoto,
+  type InsertProfilePhoto,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -89,6 +92,13 @@ export interface IStorage {
   getUserCreatorApplication(userId: string): Promise<CreatorApplication | undefined>;
   getAllCreatorApplications(): Promise<(CreatorApplication & { user?: User })[]>;
   updateCreatorApplication(id: string, data: Partial<CreatorApplication>): Promise<CreatorApplication | undefined>;
+  
+  // Profile photo operations
+  getProfilePhotos(profileId: string): Promise<ProfilePhoto[]>;
+  getProfilePhoto(id: number): Promise<ProfilePhoto | undefined>;
+  addProfilePhoto(photo: InsertProfilePhoto): Promise<ProfilePhoto>;
+  deleteProfilePhoto(id: number): Promise<void>;
+  setProfilePhotoPrimary(profileId: string, photoId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -493,6 +503,46 @@ export class DatabaseStorage implements IStorage {
       .where(eq(creatorApplications.id, id))
       .returning();
     return application;
+  }
+  
+  // Profile photo operations
+  async getProfilePhotos(profileId: string): Promise<ProfilePhoto[]> {
+    return await db
+      .select()
+      .from(profilePhotos)
+      .where(eq(profilePhotos.profileId, profileId))
+      .orderBy(desc(profilePhotos.createdAt));
+  }
+  
+  async getProfilePhoto(id: number): Promise<ProfilePhoto | undefined> {
+    const [photo] = await db
+      .select()
+      .from(profilePhotos)
+      .where(eq(profilePhotos.id, id));
+    return photo;
+  }
+  
+  async addProfilePhoto(photoData: InsertProfilePhoto): Promise<ProfilePhoto> {
+    const [photo] = await db.insert(profilePhotos).values(photoData).returning();
+    return photo;
+  }
+  
+  async deleteProfilePhoto(id: number): Promise<void> {
+    await db.delete(profilePhotos).where(eq(profilePhotos.id, id));
+  }
+  
+  async setProfilePhotoPrimary(profileId: string, photoId: number): Promise<void> {
+    // First, unset all photos as primary for this profile
+    await db
+      .update(profilePhotos)
+      .set({ isPrimary: false })
+      .where(eq(profilePhotos.profileId, profileId));
+    
+    // Then set the specified photo as primary
+    await db
+      .update(profilePhotos)
+      .set({ isPrimary: true })
+      .where(eq(profilePhotos.id, photoId));
   }
 }
 
