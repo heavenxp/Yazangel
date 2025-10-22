@@ -12,8 +12,7 @@ import { useLocation } from "wouter";
 type FormData = {
   email: string;
   password: string;
-  firstName?: string;
-  lastName?: string;
+  username?: string;
 };
 
 export default function Login() {
@@ -21,8 +20,7 @@ export default function Login() {
   const [formData, setFormData] = useState<FormData>({
     email: "",
     password: "",
-    firstName: "",
-    lastName: "",
+    username: "",
   });
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -82,10 +80,10 @@ export default function Login() {
     }
 
     if (isSignup) {
-      if (!formData.firstName || !formData.lastName) {
+      if (!formData.username) {
         toast({
           title: "Missing fields",
-          description: "Please provide your first and last name",
+          description: "Please provide a username",
           variant: "destructive",
         });
         return;
@@ -130,32 +128,18 @@ export default function Login() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               {isSignup && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
-                    <Input
-                      id="firstName"
-                      type="text"
-                      placeholder="John"
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                      disabled={isLoading}
-                      data-testid="input-first-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
-                    <Input
-                      id="lastName"
-                      type="text"
-                      placeholder="Doe"
-                      value={formData.lastName}
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                      disabled={isLoading}
-                      data-testid="input-last-name"
-                    />
-                  </div>
-                </>
+                <div className="space-y-2">
+                  <Label htmlFor="username">Username</Label>
+                  <Input
+                    id="username"
+                    type="text"
+                    placeholder="yourusername"
+                    value={formData.username}
+                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                    disabled={isLoading}
+                    data-testid="input-username"
+                  />
+                </div>
               )}
               
               <div className="space-y-2">

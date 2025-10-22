@@ -25,8 +25,7 @@ import {
 } from "@/components/ui/form";
 
 const profileSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
+  username: z.string().min(1, "Username is required"),
   bio: z.string().max(500, "Bio must be less than 500 characters").optional(),
   location: z.string().max(100, "Location must be less than 100 characters").optional(),
   website: z.string().url("Must be a valid URL").optional().or(z.literal("")),
@@ -46,8 +45,7 @@ export default function AccountSettings() {
   const form = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: user?.firstName || "",
-      lastName: user?.lastName || "",
+      username: user?.username || "",
       bio: user?.bio || "",
       location: user?.location || "",
       website: user?.website || "",
@@ -136,9 +134,9 @@ export default function AccountSettings() {
                 <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[3px]">
                   <div className="w-full h-full rounded-full bg-background p-[3px]">
                     <Avatar className="w-full h-full">
-                      <AvatarImage src={profileImageUrl || user.profileImageUrl || undefined} alt={user.firstName || 'Profile'} />
+                      <AvatarImage src={profileImageUrl || user.profileImageUrl || undefined} alt={user.username || 'Profile'} />
                       <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-2xl">
-                        {user.firstName?.[0]}{user.lastName?.[0]}
+                        {user.username?.[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                   </div>
@@ -196,35 +194,20 @@ export default function AccountSettings() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-4">
-                {/* Name Fields */}
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} data-testid="input-first-name" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} data-testid="input-last-name" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                {/* Username Field */}
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Username</FormLabel>
+                      <FormControl>
+                        <Input {...field} data-testid="input-username" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 {/* Bio */}
                 <FormField

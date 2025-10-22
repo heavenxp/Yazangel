@@ -21,9 +21,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Signup route
   app.post('/api/signup', async (req, res) => {
     try {
-      const { email, password, firstName, lastName } = req.body;
+      const { email, password, username } = req.body;
 
-      if (!email || !password || !firstName || !lastName) {
+      if (!email || !password || !username) {
         return res.status(400).json({ message: "All fields are required" });
       }
 
@@ -32,13 +32,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email already in use" });
       }
 
+      const existingUsername = await storage.getUserByUsername(username);
+      if (existingUsername) {
+        return res.status(400).json({ message: "Username already taken" });
+      }
+
       const passwordHash = await bcrypt.hash(password, 10);
       
       const user = await storage.upsertUser({
         email,
         passwordHash,
-        firstName,
-        lastName,
+        username,
       });
 
       req.login({ id: user.id }, (err) => {
@@ -95,15 +99,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/auth/update-profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      const { firstName, lastName, bio, location, website, instagram, twitter, profileImageUrl } = req.body;
+      const { username, bio, location, website, instagram, twitter, profileImageUrl } = req.body;
       
-      if (!firstName || !lastName) {
-        return res.status(400).json({ message: "First name and last name are required" });
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
       }
 
       const updatedUser = await storage.updateUser(userId, {
-        firstName,
-        lastName,
+        username,
         bio,
         location,
         website,
@@ -1020,7 +1023,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       const profile = await storage.createProfile({
         ownerUserId: userId,
-        name: user?.firstName || 'Creator',
+        name: user?.username || 'Creator',
         age: 25,
         description: 'Test creator profile',
         location: 'New York, USA',

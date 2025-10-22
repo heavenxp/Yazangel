@@ -49,16 +49,16 @@ export default function SettingsDrawer() {
         <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[2px]">
           <div className="w-full h-full rounded-full bg-background p-[2px]">
             <Avatar className="w-full h-full">
-              <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'User'} />
+              <AvatarImage src={user.profileImageUrl || undefined} alt={user.username || 'User'} />
               <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20">
-                {user.firstName?.[0]}{user.lastName?.[0]}
+                {user.username?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
           </div>
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate" data-testid="text-user-name">
-            {user.firstName} {user.lastName}
+            @{user.username}
           </h3>
           <p className="text-sm text-muted-foreground truncate" data-testid="text-user-email">
             {user.email}

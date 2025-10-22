@@ -66,9 +66,9 @@ export default function Header() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative" data-testid="button-user-menu">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'User'} />
+                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.username || 'User'} />
                       <AvatarFallback className="bg-background/40 backdrop-blur-xl text-foreground/80 font-bold text-xs">
-                        {user.firstName?.[0] || user.email?.[0] || 'U'}
+                        {user.username?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
                     {user.isVerified && (
@@ -81,7 +81,7 @@ export default function Header() {
                 <DropdownMenuContent align="end" className="w-56">
                   <div className="px-2 py-1.5">
                     <p className="text-sm font-semibold" data-testid="text-user-name">
-                      {user.firstName} {user.lastName}
+                      @{user.username}
                     </p>
                     <p className="text-xs text-muted-foreground" data-testid="text-user-email">
                       {user.email}
