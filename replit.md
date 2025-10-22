@@ -18,12 +18,17 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Navigation**: Tab-based navigation (Pictures/Reviews), story-style circular icons for Featured/Exclusive sections, and a mobile-only bottom navigation bar.
 - **Profile Display**: Instagram-style profile cards with overlay information, square aspect ratio, and hover effects.
 - **Image Display**: Single-image carousel with swipe gestures, navigation arrows, and dot indicators, alongside a grid view option.
+- **Photo Viewing**: Two distinct photo experiences:
+  - **Profile Gallery**: Clean, elegant Instagram/Fanvue-style viewer with profile header (name/username), full-screen image viewing, unlock overlay (profile pic + lock icon), and bottom CTA button for contact. No social features for clean viewing experience.
+  - **Feed Posts**: Full social features with likes, comments, and fanvue-style sidebar (reserved for future feed implementation).
 - **Filtering**: Advanced filtering system with cascading location filters (Country → State → City), physical attributes, and lifestyle preferences. Basic filter chips for Trending, Verified, and Online status.
 - **Feedback**: Star rating display on profile cards and detail pages, toast notifications for user actions (e.g., favoriting).
 - **Mobile Responsiveness**: Adaptive grid layouts (2 columns mobile, 3-4 desktop), compact headers, and horizontally scrolling elements where appropriate.
 
 ### Technical Implementations
 - **User Authentication**: Local email/password authentication with passport-local and bcrypt. Users create accounts with a unique username, email, and password. Session-based authentication with secure password hashing.
+- **Profile Images**: Removed hardcoded default profile images (random woman avatars). System now uses username initials as fallback via AvatarFallback component for consistent, clean UI.
+- **Photo Infrastructure**: Complete database-backed photo system with profilePhotos table (migrated 319+ photos from legacy format). Backend supports likes (photoLikes table) and comments (photoComments table) via dedicated API routes, ready for future feed implementation.
 - **Data Management**: Favorites system allowing users to save profiles, displayed on a dedicated page.
 - **Content Management**: Blurred review previews with a subscribe gate, and a verification system for profiles.
 - **Contact Information**: Integrated display of phone numbers and social media links on profile pages.
