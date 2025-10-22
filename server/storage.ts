@@ -15,6 +15,8 @@ import {
   gifts,
   creatorApplications,
   profilePhotos,
+  photoLikes,
+  photoComments,
   analyticsEvents,
   moderationQueue,
   moderationSettings,
@@ -45,6 +47,9 @@ import {
   type InsertCreatorApplication,
   type ProfilePhoto,
   type InsertProfilePhoto,
+  type PhotoLike,
+  type PhotoComment,
+  type InsertPhotoComment,
   type AnalyticsEvent,
   type InsertAnalyticsEvent,
   type ModerationQueueItem,
@@ -146,6 +151,14 @@ export interface IStorage {
   addProfilePhoto(photo: InsertProfilePhoto): Promise<ProfilePhoto>;
   deleteProfilePhoto(id: number): Promise<void>;
   setProfilePhotoPrimary(profileId: string, photoId: number): Promise<void>;
+  
+  // Photo like/comment operations
+  likePhoto(userId: string, photoId: number): Promise<void>;
+  unlikePhoto(userId: string, photoId: number): Promise<void>;
+  isPhotoLiked(userId: string, photoId: number): Promise<boolean>;
+  getPhotoLikes(photoId: number): Promise<(PhotoLike & { user?: User })[]>;
+  addPhotoComment(comment: InsertPhotoComment): Promise<PhotoComment>;
+  getPhotoComments(photoId: number): Promise<(PhotoComment & { user?: User })[]>;
   
   // Analytics operations
   incrementProfileView(profileId: string): Promise<void>;
@@ -820,6 +833,79 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       })
       .where(eq(profiles.id, profileId));
+  }
+  
+  // Photo like/comment operations
+  async likePhoto(userId: string, photoId: number): Promise<void> {
+    await db.insert(photoLikes).values({ userId, photoId });
+    await db
+      .update(profilePhotos)
+      .set({ likeCount: sql`${profilePhotos.likeCount} + 1` })
+      .where(eq(profilePhotos.id, photoId));
+  }
+  
+  async unlikePhoto(userId: string, photoId: number): Promise<void> {
+    await db.delete(photoLikes).where(
+      and(
+        eq(photoLikes.userId, userId),
+        eq(photoLikes.photoId, photoId)
+      )
+    );
+    await db
+      .update(profilePhotos)
+      .set({ likeCount: sql`${profilePhotos.likeCount} - 1` })
+      .where(eq(profilePhotos.id, photoId));
+  }
+  
+  async isPhotoLiked(userId: string, photoId: number): Promise<boolean> {
+    const [like] = await db
+      .select()
+      .from(photoLikes)
+      .where(and(
+        eq(photoLikes.userId, userId),
+        eq(photoLikes.photoId, photoId)
+      ));
+    return !!like;
+  }
+  
+  async getPhotoLikes(photoId: number): Promise<(PhotoLike & { user?: User })[]> {
+    return await db
+      .select({
+        id: photoLikes.id,
+        photoId: photoLikes.photoId,
+        userId: photoLikes.userId,
+        createdAt: photoLikes.createdAt,
+        user: users,
+      })
+      .from(photoLikes)
+      .leftJoin(users, eq(photoLikes.userId, users.id))
+      .where(eq(photoLikes.photoId, photoId))
+      .orderBy(desc(photoLikes.createdAt));
+  }
+  
+  async addPhotoComment(commentData: InsertPhotoComment): Promise<PhotoComment> {
+    const [comment] = await db.insert(photoComments).values(commentData).returning();
+    await db
+      .update(profilePhotos)
+      .set({ commentCount: sql`${profilePhotos.commentCount} + 1` })
+      .where(eq(profilePhotos.id, commentData.photoId));
+    return comment;
+  }
+  
+  async getPhotoComments(photoId: number): Promise<(PhotoComment & { user?: User })[]> {
+    return await db
+      .select({
+        id: photoComments.id,
+        photoId: photoComments.photoId,
+        userId: photoComments.userId,
+        content: photoComments.content,
+        createdAt: photoComments.createdAt,
+        user: users,
+      })
+      .from(photoComments)
+      .leftJoin(users, eq(photoComments.userId, users.id))
+      .where(eq(photoComments.photoId, photoId))
+      .orderBy(desc(photoComments.createdAt));
   }
   
   // Analytics operations

@@ -1182,6 +1182,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photo likes/comments routes
+  app.post('/api/photos/:photoId/like', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const photoId = parseInt(req.params.photoId);
+      
+      const isLiked = await storage.isPhotoLiked(userId, photoId);
+      if (isLiked) {
+        await storage.unlikePhoto(userId, photoId);
+        res.json({ liked: false });
+      } else {
+        await storage.likePhoto(userId, photoId);
+        res.json({ liked: true });
+      }
+    } catch (error) {
+      console.error("Error liking photo:", error);
+      res.status(500).json({ message: "Failed to like photo" });
+    }
+  });
+
+  app.get('/api/photos/:photoId/liked', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const photoId = parseInt(req.params.photoId);
+      const isLiked = await storage.isPhotoLiked(userId, photoId);
+      res.json({ liked: isLiked });
+    } catch (error) {
+      console.error("Error checking photo like status:", error);
+      res.status(500).json({ message: "Failed to check like status" });
+    }
+  });
+
+  app.get('/api/photos/:photoId/likes', async (req: any, res) => {
+    try {
+      const photoId = parseInt(req.params.photoId);
+      const likes = await storage.getPhotoLikes(photoId);
+      res.json(likes);
+    } catch (error) {
+      console.error("Error fetching photo likes:", error);
+      res.status(500).json({ message: "Failed to fetch likes" });
+    }
+  });
+
+  app.post('/api/photos/:photoId/comments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const photoId = parseInt(req.params.photoId);
+      const { content } = req.body;
+
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ message: "Comment cannot be empty" });
+      }
+
+      const comment = await storage.addPhotoComment({
+        photoId,
+        userId,
+        content: content.trim(),
+      });
+
+      const [commentWithUser] = await storage.getPhotoComments(photoId);
+      res.status(201).json(commentWithUser);
+    } catch (error) {
+      console.error("Error adding photo comment:", error);
+      res.status(500).json({ message: "Failed to add comment" });
+    }
+  });
+
+  app.get('/api/photos/:photoId/comments', async (req: any, res) => {
+    try {
+      const photoId = parseInt(req.params.photoId);
+      const comments = await storage.getPhotoComments(photoId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching photo comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
   // Gift routes
   app.get('/api/gifts/received', isAuthenticated, async (req: any, res) => {
     try {
