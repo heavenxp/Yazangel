@@ -82,10 +82,10 @@ export default function Wallet() {
                 onClick={() => setLocation('/payment')} 
                 variant="outline"
                 size="sm"
-                data-testid="button-manage-payment"
+                data-testid="button-add-balance"
               >
                 <CreditCard className="w-3.5 h-3.5 mr-2" />
-                Manage Payment
+                Add Balance
               </Button>
             </div>
           </CardContent>
