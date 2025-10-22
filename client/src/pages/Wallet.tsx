@@ -70,7 +70,7 @@ export default function Wallet() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">Total Spent on Gifts</p>
+              <p className="text-sm text-muted-foreground mb-1">Total Gifted</p>
               <p className="text-2xl font-bold" data-testid="text-total-spent">
                 {formatCurrency(totalSpent)}
               </p>
@@ -104,7 +104,7 @@ export default function Wallet() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Spending Progress */}
+              {/* Gift Progress */}
               <div>
                 <div className="flex justify-between mb-2">
                   <span className="text-sm font-medium">Progress to {nextTier.name}</span>
@@ -115,7 +115,7 @@ export default function Wallet() {
                 <Progress value={progress.spentProgress} className="h-2" />
                 {progress.spentNeeded > 0 && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Spend {formatCurrency(progress.spentNeeded)} more to unlock {nextTier.name}
+                    Gift {formatCurrency(progress.spentNeeded)} more to unlock {nextTier.name}
                   </p>
                 )}
               </div>
@@ -167,7 +167,7 @@ export default function Wallet() {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground">Requirement</p>
+                        <p className="text-xs text-muted-foreground">Gifts Needed</p>
                         <p className="text-sm font-medium">
                           {formatCurrency(tier.minSpent)}
                         </p>
