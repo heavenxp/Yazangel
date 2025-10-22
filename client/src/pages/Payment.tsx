@@ -69,105 +69,98 @@ export default function Payment() {
           Back
         </Button>
 
-        <h1 className="text-2xl font-bold mb-6 flex items-center gap-2">
+        <h1 className="text-2xl font-bold mb-2 flex items-center gap-2">
           <Gift className="w-6 h-6" />
           Add Balance
         </h1>
+        <p className="text-muted-foreground mb-6">
+          Purchase gift credits and manage your payment methods
+        </p>
 
         {/* Gift Packages */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
-              Buy Gift Credits
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground mb-4">
-              Purchase gift credits to send to creators. Larger packages include bonus credits!
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {GIFT_PACKAGES.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className={`relative border rounded-lg p-4 ${
-                    pkg.popular ? 'border-primary bg-primary/5' : 'border-border'
-                  }`}
-                >
-                  {pkg.popular && (
-                    <Badge className="absolute -top-2 right-4 bg-primary" data-testid={`badge-popular-${pkg.id}`}>
-                      Most Popular
-                    </Badge>
-                  )}
-                  <div className="mb-4">
-                    <h3 className="text-2xl font-bold" data-testid={`text-credits-${pkg.id}`}>
-                      {formatCurrency(pkg.credits)}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">Gift Credits</p>
-                  </div>
-                  {pkg.discount > 0 && (
-                    <div className="mb-3">
-                      <Badge variant="secondary" data-testid={`badge-discount-${pkg.id}`}>
-                        {pkg.discount}% Bonus Credits
-                      </Badge>
-                    </div>
-                  )}
-                  <div className="mb-4">
-                    <p className="text-xl font-bold" data-testid={`text-price-${pkg.id}`}>
-                      {formatCurrency(pkg.price)}
-                    </p>
-                  </div>
-                  <Button 
-                    className="w-full" 
-                    variant={pkg.popular ? 'default' : 'outline'}
-                    data-testid={`button-buy-${pkg.id}`}
-                  >
-                    Purchase
-                  </Button>
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-primary" />
+            Buy Gift Credits
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {GIFT_PACKAGES.map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`relative border rounded-lg p-3 ${
+                  pkg.popular ? 'border-primary bg-primary/5' : 'border-border'
+                }`}
+              >
+                {pkg.popular && (
+                  <Badge className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary text-xs px-2" data-testid={`badge-popular-${pkg.id}`}>
+                    Popular
+                  </Badge>
+                )}
+                <div className="text-center mb-3 mt-2">
+                  <h3 className="text-xl font-bold" data-testid={`text-credits-${pkg.id}`}>
+                    {formatCurrency(pkg.credits)}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">Credits</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                {pkg.discount > 0 && (
+                  <div className="mb-2 text-center">
+                    <Badge variant="secondary" className="text-xs" data-testid={`badge-discount-${pkg.id}`}>
+                      +{pkg.discount}%
+                    </Badge>
+                  </div>
+                )}
+                <div className="text-center mb-3">
+                  <p className="text-lg font-bold" data-testid={`text-price-${pkg.id}`}>
+                    {formatCurrency(pkg.price)}
+                  </p>
+                </div>
+                <Button 
+                  className="w-full" 
+                  size="sm"
+                  variant={pkg.popular ? 'default' : 'outline'}
+                  data-testid={`button-buy-${pkg.id}`}
+                >
+                  Buy
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
 
-        {/* Payment Methods */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5" />
-              Payment Methods
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Manage your payment methods and billing information
-            </p>
-            <div className="border rounded-lg p-4 text-center">
-              <p className="text-muted-foreground mb-4">No payment methods added yet</p>
-              <Button data-testid="button-add-payment">
-                Add Payment Method
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Payment Methods */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <CreditCard className="w-4 h-4" />
+                Payment Methods
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="border rounded-lg p-4 text-center">
+                <p className="text-sm text-muted-foreground mb-3">No payment methods</p>
+                <Button size="sm" variant="outline" data-testid="button-add-payment">
+                  Add Method
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
-        {/* Subscriptions */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lock className="w-5 h-5" />
-              Active Subscriptions
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              View and manage your active subscriptions
-            </p>
-            <div className="border rounded-lg p-4 text-center">
-              <p className="text-muted-foreground">No active subscriptions</p>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Subscriptions */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Lock className="w-4 h-4" />
+                Subscriptions
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="border rounded-lg p-4 text-center">
+                <p className="text-sm text-muted-foreground">No active subscriptions</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
