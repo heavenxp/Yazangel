@@ -99,6 +99,25 @@ export const profilePhotos = pgTable("profile_photos", {
   profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
   url: text("url").notNull(),
   isPrimary: boolean("is_primary").default(false).notNull(),
+  likeCount: integer("like_count").default(0).notNull(),
+  commentCount: integer("comment_count").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Photo likes table
+export const photoLikes = pgTable("photo_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  photoId: integer("photo_id").notNull().references(() => profilePhotos.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Photo comments table
+export const photoComments = pgTable("photo_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  photoId: integer("photo_id").notNull().references(() => profilePhotos.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -506,4 +525,21 @@ export const insertUserSuspensionSchema = createInsertSchema(userSuspensions).om
   id: true,
   createdAt: true,
   isActive: true,
+});
+
+export type ProfilePhoto = typeof profilePhotos.$inferSelect;
+export type InsertProfilePhoto = typeof profilePhotos.$inferInsert;
+
+export type PhotoLike = typeof photoLikes.$inferSelect;
+export type InsertPhotoLike = typeof photoLikes.$inferInsert;
+export const insertPhotoLikeSchema = createInsertSchema(photoLikes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type PhotoComment = typeof photoComments.$inferSelect;
+export type InsertPhotoComment = typeof photoComments.$inferInsert;
+export const insertPhotoCommentSchema = createInsertSchema(photoComments).omit({
+  id: true,
+  createdAt: true,
 });
