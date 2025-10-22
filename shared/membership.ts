@@ -21,7 +21,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     color: 'text-gray-400',
     gradient: 'from-black via-gray-900 to-black',
     benefits: [
-      '0% gift discount'
+      'No discount'
     ]
   },
   silver: {

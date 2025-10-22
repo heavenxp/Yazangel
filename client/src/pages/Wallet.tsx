@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { ChevronLeft, Wallet as WalletIcon, TrendingUp, Award, Crown, Lock, Users } from "lucide-react";
+import { ChevronLeft, Wallet as WalletIcon, TrendingUp, Award, Crown, Lock, Users, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -13,9 +13,11 @@ import {
   formatCurrency,
   type MembershipLevel 
 } from "@shared/membership";
+import { useLocation } from "wouter";
 
 export default function Wallet() {
   const { user, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
 
   if (!isAuthenticated || !user) {
     return (
@@ -75,6 +77,14 @@ export default function Wallet() {
                 {formatCurrency(totalSpent)}
               </p>
             </div>
+            <Button 
+              onClick={() => setLocation('/payment')} 
+              className="w-full"
+              data-testid="button-manage-payment"
+            >
+              <CreditCard className="w-4 h-4 mr-2" />
+              Manage Payment & Subscriptions
+            </Button>
           </CardContent>
         </Card>
 

@@ -27,6 +27,7 @@ import AccountSettings from "@/pages/AccountSettings";
 import Wallet from "@/pages/Wallet";
 import Support from "@/pages/Support";
 import Privacy from "@/pages/Privacy";
+import Payment from "@/pages/Payment";
 import BottomNav from "@/components/BottomNav";
 
 function Router() {
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/settings" component={Settings} />
       <Route path="/account" component={AccountSettings} />
       <Route path="/wallet" component={Wallet} />
+      <Route path="/payment" component={Payment} />
       <Route path="/support" component={Support} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Privacy} />
