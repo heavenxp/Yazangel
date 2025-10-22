@@ -1,5 +1,5 @@
 import { MEMBERSHIP_TIERS, type MembershipLevel } from "@shared/membership";
-import { Crown, Shield, Gem, Award, Sparkles } from "lucide-react";
+import { Crown, Shield, Gem, Award, Sparkles, Trophy, Star, Zap } from "lucide-react";
 
 interface MembershipBadgeProps {
   level: MembershipLevel;
@@ -15,7 +15,7 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     
     switch (level) {
       case 'legendary':
-        return <Crown className="w-3 h-3 mr-1" />;
+        return <Zap className="w-3 h-3 mr-1" />;
       case 'exclusive':
         return <Sparkles className="w-3 h-3 mr-1" />;
       case 'diamond':
@@ -23,9 +23,9 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
       case 'platinum':
         return <Crown className="w-3 h-3 mr-1" />;
       case 'gold':
-        return <Award className="w-3 h-3 mr-1" />;
+        return <Trophy className="w-3 h-3 mr-1" />;
       case 'bronze':
-        return <Award className="w-3 h-3 mr-1" />;
+        return <Star className="w-3 h-3 mr-1" />;
       case 'silver':
         return <Shield className="w-3 h-3 mr-1" />;
       default:
@@ -36,22 +36,22 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   const getGradientClass = () => {
     switch (level) {
       case 'legendary':
-        return 'from-amber-500 via-yellow-300 to-amber-600';
+        return 'from-yellow-400 via-amber-300 to-yellow-500';
       case 'exclusive':
-        return 'from-rose-500 via-red-500 to-orange-600';
+        return 'from-pink-500 via-rose-400 to-red-500';
       case 'diamond':
-        return 'from-purple-500 via-fuchsia-500 to-pink-600';
+        return 'from-violet-600 via-purple-500 to-fuchsia-600';
       case 'platinum':
-        return 'from-cyan-400 via-blue-500 to-indigo-600';
+        return 'from-sky-400 via-cyan-300 to-blue-500';
       case 'gold':
-        return 'from-yellow-500 via-amber-400 to-yellow-600';
+        return 'from-yellow-600 via-yellow-500 to-amber-500';
       case 'bronze':
-        return 'from-amber-700 via-orange-600 to-amber-800';
+        return 'from-orange-700 via-orange-500 to-amber-700';
       case 'silver':
-        return 'from-slate-300 via-gray-400 to-slate-500';
+        return 'from-gray-400 via-slate-300 to-gray-500';
       case 'new':
       default:
-        return 'from-black via-gray-900 to-black';
+        return 'from-gray-800 via-gray-900 to-black';
     }
   };
   
