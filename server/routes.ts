@@ -12,6 +12,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Sanitize user object - remove sensitive fields
+  const sanitizeUser = (user: any) => {
+    const { passwordHash, ...sanitized } = user;
+    return sanitized;
+  };
+
   // Signup route
   app.post('/api/signup', async (req, res) => {
     try {
@@ -39,7 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (err) {
           return res.status(500).json({ message: "Failed to login after signup" });
         }
-        res.json(user);
+        res.json(sanitizeUser(user));
       });
     } catch (error) {
       console.error("Signup error:", error);
@@ -61,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(500).json({ message: "Login failed" });
         }
         const fullUser = await storage.getUser(user.id);
-        res.json(fullUser);
+        res.json(sanitizeUser(fullUser));
       });
     })(req, res, next);
   });
@@ -78,7 +84,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
-      res.json(user);
+      res.json(sanitizeUser(user));
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
