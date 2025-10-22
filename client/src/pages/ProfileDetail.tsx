@@ -19,11 +19,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight, LayoutGrid, Grid2x2, SquareIcon } from "lucide-react";
+import { MapPin, Star, Crown, MessageSquare, Image, Lock, ArrowLeft, ChevronDown, DollarSign, UserPlus, MessageCircle, CheckCircle, XCircle, Share2, X, Eye, Phone, MessageSquareText, FileText, Calendar, Shield, Heart, Mail, ChevronLeft, ChevronRight, LayoutGrid, Grid2x2, SquareIcon, Gift } from "lucide-react";
 import { FaTwitter, FaInstagram } from "react-icons/fa";
 import { SiOnlyfans } from "react-icons/si";
 import useEmblaCarousel from "embla-carousel-react";
 import type { Profile, Review, User, InsertReview, Service } from "@shared/schema";
+import GiftDialog from "@/components/GiftDialog";
 
 export default function ProfileDetail() {
   const { id } = useParams();
@@ -39,6 +40,7 @@ export default function ProfileDetail() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [imageSize, setImageSize] = useState<'standard' | 'large'>('standard');
+  const [showGiftDialog, setShowGiftDialog] = useState(false);
   
   // Carousel for gallery
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' });
@@ -408,7 +410,7 @@ export default function ProfileDetail() {
             )}
           </div>
 
-          {/* Action Buttons - Message & Tip */}
+          {/* Action Buttons - Message & Send Gift */}
           <div className="flex gap-3 mt-6">
             <Button
               className="flex-1 gap-2 bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white border-0 hover:opacity-90"
@@ -437,19 +439,21 @@ export default function ProfileDetail() {
                 if (!isAuthenticated) {
                   toast({
                     title: "Login Required",
-                    description: "Please log in to send tips",
+                    description: "Please log in to send gifts",
                   });
                   setTimeout(() => {
                     window.location.href = "/api/login";
                   }, 500);
+                } else if (profile.ownerUserId) {
+                  setShowGiftDialog(true);
                 } else {
-                  toast({ title: "Tip feature coming soon!" });
+                  toast({ title: "Unable to send gift to this profile" });
                 }
               }}
-              data-testid="button-tip"
+              data-testid="button-send-gift"
             >
-              <DollarSign className="w-4 h-4" />
-              Tip
+              <Gift className="w-4 h-4" />
+              Send Gift
             </Button>
           </div>
         </div>
@@ -1059,6 +1063,16 @@ export default function ProfileDetail() {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Gift Dialog */}
+        {profile.ownerUserId && (
+          <GiftDialog
+            open={showGiftDialog}
+            onOpenChange={setShowGiftDialog}
+            creatorId={parseInt(profile.ownerUserId)}
+            creatorName={profile.name}
+          />
+        )}
       </div>
     </div>
   );

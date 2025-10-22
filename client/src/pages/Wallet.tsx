@@ -181,7 +181,7 @@ export default function Wallet() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {(Object.keys(MEMBERSHIP_TIERS) as MembershipLevel[]).reverse().map((level) => {
+              {(Object.keys(MEMBERSHIP_TIERS) as MembershipLevel[]).map((level) => {
                 const tier = MEMBERSHIP_TIERS[level];
                 const isCurrentLevel = level === membershipLevel;
                 const isLocked = totalSpent < tier.minSpent || accountAgeDays < tier.minDays;

@@ -436,6 +436,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gift routes
+  app.post('/api/gifts', isAuthenticated, async (req: any, res) => {
+    try {
+      const fromUserId = req.user.claims.sub;
+      const { toUserId, giftType, message } = req.body;
+
+      if (!toUserId || !giftType) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      // Validate gift type and get amount
+      const GIFT_TYPES: Record<string, number> = {
+        rose: 100,
+        champagne: 500,
+        diamond: 2500,
+        yacht: 10000,
+      };
+
+      const amount = GIFT_TYPES[giftType];
+      if (!amount) {
+        return res.status(400).json({ message: "Invalid gift type" });
+      }
+
+      // Verify recipient exists and is a creator
+      const recipient = await storage.getUser(toUserId);
+      if (!recipient) {
+        return res.status(404).json({ message: "Recipient not found" });
+      }
+
+      // Send the gift
+      const gift = await storage.sendGift({
+        fromUserId,
+        toUserId,
+        giftType,
+        amount,
+        message,
+      });
+
+      res.status(201).json(gift);
+    } catch (error) {
+      console.error("Error sending gift:", error);
+      res.status(500).json({ message: "Failed to send gift" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

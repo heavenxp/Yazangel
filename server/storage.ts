@@ -8,6 +8,7 @@ import {
   follows,
   posts,
   profileUnlocks,
+  gifts,
   type User,
   type UpsertUser,
   type Profile,
@@ -19,6 +20,8 @@ import {
   type Follow,
   type Post,
   type InsertPost,
+  type Gift,
+  type InsertGift,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -71,6 +74,11 @@ export interface IStorage {
   // Profile unlock operations
   unlockProfile(userId: string, profileId: string): Promise<void>;
   isProfileUnlocked(userId: string, profileId: string): Promise<boolean>;
+  
+  // Gift operations
+  sendGift(gift: InsertGift): Promise<Gift>;
+  getUserGiftsSent(userId: string): Promise<Gift[]>;
+  getUserGiftsReceived(userId: string): Promise<Gift[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -382,6 +390,48 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return !!result;
+  }
+
+  // Gift operations
+  async sendGift(giftData: InsertGift): Promise<Gift> {
+    // Insert the gift record
+    const [gift] = await db.insert(gifts).values(giftData).returning();
+    
+    // Update sender's totalSpent
+    await db
+      .update(users)
+      .set({ 
+        totalSpent: sql`${users.totalSpent} + ${giftData.amount}`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, giftData.fromUserId));
+    
+    // Update receiver's totalGiftsReceived
+    await db
+      .update(users)
+      .set({ 
+        totalGiftsReceived: sql`${users.totalGiftsReceived} + ${giftData.amount}`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, giftData.toUserId));
+    
+    return gift;
+  }
+
+  async getUserGiftsSent(userId: string): Promise<Gift[]> {
+    return await db
+      .select()
+      .from(gifts)
+      .where(eq(gifts.fromUserId, userId))
+      .orderBy(desc(gifts.createdAt));
+  }
+
+  async getUserGiftsReceived(userId: string): Promise<Gift[]> {
+    return await db
+      .select()
+      .from(gifts)
+      .where(eq(gifts.toUserId, userId))
+      .orderBy(desc(gifts.createdAt));
   }
 }
 

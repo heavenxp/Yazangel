@@ -51,6 +51,7 @@ export const users = pgTable("users", {
 // Escort profiles table
 export const profiles = pgTable("profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ownerUserId: varchar("owner_user_id").references(() => users.id, { onDelete: 'cascade' }), // User who owns this profile
   name: varchar("name", { length: 255 }).notNull(),
   age: integer("age"),
   height: varchar("height", { length: 50 }),
