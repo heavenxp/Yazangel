@@ -23,6 +23,9 @@ import Settings from "@/pages/Settings";
 import ProfileDashboard from "@/pages/ProfileDashboard";
 import Messages from "@/pages/Messages";
 import AccountSettings from "@/pages/AccountSettings";
+import Wallet from "@/pages/Wallet";
+import Support from "@/pages/Support";
+import Privacy from "@/pages/Privacy";
 import BottomNav from "@/components/BottomNav";
 
 function Router() {
@@ -46,6 +49,10 @@ function Router() {
       <Route path="/creator/dashboard" component={CreatorDashboard} />
       <Route path="/settings" component={Settings} />
       <Route path="/account" component={AccountSettings} />
+      <Route path="/wallet" component={Wallet} />
+      <Route path="/support" component={Support} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Privacy} />
       <Route path="/profile" component={ProfileDashboard} />
       <Route path="/messages" component={Messages} />
       
