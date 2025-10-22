@@ -1,6 +1,5 @@
-import { Badge } from "@/components/ui/badge";
 import { MEMBERSHIP_TIERS, type MembershipLevel } from "@shared/membership";
-import { Crown, Shield, Gem, Award } from "lucide-react";
+import { Crown, Shield, Gem, Award, Sparkles } from "lucide-react";
 
 interface MembershipBadgeProps {
   level: MembershipLevel;
@@ -16,11 +15,13 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     
     switch (level) {
       case 'exclusive':
-        return <Gem className="w-3 h-3 mr-1" />;
+        return <Sparkles className="w-3 h-3 mr-1" />;
       case 'diamond':
+        return <Gem className="w-3 h-3 mr-1" />;
       case 'platinum':
         return <Crown className="w-3 h-3 mr-1" />;
       case 'gold':
+        return <Award className="w-3 h-3 mr-1" />;
       case 'bronze':
         return <Award className="w-3 h-3 mr-1" />;
       case 'silver':
@@ -31,12 +32,12 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   };
   
   return (
-    <Badge 
-      className={`bg-gradient-to-r ${tier.gradient} text-white border-0 ${className}`}
+    <div 
+      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold bg-gradient-to-r ${tier.gradient} text-white shadow-lg ${className}`}
       data-testid={`badge-membership-${level}`}
     >
       {getIcon()}
       {tier.name}
-    </Badge>
+    </div>
   );
 }
