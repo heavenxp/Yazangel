@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -1108,6 +1108,7 @@ export default function ProfileDetail() {
           <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
             <DialogContent className="max-w-4xl w-full h-[95vh] p-0 bg-black overflow-hidden">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
+              <DialogDescription className="sr-only">View profile photos</DialogDescription>
               
               {/* Header - Profile Info */}
               <div className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent p-4">
