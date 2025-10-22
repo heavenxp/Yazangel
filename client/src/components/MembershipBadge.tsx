@@ -33,31 +33,31 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     }
   };
   
-  const getGradientClass = () => {
+  const getBadgeStyle = () => {
     switch (level) {
       case 'legendary':
-        return 'from-indigo-500 via-purple-500 to-pink-500';
+        return 'bg-gradient-to-br from-purple-600 to-purple-700 border border-purple-400/30';
       case 'exclusive':
-        return 'from-red-600 via-rose-500 to-pink-600';
+        return 'bg-gradient-to-br from-rose-600 to-rose-700 border border-rose-400/30';
       case 'diamond':
-        return 'from-cyan-400 via-blue-300 to-purple-400';
+        return 'bg-gradient-to-br from-blue-600 to-blue-700 border border-blue-400/30';
       case 'platinum':
-        return 'from-slate-400 via-zinc-300 to-slate-500';
+        return 'bg-gradient-to-br from-slate-500 to-slate-600 border border-slate-300/30';
       case 'gold':
-        return 'from-amber-500 via-yellow-400 to-orange-500';
+        return 'bg-gradient-to-br from-amber-600 to-amber-700 border border-amber-400/30';
       case 'bronze':
-        return 'from-orange-600 via-amber-600 to-yellow-700';
+        return 'bg-gradient-to-br from-orange-700 to-orange-800 border border-orange-500/30';
       case 'silver':
-        return 'from-gray-300 via-slate-200 to-gray-400';
+        return 'bg-gradient-to-br from-gray-500 to-gray-600 border border-gray-300/30';
       case 'new':
       default:
-        return 'from-gray-900 via-black to-gray-900';
+        return 'bg-gradient-to-br from-gray-700 to-gray-800 border border-gray-600/30';
     }
   };
   
   return (
     <div 
-      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold bg-gradient-to-r ${getGradientClass()} text-white shadow-lg ${className}`}
+      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold ${getBadgeStyle()} text-white shadow-sm ${className}`}
       data-testid={`badge-membership-${level}`}
     >
       {getIcon()}
