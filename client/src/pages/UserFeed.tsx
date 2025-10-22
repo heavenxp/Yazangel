@@ -8,14 +8,19 @@ import YachtingHeader from "@/components/YachtingHeader";
 import type { Profile, Post as PostType } from "@shared/schema";
 
 export default function UserFeed() {
-  const { data: user } = useQuery<any>({ queryKey: ['/api/auth/user'] });
+  const { data: user } = useQuery<any>({ 
+    queryKey: ['/api/auth/user'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
   const { data: following, isLoading: followingLoading } = useQuery<Profile[]>({
     queryKey: ['/api/following'],
     enabled: !!user,
+    staleTime: 2 * 60 * 1000, // Cache for 2 minutes
   });
   const { data: feedPosts, isLoading: postsLoading } = useQuery<(PostType & { user?: any })[]>({
     queryKey: ['/api/posts/feed'],
     enabled: !!user,
+    staleTime: 1 * 60 * 1000, // Cache for 1 minute
   });
 
   return (
