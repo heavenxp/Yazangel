@@ -3,11 +3,14 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ChevronLeft, User, Mail, Lock, Save } from "lucide-react";
+import { ChevronLeft, User, Camera, Save } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import YachtingHeader from "@/components/YachtingHeader";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -18,112 +21,59 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 
-const usernameSchema = z.object({
+const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
-});
-
-const emailSchema = z.object({
-  email: z.string().email("Invalid email address"),
-});
-
-const passwordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string().min(1, "Please confirm your password"),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
+  bio: z.string().max(500, "Bio must be less than 500 characters").optional(),
+  location: z.string().max(100, "Location must be less than 100 characters").optional(),
+  website: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  instagram: z.string().optional(),
+  twitter: z.string().optional(),
 });
 
 export default function AccountSettings() {
   const { toast } = useToast();
+  const [profileImageUrl, setProfileImageUrl] = useState<string>("");
+  
   const { data: user, isLoading } = useQuery<any>({ 
     queryKey: ['/api/auth/user'],
     staleTime: 5 * 60 * 1000,
   });
 
-  const usernameForm = useForm({
-    resolver: zodResolver(usernameSchema),
+  const form = useForm({
+    resolver: zodResolver(profileSchema),
     defaultValues: {
       firstName: user?.firstName || "",
       lastName: user?.lastName || "",
+      bio: user?.bio || "",
+      location: user?.location || "",
+      website: user?.website || "",
+      instagram: user?.instagram || "",
+      twitter: user?.twitter || "",
     },
   });
 
-  const emailForm = useForm({
-    resolver: zodResolver(emailSchema),
-    defaultValues: {
-      email: user?.email || "",
-    },
-  });
-
-  const passwordForm = useForm({
-    resolver: zodResolver(passwordSchema),
-    defaultValues: {
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    },
-  });
-
-  const updateUsernameMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof usernameSchema>) => {
-      return apiRequest('PATCH', '/api/auth/update-name', data);
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof profileSchema>) => {
+      return apiRequest('PATCH', '/api/auth/update-profile', {
+        ...data,
+        profileImageUrl: profileImageUrl || user?.profileImageUrl,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       toast({
         title: "Success",
-        description: "Your name has been updated",
+        description: "Your profile has been updated",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to update name",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const updateEmailMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof emailSchema>) => {
-      return apiRequest('PATCH', '/api/auth/update-email', data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      toast({
-        title: "Success",
-        description: "Your email has been updated",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update email",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const updatePasswordMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof passwordSchema>) => {
-      return apiRequest('PATCH', '/api/auth/update-password', data);
-    },
-    onSuccess: () => {
-      passwordForm.reset();
-      toast({
-        title: "Success",
-        description: "Your password has been updated",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update password. Check your current password.",
+        description: "Failed to update profile",
         variant: "destructive",
       });
     },
@@ -172,150 +122,203 @@ export default function AccountSettings() {
           Account Settings
         </h1>
 
-        {/* Change Username */}
+        {/* Profile Photo & Basic Info */}
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <User className="w-4 h-4" />
-              Change Name
+              <Camera className="w-4 h-4" />
+              Profile Photo
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <Form {...usernameForm}>
-              <form onSubmit={usernameForm.handleSubmit((data) => updateUsernameMutation.mutate(data))} className="space-y-4">
-                <FormField
-                  control={usernameForm.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>First Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} data-testid="input-first-name" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[3px]">
+                  <div className="w-full h-full rounded-full bg-background p-[3px]">
+                    <Avatar className="w-full h-full">
+                      <AvatarImage src={profileImageUrl || user.profileImageUrl || undefined} alt={user.firstName || 'Profile'} />
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-2xl">
+                        {user.firstName?.[0]}{user.lastName?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1">
+                <Label htmlFor="profile-image" className="text-sm font-medium mb-2 block">
+                  Profile Image URL
+                </Label>
+                <Input
+                  id="profile-image"
+                  placeholder="https://example.com/photo.jpg"
+                  value={profileImageUrl || user.profileImageUrl || ""}
+                  onChange={(e) => setProfileImageUrl(e.target.value)}
+                  data-testid="input-profile-image"
                 />
-                <FormField
-                  control={usernameForm.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Last Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} data-testid="input-last-name" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  disabled={updateUsernameMutation.isPending}
-                  data-testid="button-save-name"
+                <p className="text-xs text-muted-foreground mt-1">
+                  Enter a URL to your profile picture
+                </p>
+              </div>
+            </div>
+            
+            {/* Account Type Badge */}
+            <div className="mt-6 pt-6 border-t">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium">Account Type</p>
+                  <p className="text-xs text-muted-foreground">Managed by Replit Auth</p>
+                </div>
+                <Badge 
+                  variant={user.userType === 'creator' ? 'default' : 'secondary'}
+                  className="bg-gradient-to-r from-primary to-pink-500"
+                  data-testid="badge-user-type"
                 >
-                  <Save className="w-4 h-4 mr-2" />
-                  {updateUsernameMutation.isPending ? "Saving..." : "Save Name"}
-                </Button>
-              </form>
-            </Form>
+                  {user.userType === 'creator' ? 'Creator' : 'Regular User'}
+                </Badge>
+              </div>
+              <div className="mt-3">
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium">Email:</span> {user.email}
+                </p>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Change Email */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Mail className="w-4 h-4" />
-              Change Email
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...emailForm}>
-              <form onSubmit={emailForm.handleSubmit((data) => updateEmailMutation.mutate(data))} className="space-y-4">
-                <FormField
-                  control={emailForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email Address</FormLabel>
-                      <FormControl>
-                        <Input {...field} type="email" data-testid="input-email" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  disabled={updateEmailMutation.isPending}
-                  data-testid="button-save-email"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {updateEmailMutation.isPending ? "Saving..." : "Save Email"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
-        {/* Change Password */}
+        {/* Profile Information */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Lock className="w-4 h-4" />
-              Change Password
+              <User className="w-4 h-4" />
+              Profile Information
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <Form {...passwordForm}>
-              <form onSubmit={passwordForm.handleSubmit((data) => updatePasswordMutation.mutate(data))} className="space-y-4">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-4">
+                {/* Name Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="input-first-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="input-last-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Bio */}
                 <FormField
-                  control={passwordForm.control}
-                  name="currentPassword"
+                  control={form.control}
+                  name="bio"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Current Password</FormLabel>
+                      <FormLabel>Bio</FormLabel>
                       <FormControl>
-                        <Input {...field} type="password" data-testid="input-current-password" />
+                        <Textarea 
+                          {...field} 
+                          placeholder="Tell us about yourself..."
+                          className="resize-none"
+                          rows={4}
+                          data-testid="input-bio"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {field.value?.length || 0}/500 characters
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Location */}
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Location</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="City, Country" data-testid="input-location" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
+                {/* Website */}
                 <FormField
-                  control={passwordForm.control}
-                  name="newPassword"
+                  control={form.control}
+                  name="website"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>New Password</FormLabel>
+                      <FormLabel>Website</FormLabel>
                       <FormControl>
-                        <Input {...field} type="password" data-testid="input-new-password" />
+                        <Input {...field} placeholder="https://yourwebsite.com" data-testid="input-website" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={passwordForm.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirm New Password</FormLabel>
-                      <FormControl>
-                        <Input {...field} type="password" data-testid="input-confirm-password" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+
+                {/* Social Links */}
+                <div className="space-y-4 pt-4 border-t">
+                  <h3 className="text-sm font-medium">Social Media</h3>
+                  <FormField
+                    control={form.control}
+                    name="instagram"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Instagram Username</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="@username" data-testid="input-instagram" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="twitter"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Twitter/X Username</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="@username" data-testid="input-twitter" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
                 <Button 
                   type="submit" 
-                  disabled={updatePasswordMutation.isPending}
-                  data-testid="button-save-password"
+                  disabled={updateProfileMutation.isPending}
+                  className="w-full bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
+                  data-testid="button-save-profile"
                 >
                   <Save className="w-4 h-4 mr-2" />
-                  {updatePasswordMutation.isPending ? "Saving..." : "Change Password"}
+                  {updateProfileMutation.isPending ? "Saving..." : "Save Profile"}
                 </Button>
               </form>
             </Form>

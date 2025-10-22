@@ -32,6 +32,11 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  bio: text("bio"),
+  location: varchar("location", { length: 100 }),
+  website: varchar("website", { length: 255 }),
+  instagram: varchar("instagram", { length: 100 }),
+  twitter: varchar("twitter", { length: 100 }),
   userType: varchar("user_type", { length: 20 }).notNull().default('regular'), // 'regular' or 'creator'
   creatorProfileId: varchar("creator_profile_id"), // Links to profiles table if user is a creator
   isVerified: boolean("is_verified").default(false).notNull(),

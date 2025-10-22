@@ -22,56 +22,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Account update routes
-  app.patch('/api/auth/update-name', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/auth/update-profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName } = req.body;
+      const { firstName, lastName, bio, location, website, instagram, twitter, profileImageUrl } = req.body;
       
       if (!firstName || !lastName) {
         return res.status(400).json({ message: "First name and last name are required" });
       }
 
-      const updatedUser = await storage.updateUserName(userId, firstName, lastName);
+      const updatedUser = await storage.updateUser(userId, {
+        firstName,
+        lastName,
+        bio,
+        location,
+        website,
+        instagram,
+        twitter,
+        profileImageUrl,
+      });
+      
       res.json(updatedUser);
     } catch (error) {
-      console.error("Error updating name:", error);
-      res.status(500).json({ message: "Failed to update name" });
-    }
-  });
-
-  app.patch('/api/auth/update-email', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { email } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-      }
-
-      const updatedUser = await storage.updateUserEmail(userId, email);
-      res.json(updatedUser);
-    } catch (error) {
-      console.error("Error updating email:", error);
-      res.status(500).json({ message: "Failed to update email" });
-    }
-  });
-
-  app.patch('/api/auth/update-password', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { currentPassword, newPassword } = req.body;
-      
-      if (!currentPassword || !newPassword) {
-        return res.status(400).json({ message: "Current and new passwords are required" });
-      }
-
-      // Note: Password verification would happen here in a real app
-      // For now, we'll just update the password
-      await storage.updateUserPassword(userId, newPassword);
-      res.json({ message: "Password updated successfully" });
-    } catch (error) {
-      console.error("Error updating password:", error);
-      res.status(500).json({ message: "Failed to update password" });
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 

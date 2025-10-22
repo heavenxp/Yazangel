@@ -28,9 +28,6 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, data: Partial<User>): Promise<User | undefined>;
-  updateUserName(id: string, firstName: string, lastName: string): Promise<User | undefined>;
-  updateUserEmail(id: string, email: string): Promise<User | undefined>;
-  updateUserPassword(id: string, password: string): Promise<void>;
   
   // Profile operations
   getAllProfiles(): Promise<Profile[]>;
@@ -283,33 +280,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
-  }
-
-  async updateUserName(id: string, firstName: string, lastName: string): Promise<User | undefined> {
-    const [user] = await db
-      .update(users)
-      .set({ firstName, lastName, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    return user;
-  }
-
-  async updateUserEmail(id: string, email: string): Promise<User | undefined> {
-    const [user] = await db
-      .update(users)
-      .set({ email, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    return user;
-  }
-
-  async updateUserPassword(id: string, password: string): Promise<void> {
-    // In a real app, this would hash the password before storing
-    // For now, we'll just store it (note: Replit Auth manages auth, so this is a placeholder)
-    await db
-      .update(users)
-      .set({ updatedAt: new Date() })
-      .where(eq(users.id, id));
   }
 
   // Follow operations
