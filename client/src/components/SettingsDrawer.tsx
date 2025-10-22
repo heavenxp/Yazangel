@@ -25,30 +25,31 @@ export default function SettingsDrawer() {
 
   return (
     <div className="space-y-6">
-      {/* Account Settings */}
-      <Card>
+      {/* Account Settings - Clickable */}
+      <Card 
+        className="cursor-pointer hover-elevate active-elevate-2 transition-all"
+        onClick={() => window.location.href = '/account'}
+        data-testid="card-account"
+      >
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <User className="w-4 h-4" />
-            Account
+          <CardTitle className="flex items-center justify-between text-base">
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4" />
+              Account
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
+        <CardContent className="space-y-2">
+          <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">Email</p>
-            <p className="font-medium text-sm" data-testid="text-user-email">{user.email}</p>
+            <p className="font-medium text-sm truncate max-w-[200px]" data-testid="text-user-email">{user.email}</p>
           </div>
-          <div className="space-y-2">
+          <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">Name</p>
             <p className="font-medium text-sm" data-testid="text-user-name">
               {user.firstName} {user.lastName}
             </p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Account Type</p>
-            <Badge variant="outline" className="text-xs" data-testid="badge-user-type">
-              {user.userType === 'creator' ? 'Creator' : 'Regular User'}
-            </Badge>
           </div>
         </CardContent>
       </Card>
