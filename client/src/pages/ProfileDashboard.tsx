@@ -375,19 +375,37 @@ export default function ProfileDashboard() {
                             className="w-full h-full object-cover" 
                             data-testid={`img-photo-${photo.id}`}
                           />
+                          {/* Primary Photo Badge */}
+                          {photo.isPrimary && (
+                            <div className="absolute top-2 left-2">
+                              <Badge className="bg-primary text-primary-foreground gap-1" data-testid={`badge-primary-${photo.id}`}>
+                                <Star className="w-3 h-3 fill-current" />
+                                Primary
+                              </Badge>
+                            </div>
+                          )}
                           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                             <Button
                               size="sm"
                               variant="secondary"
                               onClick={async () => {
-                                await apiRequest(`/api/photos/${photo.id}/set-primary`, {
-                                  method: 'POST',
-                                });
-                                queryClient.invalidateQueries({ queryKey: ['/api/profiles', creatorProfile?.id] });
-                                toast({
-                                  title: "Success",
-                                  description: "Primary photo updated!",
-                                });
+                                try {
+                                  await apiRequest(`/api/photos/${photo.id}/set-primary`, {
+                                    method: 'POST',
+                                  });
+                                  queryClient.invalidateQueries({ queryKey: ['/api/photos', creatorProfile?.id] });
+                                  queryClient.invalidateQueries({ queryKey: ['/api/profiles', creatorProfile?.id] });
+                                  toast({
+                                    title: "Success",
+                                    description: "Primary photo updated!",
+                                  });
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: "Failed to update primary photo",
+                                    variant: "destructive",
+                                  });
+                                }
                               }}
                               data-testid={`button-set-primary-${photo.id}`}
                             >
@@ -398,14 +416,23 @@ export default function ProfileDashboard() {
                               variant="destructive"
                               onClick={async () => {
                                 if (confirm('Delete this photo?')) {
-                                  await apiRequest(`/api/photos/${photo.id}`, {
-                                    method: 'DELETE',
-                                  });
-                                  queryClient.invalidateQueries({ queryKey: ['/api/photos', creatorProfile?.id] });
-                                  toast({
-                                    title: "Success",
-                                    description: "Photo deleted!",
-                                  });
+                                  try {
+                                    await apiRequest(`/api/photos/${photo.id}`, {
+                                      method: 'DELETE',
+                                    });
+                                    queryClient.invalidateQueries({ queryKey: ['/api/photos', creatorProfile?.id] });
+                                    queryClient.invalidateQueries({ queryKey: ['/api/profiles', creatorProfile?.id] });
+                                    toast({
+                                      title: "Success",
+                                      description: "Photo deleted!",
+                                    });
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Failed to delete photo",
+                                      variant: "destructive",
+                                    });
+                                  }
                                 }
                               }}
                               data-testid={`button-delete-photo-${photo.id}`}

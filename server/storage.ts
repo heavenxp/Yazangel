@@ -540,17 +540,32 @@ export class DatabaseStorage implements IStorage {
   }
   
   async setProfilePhotoPrimary(profileId: string, photoId: number): Promise<void> {
-    // First, unset all photos as primary for this profile
+    // First, get the photo URL
+    const photo = await this.getProfilePhoto(photoId);
+    if (!photo) {
+      throw new Error("Photo not found");
+    }
+    
+    // Unset all photos as primary for this profile
     await db
       .update(profilePhotos)
       .set({ isPrimary: false })
       .where(eq(profilePhotos.profileId, profileId));
     
-    // Then set the specified photo as primary
+    // Set the specified photo as primary
     await db
       .update(profilePhotos)
       .set({ isPrimary: true })
       .where(eq(profilePhotos.id, photoId));
+    
+    // Update the profile's imageUrl to match the primary photo
+    await db
+      .update(profiles)
+      .set({ 
+        imageUrl: photo.url,
+        updatedAt: new Date()
+      })
+      .where(eq(profiles.id, profileId));
   }
   
   // Analytics operations

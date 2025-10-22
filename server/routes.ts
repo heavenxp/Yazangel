@@ -702,6 +702,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/photos/:id/set-primary', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const photoId = parseInt(req.params.id);
+
+      // Verify photo ownership
+      const photo = await storage.getProfilePhoto(photoId);
+      if (!photo) {
+        return res.status(404).json({ message: "Photo not found" });
+      }
+
+      const profile = await storage.getProfile(photo.profileId);
+      if (profile?.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      await storage.setProfilePhotoPrimary(photo.profileId, photoId);
+      res.json({ message: "Primary photo set successfully" });
+    } catch (error) {
+      console.error("Error setting primary photo:", error);
+      res.status(500).json({ message: "Failed to set primary photo" });
+    }
+  });
+
   app.get('/api/photos/:profileId', async (req: any, res) => {
     try {
       const profileId = req.params.profileId;
@@ -710,38 +734,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching profile photos:", error);
       res.status(500).json({ message: "Failed to fetch photos" });
-    }
-  });
-
-  app.post('/api/photos/:id/set-primary', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const photoId = parseInt(req.params.id);
-
-      // Get the photo
-      const photo = await storage.getProfilePhoto(photoId);
-      if (!photo) {
-        return res.status(404).json({ message: "Photo not found" });
-      }
-
-      // Verify user owns the profile this photo belongs to
-      const profile = await storage.getProfile(photo.profileId);
-      if (!profile || profile.ownerUserId !== userId) {
-        return res.status(403).json({ message: "Unauthorized: You don't own this profile" });
-      }
-
-      // Set this photo as primary (atomically unsets others)
-      await storage.setProfilePhotoPrimary(photo.profileId, photoId);
-      
-      // Also update the profile's main imageUrl
-      await storage.updateProfile(photo.profileId, {
-        imageUrl: photo.url,
-      });
-
-      res.json({ message: "Primary photo updated successfully" });
-    } catch (error) {
-      console.error("Error setting primary photo:", error);
-      res.status(500).json({ message: "Failed to set primary photo" });
     }
   });
 
