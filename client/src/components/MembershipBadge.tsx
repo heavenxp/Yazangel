@@ -33,9 +33,31 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
     }
   };
   
+  const getGradientClass = () => {
+    switch (level) {
+      case 'legendary':
+        return 'from-amber-500 via-yellow-300 to-amber-600';
+      case 'exclusive':
+        return 'from-rose-500 via-red-500 to-orange-600';
+      case 'diamond':
+        return 'from-purple-500 via-fuchsia-500 to-pink-600';
+      case 'platinum':
+        return 'from-cyan-400 via-blue-500 to-indigo-600';
+      case 'gold':
+        return 'from-yellow-500 via-amber-400 to-yellow-600';
+      case 'bronze':
+        return 'from-amber-700 via-orange-600 to-amber-800';
+      case 'silver':
+        return 'from-slate-300 via-gray-400 to-slate-500';
+      case 'new':
+      default:
+        return 'from-black via-gray-900 to-black';
+    }
+  };
+  
   return (
     <div 
-      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold bg-gradient-to-r ${tier.gradient} text-white shadow-lg ${className}`}
+      className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold bg-gradient-to-r ${getGradientClass()} text-white shadow-lg ${className}`}
       data-testid={`badge-membership-${level}`}
     >
       {getIcon()}
