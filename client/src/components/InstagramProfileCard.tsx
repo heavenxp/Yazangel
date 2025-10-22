@@ -60,11 +60,18 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div className="relative aspect-square overflow-hidden">
+        {/* Gradient Background Fallback */}
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400" />
+        
+        {/* Profile Image */}
         <img
           src={profile.imageUrl}
           alt={profile.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           data-testid={`img-profile-${profile.id}`}
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
         />
         
         {/* Gradient overlay */}

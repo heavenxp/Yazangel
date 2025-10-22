@@ -67,7 +67,7 @@ export default function Header() {
                   <Button variant="ghost" size="icon" className="relative" data-testid="button-user-menu">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'User'} />
-                      <AvatarFallback className="bg-primary text-primary-foreground">
+                      <AvatarFallback className="bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400 text-white font-bold text-xs">
                         {user.firstName?.[0] || user.email?.[0] || 'U'}
                       </AvatarFallback>
                     </Avatar>

@@ -17,7 +17,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         <div className="flex items-start gap-4">
           <Avatar className="h-12 w-12">
             <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || 'User'} />
-            <AvatarFallback className="bg-primary/10 text-primary">
+            <AvatarFallback className="bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400 text-white font-bold">
               {user?.firstName?.[0] || user?.email?.[0] || 'U'}
             </AvatarFallback>
           </Avatar>
