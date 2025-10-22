@@ -1,8 +1,10 @@
-// API routes - Replit Auth integration
+// API routes - Local email/password authentication
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin, isVerified } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdmin, isVerified } from "./localAuth";
+import passport from "passport";
+import bcrypt from "bcrypt";
 import { insertReviewSchema, insertVerificationRequestSchema, insertCreatorApplicationSchema } from "@shared/schema";
 import { moderateContent, getSeverityFromScore } from "./moderation";
 
@@ -10,10 +12,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
+  // Signup route
+  app.post('/api/signup', async (req, res) => {
+    try {
+      const { email, password, firstName, lastName } = req.body;
+
+      if (!email || !password || !firstName || !lastName) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "Email already in use" });
+      }
+
+      const passwordHash = await bcrypt.hash(password, 10);
+      
+      const user = await storage.upsertUser({
+        email,
+        passwordHash,
+        firstName,
+        lastName,
+      });
+
+      req.login({ id: user.id }, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to login after signup" });
+        }
+        res.json(user);
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Failed to create account" });
+    }
+  });
+
+  // Login route
+  app.post('/api/login', (req, res, next) => {
+    passport.authenticate('local', (err: any, user: any, info: any) => {
+      if (err) {
+        return res.status(500).json({ message: "Authentication error" });
+      }
+      if (!user) {
+        return res.status(401).json({ message: info?.message || "Invalid email or password" });
+      }
+      req.login(user, async (loginErr) => {
+        if (loginErr) {
+          return res.status(500).json({ message: "Login failed" });
+        }
+        const fullUser = await storage.getUser(user.id);
+        res.json(fullUser);
+      });
+    })(req, res, next);
+  });
+
+  // Logout route
+  app.post('/api/logout', (req, res) => {
+    req.logout(() => {
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -25,7 +88,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Account update routes
   app.patch('/api/auth/update-profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { firstName, lastName, bio, location, website, instagram, twitter, profileImageUrl } = req.body;
       
       if (!firstName || !lastName) {
@@ -126,7 +189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/profiles/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const profileId = req.params.id;
 
       // Verify user owns this profile
@@ -245,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/profiles/:id/reviews', isAuthenticated, isVerified, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const profileId = req.params.id;
       
       const validationResult = insertReviewSchema.safeParse({
@@ -274,7 +337,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/my-reviews', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const reviews = await storage.getUserReviews(userId);
       res.json(reviews);
     } catch (error) {
@@ -286,7 +349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Verification routes
   app.get('/api/verification/status', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const request = await storage.getUserVerificationRequest(userId);
       
       if (!request) {
@@ -302,7 +365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/verification/submit', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       const validationResult = insertVerificationRequestSchema.safeParse({
         ...req.body,
@@ -337,7 +400,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/verification-requests/:id/approve', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const request = await storage.updateVerificationRequest(req.params.id, {
         status: 'approved',
         reviewedBy: adminId,
@@ -357,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/verification-requests/:id/reject', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const { reason } = req.body;
 
       if (!reason || typeof reason !== 'string') {
@@ -385,7 +448,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Favorite routes
   app.post('/api/favorites/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       await storage.addFavorite(userId, profileId);
       res.status(201).json({ message: "Added to favorites" });
@@ -397,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/favorites/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       await storage.removeFavorite(userId, profileId);
       res.json({ message: "Removed from favorites" });
@@ -409,7 +472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/favorites/check/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       const isFav = await storage.isFavorite(userId, profileId);
       res.json({ isFavorite: isFav });
@@ -421,7 +484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/favorites', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const favoriteProfiles = await storage.getUserFavorites(userId);
       res.json(favoriteProfiles);
     } catch (error) {
@@ -433,7 +496,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User type management routes
   app.post('/api/user/set-type', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { userType } = req.body;
 
       if (!userType || !['regular', 'creator'].includes(userType)) {
@@ -451,7 +514,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Follow routes
   app.post('/api/follows/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       await storage.followProfile(userId, profileId);
       res.status(201).json({ message: "Followed profile" });
@@ -463,7 +526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/follows/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       await storage.unfollowProfile(userId, profileId);
       res.json({ message: "Unfollowed profile" });
@@ -475,7 +538,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/follows/check/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       const following = await storage.isFollowing(userId, profileId);
       res.json({ isFollowing: following });
@@ -487,7 +550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/following', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const following = await storage.getUserFollowing(userId);
       res.json(following);
     } catch (error) {
@@ -499,7 +562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Post routes
   app.get('/api/posts/feed', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const feedPosts = await storage.getFeedPosts(userId);
       res.json(feedPosts);
     } catch (error) {
@@ -520,7 +583,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/posts', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { content, imageUrl, serviceType, price, availability, location, duration } = req.body;
 
       if (!content || content.trim().length === 0) {
@@ -600,7 +663,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/posts/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const post = await storage.getPost(req.params.id);
 
       if (!post) {
@@ -621,7 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/posts/:id/like', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const isLiked = await storage.isPostLiked(userId, id);
@@ -640,7 +703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/posts/:id/liked', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const liked = await storage.isPostLiked(userId, req.params.id);
       res.json({ liked });
     } catch (error) {
@@ -652,7 +715,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Comment routes
   app.post('/api/comments', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { postId, content, parentCommentId } = req.body;
 
       if (!content || content.trim().length === 0) {
@@ -686,7 +749,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Messaging routes
   app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversations = await storage.getUserConversations(userId);
       res.json(conversations);
     } catch (error) {
@@ -697,7 +760,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { recipientId } = req.body;
 
       if (!recipientId) {
@@ -714,7 +777,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const conversation = await storage.getConversation(id);
@@ -739,7 +802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { conversationId, content } = req.body;
 
       if (!content || content.trim().length === 0) {
@@ -771,7 +834,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile unlock routes
   app.post('/api/unlocks/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       await storage.unlockProfile(userId, profileId);
       res.status(201).json({ message: "Profile unlocked" });
@@ -783,7 +846,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/unlocks/check/:profileId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { profileId } = req.params;
       const unlocked = await storage.isProfileUnlocked(userId, profileId);
       res.json({ isUnlocked: unlocked });
@@ -796,7 +859,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Creator profile management routes
   app.post('/api/creator/profile/blur-lock', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (!user || user.userType !== 'creator' || !user.creatorProfileId) {
@@ -828,7 +891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Creator application routes
   app.post('/api/creator/apply', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Check if user already has an application
       const existingApplication = await storage.getUserCreatorApplication(userId);
@@ -859,7 +922,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/creator/application', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const application = await storage.getUserCreatorApplication(userId);
       res.json(application);
     } catch (error) {
@@ -882,7 +945,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { status, rejectionReason } = req.body;
-      const reviewerId = req.user.claims.sub;
+      const reviewerId = req.user.id;
 
       if (!['approved', 'rejected'].includes(status)) {
         return res.status(400).json({ message: "Invalid status" });
@@ -937,7 +1000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // DEV ONLY: Quick creator conversion for testing
   app.post('/api/dev/make-me-creator', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Update user to creator
       await storage.updateUser(userId, {
@@ -1010,7 +1073,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/photos', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { photoURL, profileId } = req.body;
 
       if (!photoURL || !profileId) {
@@ -1050,7 +1113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/photos/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const photoId = parseInt(req.params.id);
 
       // Verify photo ownership
@@ -1074,7 +1137,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/photos/:id/set-primary', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const photoId = parseInt(req.params.id);
 
       // Verify photo ownership
@@ -1110,7 +1173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Gift routes
   app.get('/api/gifts/received', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const gifts = await storage.getUserGiftsReceived(userId);
       res.json(gifts);
     } catch (error) {
@@ -1121,7 +1184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/gifts', isAuthenticated, async (req: any, res) => {
     try {
-      const fromUserId = req.user.claims.sub;
+      const fromUserId = req.user.id;
       const { toUserId, giftType, message } = req.body;
 
       if (!toUserId || !giftType) {
@@ -1175,7 +1238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Profile not found" });
       }
       
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       if (profile.ownerUserId !== userId) {
         return res.status(403).json({ message: "Unauthorized: Can only view analytics for your own profile" });
       }
@@ -1299,7 +1362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.patch('/api/admin/moderation/queue/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const { status, reviewNotes } = req.body;
       
       const item = await storage.updateModerationQueueItem(req.params.id, {
@@ -1327,7 +1390,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.delete('/api/admin/moderation/queue/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       
       await storage.deleteModerationQueueItem(req.params.id);
       
@@ -1359,7 +1422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/admin/moderation/settings', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const { settingKey, settingValue, description } = req.body;
       
       const setting = await storage.upsertModerationSetting({
@@ -1398,7 +1461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/admin/users/:userId/suspend', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const { userId } = req.params;
       const { reason, expiresAt } = req.body;
       
@@ -1431,7 +1494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/admin/users/:userId/unsuspend', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const adminId = req.user.claims.sub;
+      const adminId = req.user.id;
       const { userId } = req.params;
       
       await storage.unsuspendUser(userId);
