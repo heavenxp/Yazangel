@@ -12,6 +12,9 @@ import Exclusive from "@/pages/Exclusive";
 import ProfileDetail from "@/pages/ProfileDetail";
 import Verify from "@/pages/Verify";
 import Admin from "@/pages/Admin";
+import AdminDashboard from "@/pages/AdminDashboard";
+import AdminModeration from "@/pages/AdminModeration";
+import AdminUsers from "@/pages/AdminUsers";
 import Reviews from "@/pages/Reviews";
 import Favorites from "@/pages/Favorites";
 import Login from "@/pages/Login";
@@ -44,7 +47,10 @@ function Router() {
       {/* Protected routes - require authentication/verification */}
       <Route path="/exclusive" component={Exclusive} />
       <Route path="/verify" component={Verify} />
-      <Route path="/admin" component={Admin} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/moderation" component={AdminModeration} />
+      <Route path="/admin/users" component={AdminUsers} />
+      <Route path="/admin/creator-applications" component={Admin} />
       <Route path="/reviews" component={Reviews} />
       <Route path="/favorites" component={Favorites} />
       <Route path="/feed" component={YachtingHome} />

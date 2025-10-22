@@ -10,11 +10,11 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/stats"],
   });
 
-  const { data: pendingQueue } = useQuery({
+  const { data: pendingQueue = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/moderation/queue", "pending"],
   });
 
-  const { data: recentActions } = useQuery({
+  const { data: recentActions = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/actions"],
   });
 
@@ -106,7 +106,7 @@ export default function AdminDashboard() {
             <Link href="/admin/moderation">
               <Button className="w-full" variant="outline" data-testid="button-moderation-queue">
                 <Shield className="w-4 h-4 mr-2" />
-                Moderation Queue ({pendingQueue?.length || 0})
+                Moderation Queue ({pendingQueue.length || 0})
               </Button>
             </Link>
             <Link href="/admin/users">
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {recentActions?.slice(0, 5).map((action: any) => (
+              {recentActions.length > 0 ? recentActions.slice(0, 5).map((action: any) => (
                 <div key={action.id} className="flex items-center justify-between border-b pb-2">
                   <div>
                     <p className="text-sm font-medium">{action.action}</p>
@@ -142,7 +142,7 @@ export default function AdminDashboard() {
                     {new Date(action.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-              )) || (
+              )) : (
                 <p className="text-sm text-muted-foreground" data-testid="text-no-actions">No recent actions</p>
               )}
             </div>
