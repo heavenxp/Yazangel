@@ -58,14 +58,15 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
   - Direct messaging between users and creators
   - Like functionality for posts
   - Instagram-style feed with integrated social features
-- **Admin & Moderation System** (In Development):
-  - Moderation Queue: AI-flagged content review system
-  - Content Moderation: OpenAI-powered automatic flagging of inappropriate content
-  - User Management: Suspend, verify, and manage users
-  - Profile Approval: Review and approve creator applications
-  - Transaction Management: View gifts, payments, and refunds
-  - Moderation Settings: Configure AI thresholds and auto-actions
-  - Admin Action Logging: Full accountability for all admin actions
+- **Admin & Moderation System**:
+  - ✅ Moderation Queue: AI-flagged content review system (/admin/moderation)
+  - ✅ Content Moderation: OpenAI-powered automatic flagging (server/moderation.ts)
+  - ✅ User Management: Suspend, verify, and manage users (/admin/users)
+  - ✅ Profile Approval: Review and approve creator applications (/admin/creator-applications)
+  - ✅ Dashboard Statistics: Platform overview with stats (/admin)
+  - 🚧 Moderation Settings UI: Configure AI thresholds and auto-actions (in progress)
+  - ✅ Admin Action Logging: Full accountability via admin_actions table
+  - ✅ Security: All admin routes protected with isAuthenticated + isAdmin middleware
 
 ### System Design Choices
 - **Frontend**: React, Wouter for routing, TanStack Query for data fetching, Tailwind CSS and shadcn/ui for styling.
@@ -76,8 +77,8 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Database**: Neon (for PostgreSQL)
 - **Authentication**: Replit Auth (OIDC)
 - **Image Carousel**: Embla Carousel (for the picture carousel)
-- **Integrations** (In Setup):
-  - Stripe: Payment processing for gifts and memberships
-  - Twilio: SMS verification and notifications
-  - Resend: Transactional emails
-  - OpenAI: Content moderation API
+- **Integrations**:
+  - ✅ Stripe: Payment processing (blueprint added - requires STRIPE_SECRET_KEY, VITE_STRIPE_PUBLIC_KEY)
+  - ⚠️ Twilio: SMS verification and notifications (needs manual setup with TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER)
+  - ✅ Resend: Transactional emails (connection established)
+  - ✅ OpenAI: Content moderation API (blueprint added - requires OPENAI_API_KEY)

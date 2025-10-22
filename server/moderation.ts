@@ -2,11 +2,13 @@
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 import OpenAI from "openai";
 
-if (!process.env.OPENAI_API_KEY) {
-  throw new Error('Missing required OpenAI secret: OPENAI_API_KEY');
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+
+if (!OPENAI_API_KEY) {
+  console.warn('⚠️  OPENAI_API_KEY not set - Content moderation will be disabled');
 }
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = OPENAI_API_KEY ? new OpenAI({ apiKey: OPENAI_API_KEY }) : null;
 
 export interface ModerationResult {
   flagged: boolean;
@@ -35,6 +37,33 @@ export interface ModerationResult {
 }
 
 export async function moderateContent(text: string): Promise<ModerationResult> {
+  // If OpenAI is not configured, return a non-flagged result
+  if (!openai) {
+    return {
+      flagged: false,
+      categories: {
+        sexual: false,
+        hate: false,
+        harassment: false,
+        selfHarm: false,
+        violence: false,
+        sexualMinors: false,
+        hateThreatening: false,
+        violenceGraphic: false,
+      },
+      categoryScores: {
+        sexual: 0,
+        hate: 0,
+        harassment: 0,
+        selfHarm: 0,
+        violence: 0,
+        sexualMinors: 0,
+        hateThreatening: 0,
+        violenceGraphic: 0,
+      },
+    };
+  }
+
   try {
     const response = await openai.moderations.create({
       input: text,

@@ -15,6 +15,7 @@ import Admin from "@/pages/Admin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminModeration from "@/pages/AdminModeration";
 import AdminUsers from "@/pages/AdminUsers";
+import AdminSettings from "@/pages/AdminSettings";
 import Reviews from "@/pages/Reviews";
 import Favorites from "@/pages/Favorites";
 import Login from "@/pages/Login";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/moderation" component={AdminModeration} />
       <Route path="/admin/users" component={AdminUsers} />
+      <Route path="/admin/settings" component={AdminSettings} />
       <Route path="/admin/creator-applications" component={Admin} />
       <Route path="/reviews" component={Reviews} />
       <Route path="/favorites" component={Favorites} />

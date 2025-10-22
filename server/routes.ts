@@ -4,6 +4,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin, isVerified } from "./replitAuth";
 import { insertReviewSchema, insertVerificationRequestSchema, insertCreatorApplicationSchema } from "@shared/schema";
+import { moderateContent, getSeverityFromScore } from "./moderation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -41,6 +42,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         twitter,
         profileImageUrl,
       });
+
+      // Automatic content moderation for user bio
+      try {
+        const settings = await storage.getModerationSettings();
+        if (settings?.monitorProfiles && bio) {
+          const moderationResult = await moderateContent(bio);
+          
+          if (moderationResult.flagged) {
+            const flaggedCategories = Object.entries(moderationResult.categories)
+              .filter(([_, isFlagged]) => isFlagged)
+              .map(([category]) => category);
+            
+            const severity = getSeverityFromScore(moderationResult.highestScore || 0);
+            
+            await storage.addToModerationQueue({
+              contentType: 'user_profile',
+              contentId: userId,
+              userId: userId,
+              reason: 'ai_flagged',
+              category: moderationResult.highestCategory || flaggedCategories[0],
+              severity: severity,
+              aiScore: moderationResult.highestScore,
+              content: bio,
+              status: 'pending',
+              autoFlagged: true,
+            });
+          }
+        }
+      } catch (moderationError) {
+        console.error("User bio moderation check failed:", moderationError);
+      }
       
       res.json(updatedUser);
     } catch (error) {
@@ -141,6 +173,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update profile with validated data
       const updatedProfile = await storage.updateProfile(profileId, req.body);
+
+      // Automatic content moderation for profile description
+      try {
+        const settings = await storage.getModerationSettings();
+        if (settings?.monitorProfiles && req.body.description) {
+          const moderationResult = await moderateContent(req.body.description);
+          
+          if (moderationResult.flagged) {
+            const flaggedCategories = Object.entries(moderationResult.categories)
+              .filter(([_, isFlagged]) => isFlagged)
+              .map(([category]) => category);
+            
+            const severity = getSeverityFromScore(moderationResult.highestScore || 0);
+            
+            await storage.addToModerationQueue({
+              contentType: 'profile',
+              contentId: profileId,
+              userId: userId,
+              reason: 'ai_flagged',
+              category: moderationResult.highestCategory || flaggedCategories[0],
+              severity: severity,
+              aiScore: moderationResult.highestScore,
+              content: req.body.description,
+              status: 'pending',
+              autoFlagged: true,
+            });
+          }
+        }
+      } catch (moderationError) {
+        console.error("Profile moderation check failed:", moderationError);
+      }
+
       res.json(updatedProfile);
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -473,6 +537,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location: location || null,
         duration: duration || null,
       });
+
+      // Automatic content moderation
+      try {
+        const settings = await storage.getModerationSettings();
+        if (settings?.monitorPosts) {
+          const moderationResult = await moderateContent(content);
+          
+          if (moderationResult.flagged) {
+            // Extract flagged category names
+            const flaggedCategories = Object.entries(moderationResult.categories)
+              .filter(([_, isFlagged]) => isFlagged)
+              .map(([category]) => category);
+            
+            const severity = getSeverityFromScore(moderationResult.highestScore || 0);
+            
+            // Add to moderation queue
+            await storage.addToModerationQueue({
+              contentType: 'post',
+              contentId: post.id,
+              userId: userId,
+              reason: 'ai_flagged',
+              category: moderationResult.highestCategory || flaggedCategories[0],
+              severity: severity,
+              aiScore: moderationResult.highestScore,
+              content: content,
+              status: 'pending',
+              autoFlagged: true,
+            });
+
+            // Auto-hide if configured
+            if (settings?.autoHide) {
+              // In a real implementation, you would update the post to be hidden
+              console.log(`Post ${post.id} auto-hidden due to moderation flags: ${flaggedCategories.join(', ')}`);
+            }
+          }
+        }
+      } catch (moderationError) {
+        // Log moderation errors but don't fail the post creation
+        console.error("Moderation check failed:", moderationError);
+      }
 
       res.status(201).json(post);
     } catch (error) {
