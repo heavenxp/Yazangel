@@ -150,12 +150,58 @@ export const follows = pgTable("follows", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Posts table - User posts for feed
+// Posts table - User posts for feed (Enhanced with service offerings)
 export const posts = pgTable("posts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   content: text("content").notNull(),
   imageUrl: text("image_url"),
+  // Service advertisement fields (optional - only for creator posts advertising services)
+  serviceType: varchar("service_type", { length: 100 }), // "Dinner Date", "GFE", "Travel Companion", etc.
+  price: integer("price"), // Hourly rate in dollars
+  availability: varchar("availability", { length: 50 }), // "Available Now", "Tonight", "This Week", etc.
+  location: varchar("location", { length: 255 }), // Service location if different from profile
+  duration: varchar("duration", { length: 50 }), // "1 hour", "2 hours", "Overnight", etc.
+  // Engagement tracking
+  likeCount: integer("like_count").default(0).notNull(),
+  commentCount: integer("comment_count").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Post likes table
+export const postLikes = pgTable("post_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull().references(() => posts.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Comments table - For post replies and inquiries
+export const comments = pgTable("comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull().references(() => posts.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  parentCommentId: varchar("parent_comment_id"), // For threaded replies
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Conversations table - Direct message conversations
+export const conversations = pgTable("conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  participant1Id: varchar("participant1_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  participant2Id: varchar("participant2_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  lastMessageAt: timestamp("last_message_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Messages table - Direct messages between users
+export const messages = pgTable("messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => conversations.id, { onDelete: 'cascade' }),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  isRead: boolean("is_read").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -275,6 +321,7 @@ export type InsertProfilePhoto = typeof profilePhotos.$inferInsert;
 export const insertProfilePhotoSchema = createInsertSchema(profilePhotos).omit({
   id: true,
   createdAt: true,
+  isPrimary: true,
 });
 
 export type Review = typeof reviews.$inferSelect;
@@ -313,6 +360,29 @@ export type InsertPost = typeof posts.$inferInsert;
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   createdAt: true,
+  likeCount: true,
+  commentCount: true,
+});
+
+export type PostLike = typeof postLikes.$inferSelect;
+export type InsertPostLike = typeof postLikes.$inferInsert;
+
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = typeof comments.$inferInsert;
+export const insertCommentSchema = createInsertSchema(comments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = typeof conversations.$inferInsert;
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = typeof messages.$inferInsert;
+export const insertMessageSchema = createInsertSchema(messages).omit({
+  id: true,
+  createdAt: true,
+  isRead: true,
 });
 
 export type ProfileUnlock = typeof profileUnlocks.$inferSelect;
