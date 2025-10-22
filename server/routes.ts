@@ -801,6 +801,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics routes
+  app.get('/api/analytics/:profileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { profileId } = req.params;
+      const { period = 'all' } = req.query; // 7d, 30d, or all
+      
+      // Verify user owns this profile or is admin
+      const profile = await storage.getProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      const userId = req.user.claims.sub;
+      if (profile.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized: Can only view analytics for your own profile" });
+      }
+      
+      // Calculate date range based on period
+      const now = new Date();
+      let startDate: Date | undefined;
+      let previousStartDate: Date | undefined;
+      let previousEndDate: Date | undefined;
+      
+      if (period === '7d') {
+        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        previousStartDate = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+        previousEndDate = startDate;
+      } else if (period === '30d') {
+        startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        previousStartDate = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+        previousEndDate = startDate;
+      }
+      
+      // Fetch current period data
+      const [currentGifts, currentFavorites, user] = await Promise.all([
+        storage.getUserGiftsReceived(userId),
+        storage.getProfileFavoritesCount(profileId),
+        storage.getUser(userId)
+      ]);
+      
+      // Filter gifts by time period if needed
+      const filteredGifts = startDate 
+        ? currentGifts.filter((g: any) => new Date(g.createdAt) >= startDate)
+        : currentGifts;
+        
+      // Calculate current period metrics
+      const totalRevenue = filteredGifts.reduce((sum: number, g: any) => sum + g.amount, 0);
+      const viewsGrowth = 0; // Will calculate from actual data later
+      const favoritesGrowth = 0; // Will calculate from actual data later
+      
+      // Group gifts by type
+      const giftsByType = filteredGifts.reduce((acc: any, gift: any) => {
+        if (!acc[gift.giftType]) {
+          acc[gift.giftType] = { count: 0, revenue: 0 };
+        }
+        acc[gift.giftType].count++;
+        acc[gift.giftType].revenue += gift.amount;
+        return acc;
+      }, {});
+      
+      // Calculate engagement rate
+      const engagementRate = profile.viewCount > 0 
+        ? (currentFavorites / profile.viewCount * 100).toFixed(1)
+        : '0.0';
+      
+      // Calculate average gift value
+      const avgGiftValue = filteredGifts.length > 0 
+        ? (totalRevenue / filteredGifts.length / 100).toFixed(0)
+        : '0';
+      
+      const analytics = {
+        period,
+        metrics: {
+          totalViews: profile.viewCount || 0,
+          totalFavorites: currentFavorites,
+          totalReviews: profile.reviewCount || 0,
+          avgRating: profile.rating?.toFixed(1) || '0.0',
+          totalEarnings: (user?.totalGiftsReceived || 0) / 100,
+          totalGifts: filteredGifts.length,
+        },
+        growth: {
+          views: viewsGrowth,
+          favorites: favoritesGrowth,
+          earnings: filteredGifts.length,
+        },
+        giftBreakdown: {
+          rose: giftsByType.rose || { count: 0, revenue: 0 },
+          champagne: giftsByType.champagne || { count: 0, revenue: 0 },
+          diamond: giftsByType.diamond || { count: 0, revenue: 0 },
+          yacht: giftsByType.yacht || { count: 0, revenue: 0 },
+        },
+        insights: {
+          engagementRate,
+          avgGiftValue,
+          topGiftType: Object.keys(giftsByType).sort((a, b) => 
+            giftsByType[b].revenue - giftsByType[a].revenue
+          )[0] || 'none',
+        },
+      };
+      
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
