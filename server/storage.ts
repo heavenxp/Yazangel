@@ -7,6 +7,10 @@ import {
   favorites,
   follows,
   posts,
+  postLikes,
+  comments,
+  conversations,
+  messages,
   profileUnlocks,
   gifts,
   creatorApplications,
@@ -22,6 +26,14 @@ import {
   type Follow,
   type Post,
   type InsertPost,
+  type PostLike,
+  type InsertPostLike,
+  type Comment,
+  type InsertComment,
+  type Conversation,
+  type InsertConversation,
+  type Message,
+  type InsertMessage,
   type Gift,
   type InsertGift,
   type CreatorApplication,
@@ -80,6 +92,24 @@ export interface IStorage {
   createPost(post: InsertPost): Promise<Post>;
   getUserPosts(userId: string): Promise<(Post & { user?: User })[]>;
   getFeedPosts(userId: string): Promise<(Post & { user?: User })[]>;
+  getPost(id: string): Promise<Post | undefined>;
+  deletePost(id: string): Promise<void>;
+  likePost(userId: string, postId: string): Promise<void>;
+  unlikePost(userId: string, postId: string): Promise<void>;
+  isPostLiked(userId: string, postId: string): Promise<boolean>;
+  
+  // Comment operations
+  createComment(comment: InsertComment): Promise<Comment>;
+  getPostComments(postId: string): Promise<(Comment & { user?: User })[]>;
+  
+  // Messaging operations
+  createConversation(participant1Id: string, participant2Id: string): Promise<Conversation>;
+  getOrCreateConversation(participant1Id: string, participant2Id: string): Promise<Conversation>;
+  getUserConversations(userId: string): Promise<(Conversation & { otherUser?: User; lastMessage?: Message })[]>;
+  getConversation(id: string): Promise<Conversation | undefined>;
+  sendMessage(message: InsertMessage): Promise<Message>;
+  getConversationMessages(conversationId: string): Promise<(Message & { sender?: User })[]>;
+  markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
   
   // Profile unlock operations
   unlockProfile(userId: string, profileId: string): Promise<void>;
@@ -413,6 +443,184 @@ export class DatabaseStorage implements IStorage {
       ...row.posts,
       user: row.users || undefined,
     }));
+  }
+
+  async getPost(id: string): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post;
+  }
+
+  async deletePost(id: string): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
+  }
+
+  async likePost(userId: string, postId: string): Promise<void> {
+    await db.insert(postLikes).values({ userId, postId });
+    await db
+      .update(posts)
+      .set({ likeCount: sql`${posts.likeCount} + 1` })
+      .where(eq(posts.id, postId));
+  }
+
+  async unlikePost(userId: string, postId: string): Promise<void> {
+    await db.delete(postLikes).where(
+      and(
+        eq(postLikes.userId, userId),
+        eq(postLikes.postId, postId)
+      )
+    );
+    await db
+      .update(posts)
+      .set({ likeCount: sql`${posts.likeCount} - 1` })
+      .where(eq(posts.id, postId));
+  }
+
+  async isPostLiked(userId: string, postId: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(postLikes)
+      .where(
+        and(
+          eq(postLikes.userId, userId),
+          eq(postLikes.postId, postId)
+        )
+      );
+    return !!result;
+  }
+
+  // Comment operations
+  async createComment(commentData: InsertComment): Promise<Comment> {
+    const [comment] = await db.insert(comments).values(commentData).returning();
+    await db
+      .update(posts)
+      .set({ commentCount: sql`${posts.commentCount} + 1` })
+      .where(eq(posts.id, commentData.postId));
+    return comment;
+  }
+
+  async getPostComments(postId: string): Promise<(Comment & { user?: User })[]> {
+    const results = await db
+      .select()
+      .from(comments)
+      .leftJoin(users, eq(comments.userId, users.id))
+      .where(eq(comments.postId, postId))
+      .orderBy(desc(comments.createdAt));
+
+    return results.map(row => ({
+      ...row.comments,
+      user: row.users || undefined,
+    }));
+  }
+
+  // Messaging operations
+  async createConversation(participant1Id: string, participant2Id: string): Promise<Conversation> {
+    const [conversation] = await db
+      .insert(conversations)
+      .values({ participant1Id, participant2Id })
+      .returning();
+    return conversation;
+  }
+
+  async getOrCreateConversation(participant1Id: string, participant2Id: string): Promise<Conversation> {
+    const [existing] = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.participant1Id, participant1Id),
+          eq(conversations.participant2Id, participant2Id)
+        )
+      );
+
+    if (existing) return existing;
+
+    const [reverse] = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.participant1Id, participant2Id),
+          eq(conversations.participant2Id, participant1Id)
+        )
+      );
+
+    if (reverse) return reverse;
+
+    return this.createConversation(participant1Id, participant2Id);
+  }
+
+  async getUserConversations(userId: string): Promise<(Conversation & { otherUser?: User; lastMessage?: Message })[]> {
+    const results = await db
+      .select()
+      .from(conversations)
+      .where(
+        sql`${conversations.participant1Id} = ${userId} OR ${conversations.participant2Id} = ${userId}`
+      )
+      .orderBy(desc(conversations.lastMessageAt));
+
+    const enrichedResults = await Promise.all(
+      results.map(async (conv) => {
+        const otherUserId = conv.participant1Id === userId ? conv.participant2Id : conv.participant1Id;
+        const [otherUser] = await db.select().from(users).where(eq(users.id, otherUserId));
+        
+        const [lastMessage] = await db
+          .select()
+          .from(messages)
+          .where(eq(messages.conversationId, conv.id))
+          .orderBy(desc(messages.createdAt))
+          .limit(1);
+
+        return {
+          ...conv,
+          otherUser: otherUser || undefined,
+          lastMessage: lastMessage || undefined,
+        };
+      })
+    );
+
+    return enrichedResults;
+  }
+
+  async getConversation(id: string): Promise<Conversation | undefined> {
+    const [conversation] = await db.select().from(conversations).where(eq(conversations.id, id));
+    return conversation;
+  }
+
+  async sendMessage(messageData: InsertMessage): Promise<Message> {
+    const [message] = await db.insert(messages).values(messageData).returning();
+    
+    await db
+      .update(conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(conversations.id, messageData.conversationId));
+
+    return message;
+  }
+
+  async getConversationMessages(conversationId: string): Promise<(Message & { sender?: User })[]> {
+    const results = await db
+      .select()
+      .from(messages)
+      .leftJoin(users, eq(messages.senderId, users.id))
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(desc(messages.createdAt));
+
+    return results.map(row => ({
+      ...row.messages,
+      sender: row.users || undefined,
+    }));
+  }
+
+  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          sql`${messages.senderId} != ${userId}`
+        )
+      );
   }
 
   // Profile unlock operations
