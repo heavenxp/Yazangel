@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import type { Profile, Service } from "@shared/schema";
 
 export default function StoryIcons() {
+  const [, setLocation] = useLocation();
   const { data: profiles = [] } = useQuery<Profile[]>({
     queryKey: ['/api/profiles'],
   });
@@ -42,7 +44,7 @@ export default function StoryIcons() {
               return (
                 <button
                   key={`story-${profile.id}-${index}`}
-                  onClick={() => window.location.href = `/profile/${profile.id}`}
+                  onClick={() => setLocation(`/profile/${profile.id}`)}
                   className="flex flex-col items-center gap-2 flex-shrink-0 group"
                   data-testid={`story-profile-${profile.id}`}
                 >

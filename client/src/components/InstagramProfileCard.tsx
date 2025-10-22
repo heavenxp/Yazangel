@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Crown, Star, CheckCircle } from "lucide-react";
 import { useState, useRef } from "react";
+import { useLocation } from "wouter";
 import type { Profile } from "@shared/schema";
 
 interface InstagramProfileCardProps {
@@ -8,6 +9,7 @@ interface InstagramProfileCardProps {
 }
 
 export default function InstagramProfileCard({ profile }: InstagramProfileCardProps) {
+  const [, setLocation] = useLocation();
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const touchMoveThreshold = 10; // pixels
 
@@ -26,14 +28,14 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
     // Only navigate if touch moved less than threshold (it's a tap, not a scroll)
     if (deltaX < touchMoveThreshold && deltaY < touchMoveThreshold) {
       e.preventDefault();
-      window.location.href = `/profile/${profile.id}`;
+      setLocation(`/profile/${profile.id}`);
     }
 
     setTouchStart(null);
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    window.location.href = `/profile/${profile.id}`;
+    setLocation(`/profile/${profile.id}`);
   };
 
   const getMinRate = () => {

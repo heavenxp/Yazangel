@@ -5,6 +5,7 @@ import type { Profile } from "@shared/schema";
 import { Heart, Lock, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import YachtingHeader from "@/components/YachtingHeader";
+import { Link } from "wouter";
 
 export default function Favorites() {
   const { isAuthenticated } = useAuth();
@@ -97,12 +98,11 @@ export default function Favorites() {
             <p className="text-muted-foreground mb-6">
               Browse profiles and tap the heart icon to save your favorites
             </p>
-            <Button 
-              onClick={() => window.location.href = "/"}
-              data-testid="button-browse"
-            >
-              Browse Profiles
-            </Button>
+            <Link href="/feed">
+              <Button data-testid="button-browse">
+                Browse Profiles
+              </Button>
+            </Link>
           </div>
         ) : (
           <div 

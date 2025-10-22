@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import YachtingHeader from "@/components/YachtingHeader";
+import { Link } from "wouter";
 
 export default function Messages() {
   const { isAuthenticated, user } = useAuth();
@@ -72,13 +73,14 @@ export default function Messages() {
           <p className="text-muted-foreground mb-6" data-testid="text-no-messages">
             Direct messaging feature will be available soon. You'll be able to chat with creators and other members.
           </p>
-          <Button
-            onClick={() => window.location.href = '/feed'}
-            className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
-            data-testid="button-browse"
-          >
-            Browse Profiles
-          </Button>
+          <Link href="/feed">
+            <Button
+              className="bg-gradient-to-r from-primary via-pink-500 to-yellow-400 text-white"
+              data-testid="button-browse"
+            >
+              Browse Profiles
+            </Button>
+          </Link>
         </Card>
       </div>
     </div>

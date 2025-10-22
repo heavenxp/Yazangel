@@ -19,6 +19,7 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Link, useLocation } from "wouter";
 
 export default function ProfileDashboard() {
   const { isAuthenticated, user } = useAuth();
@@ -261,14 +262,15 @@ export default function ProfileDashboard() {
               {user.userType === 'creator' && creatorProfile && (
                 <ProfileEditor profile={creatorProfile} />
               )}
-              <Button
-                variant="outline"
-                onClick={() => window.location.href = '/settings'}
-                data-testid="button-settings"
-              >
-                <Settings className="w-4 h-4 mr-2" />
-                Settings
-              </Button>
+              <Link href="/settings">
+                <Button
+                  variant="outline"
+                  data-testid="button-settings"
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Settings
+                </Button>
+              </Link>
             </div>
           </div>
 
