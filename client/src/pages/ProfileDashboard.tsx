@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import type { Profile } from "@shared/schema";
-import { Heart, User, Settings as SettingsIcon } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
@@ -81,16 +81,6 @@ export default function ProfileDashboard() {
                   </div>
                 </div>
               </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.location.href = '/settings'}
-                data-testid="button-edit-profile"
-              >
-                <SettingsIcon className="w-4 h-4 mr-2" />
-                Settings
-              </Button>
             </div>
           </CardContent>
         </Card>

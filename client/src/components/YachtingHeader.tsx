@@ -2,15 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, User, LogOut, Shield, Moon, Sun, Heart, Plus, Home, Settings as SettingsIcon, LayoutDashboard } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Search, Moon, Sun, Settings, Plus, User } from "lucide-react";
 import { useEffect } from "react";
 
 export default function YachtingHeader() {
@@ -54,7 +46,7 @@ export default function YachtingHeader() {
             </div>
           </div>
 
-          {/* Actions */}
+          {/* Actions - Right Side */}
           <div className="flex items-center gap-2">
             {/* Search Icon - Mobile */}
             <Button
@@ -81,65 +73,16 @@ export default function YachtingHeader() {
               )}
             </Button>
 
-            {/* Auth */}
+            {/* Settings or Login */}
             {isAuthenticated && user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" data-testid="button-user-menu">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'User'} />
-                      <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-                        {user.firstName?.[0] || user.email?.[0] || 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <div className="px-2 py-1.5">
-                    <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = '/browse'} data-testid="button-home">
-                    <Home className="w-4 h-4 mr-2" />
-                    Browse
-                  </DropdownMenuItem>
-                  {user.userType === 'regular' ? (
-                    <>
-                      <DropdownMenuItem onClick={() => window.location.href = '/feed'} data-testid="button-feed">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Feed
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => window.location.href = '/favorites'} data-testid="button-favorites">
-                        <Heart className="w-4 h-4 mr-2" />
-                        Favorites
-                      </DropdownMenuItem>
-                    </>
-                  ) : user.userType === 'creator' ? (
-                    <>
-                      <DropdownMenuItem onClick={() => window.location.href = '/creator/dashboard'} data-testid="button-dashboard">
-                        <LayoutDashboard className="w-4 h-4 mr-2" />
-                        Dashboard
-                      </DropdownMenuItem>
-                    </>
-                  ) : null}
-                  <DropdownMenuItem onClick={() => window.location.href = '/settings'} data-testid="button-settings">
-                    <SettingsIcon className="w-4 h-4 mr-2" />
-                    Settings
-                  </DropdownMenuItem>
-                  {user.isAdmin && (
-                    <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
-                      <Shield className="w-4 h-4 mr-2" />
-                      Admin
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = '/api/logout'} data-testid="button-logout">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Log Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => window.location.href = '/settings'}
+                data-testid="button-settings"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
             ) : (
               <>
                 <Button 
