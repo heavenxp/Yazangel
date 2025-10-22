@@ -74,6 +74,20 @@ export default function ProfileDashboard() {
     enabled: user?.userType === 'creator' && !!creatorProfile?.id,
   });
   
+  // Fetch real analytics data for creator
+  const { data: analyticsData, isLoading: analyticsLoading, isError: analyticsError } = useQuery<any>({
+    queryKey: ['/api/analytics', creatorProfile?.id, analyticsTimeFilter],
+    queryFn: async () => {
+      const res = await fetch(`/api/analytics/${creatorProfile?.id}?period=${analyticsTimeFilter}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to fetch analytics');
+      return res.json();
+    },
+    enabled: user?.userType === 'creator' && !!creatorProfile?.id,
+    staleTime: 1 * 60 * 1000, // 1 minute
+  });
+  
   const { toast } = useToast();
 
   if (!isAuthenticated || !user) {
@@ -551,6 +565,21 @@ export default function ProfileDashboard() {
                     </div>
                   </div>
 
+                  {analyticsLoading ? (
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {[1, 2, 3, 4].map((i) => (
+                          <div key={i} className="border rounded-lg p-4 h-28 animate-pulse bg-muted" />
+                        ))}
+                      </div>
+                      <div className="border rounded-lg p-6 h-64 animate-pulse bg-muted" />
+                    </div>
+                  ) : analyticsError ? (
+                    <div className="border rounded-lg p-8 text-center">
+                      <p className="text-muted-foreground">Failed to load analytics. Please try again.</p>
+                    </div>
+                  ) : (
+                  <>
                   {/* Key Metrics */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="border rounded-lg p-4">
@@ -558,10 +587,9 @@ export default function ProfileDashboard() {
                         <BarChart3 className="w-4 h-4 text-primary" />
                         <p className="text-sm text-muted-foreground">Total Views</p>
                       </div>
-                      <p className="text-3xl font-bold">{creatorProfile?.viewCount || 0}</p>
-                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        +12% vs last period
+                      <p className="text-3xl font-bold">{analyticsData?.metrics?.totalViews || 0}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {analyticsTimeFilter === 'all' ? 'All time' : `Last ${analyticsTimeFilter === '7d' ? '7 days' : '30 days'}`}
                       </p>
                     </div>
                     <div className="border rounded-lg p-4">
@@ -569,10 +597,9 @@ export default function ProfileDashboard() {
                         <Heart className="w-4 h-4 text-pink-500" />
                         <p className="text-sm text-muted-foreground">Favorites</p>
                       </div>
-                      <p className="text-3xl font-bold">{favoritesCountData?.count || 0}</p>
-                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        +8% vs last period
+                      <p className="text-3xl font-bold">{analyticsData?.metrics?.totalFavorites || 0}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Total fans
                       </p>
                     </div>
                     <div className="border rounded-lg p-4">
@@ -580,9 +607,9 @@ export default function ProfileDashboard() {
                         <Star className="w-4 h-4 text-yellow-500" />
                         <p className="text-sm text-muted-foreground">Reviews</p>
                       </div>
-                      <p className="text-3xl font-bold">{creatorProfile?.reviewCount || 0}</p>
+                      <p className="text-3xl font-bold">{analyticsData?.metrics?.totalReviews || 0}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {creatorProfile?.rating?.toFixed(1) || '0.0'} avg rating
+                        {analyticsData?.metrics?.avgRating || '0.0'} avg rating
                       </p>
                     </div>
                     <div className="border rounded-lg p-4">
@@ -591,11 +618,10 @@ export default function ProfileDashboard() {
                         <p className="text-sm text-muted-foreground">Total Earnings</p>
                       </div>
                       <p className="text-3xl font-bold">
-                        ${((user?.totalGiftsReceived || 0) / 100).toFixed(0)}
+                        ${analyticsData?.metrics?.totalEarnings?.toFixed(0) || 0}
                       </p>
-                      <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        {giftsReceived.length} gifts
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {analyticsData?.metrics?.totalGifts || 0} gifts received
                       </p>
                     </div>
                   </div>
@@ -606,16 +632,16 @@ export default function ProfileDashboard() {
                       <DollarSign className="w-5 h-5" />
                       Revenue Breakdown by Gift Type
                     </h4>
-                    {giftsReceived.length > 0 ? (
+                    {analyticsData?.metrics?.totalGifts > 0 ? (
                       <div className="grid md:grid-cols-2 gap-6">
                         <ResponsiveContainer width="100%" height={250}>
                           <PieChart>
                             <Pie
                               data={[
-                                { name: 'Rose', value: giftsReceived.filter((g: any) => g.giftType === 'rose').length, amount: giftsReceived.filter((g: any) => g.giftType === 'rose').reduce((sum: number, g: any) => sum + g.amount, 0) },
-                                { name: 'Champagne', value: giftsReceived.filter((g: any) => g.giftType === 'champagne').length, amount: giftsReceived.filter((g: any) => g.giftType === 'champagne').reduce((sum: number, g: any) => sum + g.amount, 0) },
-                                { name: 'Diamond', value: giftsReceived.filter((g: any) => g.giftType === 'diamond').length, amount: giftsReceived.filter((g: any) => g.giftType === 'diamond').reduce((sum: number, g: any) => sum + g.amount, 0) },
-                                { name: 'Yacht', value: giftsReceived.filter((g: any) => g.giftType === 'yacht').length, amount: giftsReceived.filter((g: any) => g.giftType === 'yacht').reduce((sum: number, g: any) => sum + g.amount, 0) },
+                                { name: 'Rose', value: analyticsData?.giftBreakdown?.rose?.count || 0, amount: analyticsData?.giftBreakdown?.rose?.revenue || 0 },
+                                { name: 'Champagne', value: analyticsData?.giftBreakdown?.champagne?.count || 0, amount: analyticsData?.giftBreakdown?.champagne?.revenue || 0 },
+                                { name: 'Diamond', value: analyticsData?.giftBreakdown?.diamond?.count || 0, amount: analyticsData?.giftBreakdown?.diamond?.revenue || 0 },
+                                { name: 'Yacht', value: analyticsData?.giftBreakdown?.yacht?.count || 0, amount: analyticsData?.giftBreakdown?.yacht?.revenue || 0 },
                               ].filter(item => item.value > 0)}
                               cx="50%"
                               cy="50%"
@@ -644,8 +670,8 @@ export default function ProfileDashboard() {
                             { type: 'diamond', name: '💎 Diamond', price: '$25', color: 'bg-blue-500' },
                             { type: 'yacht', name: '🛥️ Yacht', price: '$100', color: 'bg-green-500' },
                           ].map((gift) => {
-                            const count = giftsReceived.filter((g: any) => g.giftType === gift.type).length;
-                            const total = giftsReceived.filter((g: any) => g.giftType === gift.type).reduce((sum: number, g: any) => sum + g.amount, 0);
+                            const count = analyticsData?.giftBreakdown?.[gift.type]?.count || 0;
+                            const total = analyticsData?.giftBreakdown?.[gift.type]?.revenue || 0;
                             return (
                               <div key={gift.type} className="flex items-center justify-between p-3 rounded-lg border">
                                 <div className="flex items-center gap-3">
@@ -673,28 +699,30 @@ export default function ProfileDashboard() {
                   <div className="border rounded-lg p-6">
                     <h4 className="font-semibold mb-4 flex items-center gap-2">
                       <TrendingUp className="w-5 h-5" />
-                      Growth Metrics
+                      Key Insights
                     </h4>
                     <div className="grid md:grid-cols-3 gap-4">
                       <div className="p-4 rounded-lg bg-muted">
-                        <p className="text-sm text-muted-foreground mb-1">Fan Growth</p>
-                        <p className="text-2xl font-bold text-green-500">+{Math.floor(Math.random() * 20)}</p>
-                        <p className="text-xs text-muted-foreground mt-1">New fans this week</p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-muted">
                         <p className="text-sm text-muted-foreground mb-1">Engagement Rate</p>
-                        <p className="text-2xl font-bold text-blue-500">{((favoritesCountData?.count || 0) / Math.max(1, creatorProfile?.viewCount || 1) * 100).toFixed(1)}%</p>
-                        <p className="text-xs text-muted-foreground mt-1">Views to favorites</p>
+                        <p className="text-2xl font-bold text-blue-500">{analyticsData?.insights?.engagementRate || '0.0'}%</p>
+                        <p className="text-xs text-muted-foreground mt-1">Views to favorites ratio</p>
                       </div>
                       <div className="p-4 rounded-lg bg-muted">
                         <p className="text-sm text-muted-foreground mb-1">Avg Gift Value</p>
                         <p className="text-2xl font-bold text-yellow-500">
-                          ${giftsReceived.length > 0 ? ((user?.totalGiftsReceived || 0) / giftsReceived.length / 100).toFixed(0) : '0'}
+                          ${analyticsData?.insights?.avgGiftValue || '0'}
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">Per gift received</p>
                       </div>
+                      <div className="p-4 rounded-lg bg-muted">
+                        <p className="text-sm text-muted-foreground mb-1">Top Gift Type</p>
+                        <p className="text-2xl font-bold text-green-500 capitalize">{analyticsData?.insights?.topGiftType || 'None'}</p>
+                        <p className="text-xs text-muted-foreground mt-1">Most received</p>
+                      </div>
                     </div>
                   </div>
+                  </>
+                  )}
                 </div>
               </TabsContent>
             )}
