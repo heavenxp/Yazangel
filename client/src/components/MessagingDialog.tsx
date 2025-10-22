@@ -133,7 +133,7 @@ export function MessagingDialog({
             )}
             <DialogTitle>
               {selectedConversation
-                ? `${selectedConversation.otherUser?.firstName || "User"}`
+                ? `@${selectedConversation.otherUser?.username || "User"}`
                 : "Messages"}
             </DialogTitle>
           </div>
@@ -161,15 +161,13 @@ export function MessagingDialog({
                           src={conversation.otherUser?.profileImageUrl || undefined}
                         />
                         <AvatarFallback>
-                          {conversation.otherUser?.firstName?.[0]}
-                          {conversation.otherUser?.lastName?.[0]}
+                          {conversation.otherUser?.username?.[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <p className="font-semibold text-sm">
-                            {conversation.otherUser?.firstName}{" "}
-                            {conversation.otherUser?.lastName}
+                            @{conversation.otherUser?.username}
                           </p>
                           {conversation.lastMessage && (
                             <span className="text-xs text-muted-foreground">

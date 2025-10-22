@@ -54,9 +54,9 @@ export default function Settings() {
               <p className="font-medium" data-testid="text-user-email">{user.email}</p>
             </div>
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Name</p>
+              <p className="text-sm text-muted-foreground">Username</p>
               <p className="font-medium" data-testid="text-user-name">
-                {user.firstName} {user.lastName}
+                @{user.username}
               </p>
             </div>
             <div className="space-y-2">

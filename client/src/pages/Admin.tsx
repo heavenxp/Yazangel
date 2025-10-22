@@ -190,7 +190,7 @@ export default function Admin() {
                       <Avatar className="h-16 w-16">
                         <AvatarImage src={request.user?.profileImageUrl || undefined} />
                         <AvatarFallback className="bg-primary/10 text-primary text-lg">
-                          {request.user?.firstName?.[0] || request.user?.email?.[0] || 'U'}
+                          {request.user?.username?.[0]?.toUpperCase() || request.user?.email?.[0] || 'U'}
                         </AvatarFallback>
                       </Avatar>
                       
@@ -198,7 +198,7 @@ export default function Admin() {
                         <div className="flex items-center justify-between gap-4 mb-2">
                           <div>
                             <h3 className="font-semibold text-lg" data-testid={`text-user-name-${request.id}`}>
-                              {request.user?.firstName} {request.user?.lastName}
+                              @{request.user?.username}
                             </h3>
                             <p className="text-sm text-muted-foreground" data-testid={`text-user-email-${request.id}`}>
                               {request.user?.email}
@@ -310,12 +310,12 @@ export default function Admin() {
                         <Avatar className="h-12 w-12">
                           <AvatarImage src={request.user?.profileImageUrl || undefined} />
                           <AvatarFallback className="bg-primary/10 text-primary">
-                            {request.user?.firstName?.[0] || request.user?.email?.[0] || 'U'}
+                            {request.user?.username?.[0]?.toUpperCase() || request.user?.email?.[0] || 'U'}
                           </AvatarFallback>
                         </Avatar>
                         <div>
                           <h3 className="font-semibold">
-                            {request.user?.firstName} {request.user?.lastName}
+                            @{request.user?.username}
                           </h3>
                           <p className="text-sm text-muted-foreground">
                             {request.user?.email}

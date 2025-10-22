@@ -72,7 +72,7 @@ export default function AdminUsers() {
                 >
                   <div>
                     <p className="font-medium">
-                      {suspension.user?.firstName} {suspension.user?.lastName}
+                      @{suspension.user?.username}
                     </p>
                     <p className="text-sm text-muted-foreground">{suspension.reason}</p>
                   </div>

@@ -135,7 +135,7 @@ export default function AdminDashboard() {
                   <div>
                     <p className="text-sm font-medium">{action.action}</p>
                     <p className="text-xs text-muted-foreground">
-                      {action.admin?.firstName} {action.admin?.lastName}
+                      @{action.admin?.username}
                     </p>
                   </div>
                   <p className="text-xs text-muted-foreground">

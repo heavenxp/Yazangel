@@ -150,7 +150,7 @@ export default function AdminModeration() {
                   </div>
                   <div>
                     <span className="text-muted-foreground">User:</span>
-                    <p className="font-medium">{selectedItem.user?.firstName || 'Unknown'}</p>
+                    <p className="font-medium">@{selectedItem.user?.username || 'Unknown'}</p>
                   </div>
                 </div>
 
