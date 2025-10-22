@@ -36,11 +36,11 @@ export default function MembershipBadge({ level, showIcon = true, className = ""
   const getBadgeStyle = () => {
     switch (level) {
       case 'elite':
-        return 'bg-pink-500 border border-pink-300/50 shadow-[0_0_10px_rgba(236,72,153,0.5)]';
+        return 'bg-[#FF1493] border border-pink-200 text-white';
       case 'exclusive':
-        return 'bg-red-500 border border-red-300/50 shadow-[0_0_10px_rgba(239,68,68,0.5)]';
+        return 'bg-[#FF0000] border border-red-200 text-white';
       case 'diamond':
-        return 'bg-cyan-400 border border-cyan-200/50 shadow-[0_0_10px_rgba(34,211,238,0.5)] text-gray-900';
+        return 'bg-[#00D9FF] border border-cyan-100 text-gray-900';
       case 'platinum':
         return 'bg-gradient-to-br from-slate-500 to-slate-600 border border-slate-300/30';
       case 'gold':
