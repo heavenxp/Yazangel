@@ -545,6 +545,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // DEV ONLY: Quick creator conversion for testing
+  app.post('/api/dev/make-me-creator', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Update user to creator
+      await storage.updateUser(userId, {
+        userType: 'creator',
+      });
+
+      // Create a basic profile
+      const user = await storage.getUser(userId);
+      const profile = await storage.createProfile({
+        ownerUserId: userId,
+        name: user?.firstName || 'Creator',
+        age: 25,
+        description: 'Test creator profile',
+        location: 'New York, USA',
+        country: 'USA',
+        city: 'New York',
+        imageUrl: 'https://via.placeholder.com/400',
+        tags: ['GFE', 'Dinner'],
+      });
+
+      // Link profile to user
+      await storage.updateUser(userId, {
+        creatorProfileId: profile.id,
+      });
+
+      res.json({ message: 'You are now a creator!', profile });
+    } catch (error) {
+      console.error("Error converting to creator:", error);
+      res.status(500).json({ message: "Failed to convert" });
+    }
+  });
+
   // Gift routes
   app.post('/api/gifts', isAuthenticated, async (req: any, res) => {
     try {

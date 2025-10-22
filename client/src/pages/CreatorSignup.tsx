@@ -44,7 +44,7 @@ export default function CreatorSignup() {
   const [submitting, setSubmitting] = useState(false);
 
   // Check for existing application
-  const { data: application, isLoading } = useQuery({
+  const { data: application, isLoading } = useQuery<any>({
     queryKey: ['/api/creator/application'],
     enabled: !!user,
   });
@@ -72,16 +72,23 @@ export default function CreatorSignup() {
         twitter: data.twitter || "",
       };
 
-      return await apiRequest('/api/creator/apply', {
+      const response = await fetch('/api/creator/apply', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...data,
           location,
           services: data.services.split(',').map(s => s.trim()),
           socialMedia,
         }),
-        headers: { 'Content-Type': 'application/json' },
       });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to submit application');
+      }
+
+      return await response.json();
     },
     onSuccess: () => {
       toast({
