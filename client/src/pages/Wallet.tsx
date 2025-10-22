@@ -70,7 +70,7 @@ export default function Wallet() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">Total Gifted</p>
+              <p className="text-sm text-muted-foreground mb-1">Gift Balance</p>
               <p className="text-2xl font-bold" data-testid="text-total-spent">
                 {formatCurrency(totalSpent)}
               </p>
@@ -167,7 +167,7 @@ export default function Wallet() {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground">Gifts Needed</p>
+                        <p className="text-xs text-muted-foreground">Gift</p>
                         <p className="text-sm font-medium">
                           {formatCurrency(tier.minSpent)}
                         </p>
