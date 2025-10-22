@@ -29,7 +29,7 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      return await apiRequest("/api/login", "POST", data);
+      return await apiRequest("POST", "/api/login", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
@@ -50,7 +50,7 @@ export default function Login() {
 
   const signupMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      return await apiRequest("/api/signup", "POST", data);
+      return await apiRequest("POST", "/api/signup", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
