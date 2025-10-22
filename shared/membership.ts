@@ -19,7 +19,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 0,
     minDays: 0,
     color: 'text-gray-400',
-    gradient: 'from-gray-500 via-gray-600 to-gray-700',
+    gradient: 'from-black via-gray-900 to-black',
     benefits: [
       'Browse all profiles',
       'Send gifts to creators',
@@ -32,7 +32,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 5000, // $50 spent on gifts
     minDays: 7,
     color: 'text-slate-400',
-    gradient: 'from-slate-400 via-slate-500 to-slate-600',
+    gradient: 'from-slate-300 via-gray-400 to-slate-500',
     benefits: [
       'Priority support',
       'Special profile badge',
@@ -46,7 +46,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 15000, // $150 spent on gifts
     minDays: 14,
     color: 'text-amber-600',
-    gradient: 'from-orange-500 via-amber-600 to-orange-700',
+    gradient: 'from-amber-700 via-orange-600 to-amber-800',
     benefits: [
       'All Silver benefits',
       'Priority in creator feeds',
@@ -60,7 +60,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 50000, // $500 spent on gifts
     minDays: 30,
     color: 'text-yellow-500',
-    gradient: 'from-yellow-400 via-yellow-500 to-orange-500',
+    gradient: 'from-yellow-500 via-amber-400 to-yellow-600',
     benefits: [
       'All Bronze benefits',
       'VIP badge on profile',
@@ -74,7 +74,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 100000, // $1000 spent on gifts
     minDays: 90,
     color: 'text-cyan-400',
-    gradient: 'from-sky-400 via-cyan-500 to-blue-600',
+    gradient: 'from-cyan-400 via-blue-500 to-indigo-600',
     benefits: [
       'All Gold benefits',
       'VIP support (24/7)',
@@ -89,7 +89,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 250000, // $2500 spent on gifts
     minDays: 180,
     color: 'text-purple-400',
-    gradient: 'from-violet-500 via-purple-600 to-fuchsia-600',
+    gradient: 'from-purple-500 via-fuchsia-500 to-pink-600',
     benefits: [
       'All Platinum benefits',
       'Personal account manager',
@@ -104,7 +104,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipLevel, MembershipTier> = {
     minSpent: 500000, // $5000 spent on gifts
     minDays: 365,
     color: 'text-pink-500',
-    gradient: 'from-pink-600 via-rose-600 to-red-600',
+    gradient: 'from-rose-500 via-red-500 to-orange-600',
     benefits: [
       'All Diamond benefits',
       'Lifetime VIP status',
