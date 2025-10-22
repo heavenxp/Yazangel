@@ -201,6 +201,18 @@ export const creatorApplications = pgTable("creator_applications", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Analytics events table - Track daily metrics for creators
+export const analyticsEvents = pgTable("analytics_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  profileId: varchar("profile_id").notNull().references(() => profiles.id, { onDelete: 'cascade' }),
+  date: timestamp("date").notNull(), // Date of the event (store as midnight UTC for that day)
+  viewCount: integer("view_count").default(0).notNull(), // Views that day
+  favoriteCount: integer("favorite_count").default(0).notNull(), // New favorites that day
+  giftCount: integer("gift_count").default(0).notNull(), // Gifts received that day
+  giftRevenue: integer("gift_revenue").default(0).notNull(), // Revenue from gifts that day (in cents)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
@@ -330,4 +342,11 @@ export const insertCreatorApplicationSchema = createInsertSchema(creatorApplicat
   phoneNumber: z.string().optional(),
   documentUrl: z.string().optional(),
   selfieUrl: z.string().optional(),
+});
+
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
+export type InsertAnalyticsEvent = typeof analyticsEvents.$inferInsert;
+export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({
+  id: true,
+  createdAt: true,
 });
