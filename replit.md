@@ -64,9 +64,11 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
   - ✅ User Management: Suspend, verify, and manage users (/admin/users)
   - ✅ Profile Approval: Review and approve creator applications (/admin/creator-applications)
   - ✅ Dashboard Statistics: Platform overview with stats (/admin)
-  - 🚧 Moderation Settings UI: Configure AI thresholds and auto-actions (in progress)
+  - ✅ Moderation Settings UI: Configure AI thresholds and auto-actions (/admin/settings)
+  - ✅ Automatic Content Scanning: Posts, profiles, and bios auto-scanned when created/updated
   - ✅ Admin Action Logging: Full accountability via admin_actions table
   - ✅ Security: All admin routes protected with isAuthenticated + isAdmin middleware
+  - ✅ Production Ready: Gracefully handles missing OpenAI API key, won't crash on flagged content
 
 ### System Design Choices
 - **Frontend**: React, Wouter for routing, TanStack Query for data fetching, Tailwind CSS and shadcn/ui for styling.
