@@ -5,8 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import MembershipBadge from "@/components/MembershipBadge";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
+import { useLocation } from "wouter";
 
 export default function SettingsDrawer() {
+  const [, setLocation] = useLocation();
   const { data: user } = useQuery<any>({ 
     queryKey: ['/api/auth/user'],
     staleTime: 5 * 60 * 1000,
@@ -65,7 +67,7 @@ export default function SettingsDrawer() {
         <Button
           variant="ghost"
           className="w-full justify-between h-auto py-3"
-          onClick={() => window.location.href = '/account'}
+          onClick={() => setLocation('/account')}
           data-testid="button-account"
         >
           <div className="flex items-center gap-3">
@@ -84,7 +86,7 @@ export default function SettingsDrawer() {
         <Button
           variant="ghost"
           className="w-full justify-between h-auto py-3"
-          onClick={() => window.location.href = user.userType === 'creator' ? '/creator/dashboard' : '/creator/signup'}
+          onClick={() => setLocation(user.userType === 'creator' ? '/creator/dashboard' : '/creator/signup')}
           data-testid="button-creator"
         >
           <div className="flex items-center gap-3">
@@ -107,7 +109,7 @@ export default function SettingsDrawer() {
         <Button
           variant="ghost"
           className="w-full justify-between h-auto py-3"
-          onClick={() => window.location.href = '/wallet'}
+          onClick={() => setLocation('/wallet')}
           data-testid="button-wallet"
         >
           <div className="flex items-center gap-3">
@@ -126,7 +128,7 @@ export default function SettingsDrawer() {
         <Button
           variant="ghost"
           className="w-full justify-between h-auto py-3"
-          onClick={() => window.location.href = '/support'}
+          onClick={() => setLocation('/support')}
           data-testid="button-support"
         >
           <div className="flex items-center gap-3">
@@ -145,7 +147,7 @@ export default function SettingsDrawer() {
         <Button
           variant="ghost"
           className="w-full justify-between h-auto py-3"
-          onClick={() => window.location.href = '/privacy'}
+          onClick={() => setLocation('/privacy')}
           data-testid="button-privacy"
         >
           <div className="flex items-center gap-3">
