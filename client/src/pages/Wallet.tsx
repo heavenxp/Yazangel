@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { ChevronLeft, Wallet as WalletIcon, TrendingUp, Award, Crown, Lock } from "lucide-react";
+import { ChevronLeft, Wallet as WalletIcon, TrendingUp, Award, Crown, Lock, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -31,12 +31,13 @@ export default function Wallet() {
   }
 
   const totalSpent = user.totalSpent || 0;
+  const patronCount = user.patronCount || 0;
   const accountAgeDays = Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  const membershipLevel = calculateMembershipLevel(totalSpent, accountAgeDays);
+  const membershipLevel = calculateMembershipLevel(totalSpent, accountAgeDays, patronCount);
   
   const currentTier = MEMBERSHIP_TIERS[membershipLevel];
   const nextTier = getNextTier(membershipLevel);
-  const progress = getProgressToNextLevel(totalSpent, accountAgeDays, membershipLevel);
+  const progress = getProgressToNextLevel(totalSpent, accountAgeDays, patronCount, membershipLevel);
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -70,11 +71,18 @@ export default function Wallet() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground mb-1">Total Spent</p>
                 <p className="text-2xl font-bold" data-testid="text-total-spent">
                   {formatCurrency(totalSpent)}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Active Patrons</p>
+                <p className="text-2xl font-bold flex items-center gap-1" data-testid="text-patron-count">
+                  <Users className="w-5 h-5 text-primary" />
+                  {patronCount}
                 </p>
               </div>
               <div>
@@ -145,6 +153,22 @@ export default function Wallet() {
                 )}
               </div>
 
+              {/* Patron Progress */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm font-medium">Patron Progress</span>
+                  <span className="text-sm text-muted-foreground">
+                    {patronCount} / {nextTier.minPatrons} patrons
+                  </span>
+                </div>
+                <Progress value={progress.patronsProgress} className="h-2" />
+                {progress.patronsNeeded > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {progress.patronsNeeded} more {progress.patronsNeeded === 1 ? 'patron' : 'patrons'} needed to reach {nextTier.name}
+                  </p>
+                )}
+              </div>
+
               {/* Requirements */}
               <div className="pt-4 border-t">
                 <p className="text-sm font-medium mb-2">Requirements to unlock {nextTier.name}:</p>
@@ -155,6 +179,14 @@ export default function Wallet() {
                     </div>
                     <span className="text-sm text-muted-foreground">
                       Spend at least {formatCurrency(nextTier.minSpent)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${progress.patronsProgress >= 100 ? 'bg-primary text-white' : 'bg-muted'}`}>
+                      {progress.patronsProgress >= 100 ? '✓' : '○'}
+                    </div>
+                    <span className="text-sm text-muted-foreground">
+                      Have at least {nextTier.minPatrons} active {nextTier.minPatrons === 1 ? 'patron' : 'patrons'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -184,7 +216,7 @@ export default function Wallet() {
               {(Object.keys(MEMBERSHIP_TIERS) as MembershipLevel[]).reverse().map((level) => {
                 const tier = MEMBERSHIP_TIERS[level];
                 const isCurrentLevel = level === membershipLevel;
-                const isLocked = totalSpent < tier.minSpent || accountAgeDays < tier.minDays;
+                const isLocked = totalSpent < tier.minSpent || accountAgeDays < tier.minDays || patronCount < tier.minPatrons;
 
                 return (
                   <div 
@@ -204,7 +236,7 @@ export default function Wallet() {
                       <div className="text-right">
                         <p className="text-xs text-muted-foreground">Requirements</p>
                         <p className="text-sm font-medium">
-                          {formatCurrency(tier.minSpent)} • {tier.minDays}d
+                          {formatCurrency(tier.minSpent)} • {tier.minPatrons}p • {tier.minDays}d
                         </p>
                       </div>
                     </div>
