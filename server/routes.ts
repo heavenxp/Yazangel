@@ -92,6 +92,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/profiles/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profileId = req.params.id;
+
+      // Verify user owns this profile
+      const profile = await storage.getProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      if (profile.ownerUserId !== userId) {
+        return res.status(403).json({ message: "Unauthorized: You don't own this profile" });
+      }
+
+      // Validate blur lock type and price requirement
+      const { blurLockType, unlockPrice } = req.body;
+      if (blurLockType === "price" && (!unlockPrice || unlockPrice <= 0)) {
+        return res.status(400).json({ 
+          message: "Unlock price is required and must be greater than 0 when blur lock type is 'price'" 
+        });
+      }
+
+      // Validate numeric fields
+      if (req.body.age !== undefined && req.body.age !== null) {
+        const age = parseInt(req.body.age);
+        if (isNaN(age) || age < 18 || age > 99) {
+          return res.status(400).json({ message: "Age must be between 18 and 99" });
+        }
+        req.body.age = age;
+      }
+
+      if (req.body.unlockPrice !== undefined && req.body.unlockPrice !== null) {
+        const price = parseInt(req.body.unlockPrice);
+        if (isNaN(price)) {
+          return res.status(400).json({ message: "Unlock price must be a valid number" });
+        }
+        req.body.unlockPrice = price;
+      }
+
+      // Validate and parse services array
+      if (req.body.services && Array.isArray(req.body.services)) {
+        req.body.services = req.body.services.map((service: any) => ({
+          name: service.name || "",
+          hourlyRate: parseInt(service.hourlyRate) || 0,
+        }));
+      }
+
+      // Update profile with validated data
+      const updatedProfile = await storage.updateProfile(profileId, req.body);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   app.get('/api/profiles/:id/favorites-count', async (req, res) => {
     try {
       const count = await storage.getProfileFavoritesCount(req.params.id);

@@ -4,6 +4,7 @@ import YachtingHeader from "@/components/YachtingHeader";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import MembershipBadge from "@/components/MembershipBadge";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import { ProfileEditor } from "@/components/ProfileEditor";
 import type { Profile, User } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
 import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users, TrendingUp, DollarSign, Calendar, Plus, Trash2 } from "lucide-react";
@@ -242,16 +243,20 @@ export default function ProfileDashboard() {
             </div>
             </div>
 
-            {/* Settings Button */}
-            <Button
-              variant="outline"
-              onClick={() => window.location.href = '/settings'}
-              className="self-end md:mb-4"
-              data-testid="button-settings"
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Edit Profile
-            </Button>
+            {/* Action Buttons */}
+            <div className="self-end md:mb-4 flex gap-2">
+              {user.userType === 'creator' && creatorProfile && (
+                <ProfileEditor profile={creatorProfile} />
+              )}
+              <Button
+                variant="outline"
+                onClick={() => window.location.href = '/settings'}
+                data-testid="button-settings"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </Button>
+            </div>
           </div>
 
           {/* Tabs */}
