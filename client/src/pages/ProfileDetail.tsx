@@ -309,7 +309,7 @@ export default function ProfileDetail() {
             <div className="relative">
               <Avatar className={`w-28 h-28 border-4 shadow-xl ring-2 ${profile.isOnline ? 'border-online ring-online/30' : 'border-background ring-primary/20'}`} data-testid="avatar-profile">
                 <AvatarImage src={profile.imageUrl} alt={profile.name} className="object-cover" />
-                <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400 text-white">
+                <AvatarFallback className="text-3xl font-bold bg-muted/30 backdrop-blur-xl text-foreground">
                   {profile.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>

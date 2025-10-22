@@ -113,7 +113,7 @@ export function PostCard({ post, currentUserId, showComments = true }: PostCardP
         <div className="flex items-start gap-3 flex-1">
           <Avatar className="w-10 h-10">
             <AvatarImage src={post.user?.profileImageUrl || undefined} />
-            <AvatarFallback className="bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400 text-white font-bold text-sm">
+            <AvatarFallback className="bg-muted/30 backdrop-blur-xl text-foreground font-bold text-sm">
               {post.user?.firstName?.[0]}
               {post.user?.lastName?.[0]}
             </AvatarFallback>
@@ -258,7 +258,7 @@ export function PostCard({ post, currentUserId, showComments = true }: PostCardP
                 >
                   <Avatar className="w-8 h-8">
                     <AvatarImage src={comment.user?.profileImageUrl || undefined} />
-                    <AvatarFallback className="bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400 text-white font-bold text-xs">
+                    <AvatarFallback className="bg-muted/30 backdrop-blur-xl text-foreground font-bold text-xs">
                       {comment.user?.firstName?.[0]}
                       {comment.user?.lastName?.[0]}
                     </AvatarFallback>

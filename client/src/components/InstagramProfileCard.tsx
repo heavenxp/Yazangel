@@ -60,8 +60,8 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <div className="relative aspect-square overflow-hidden">
-        {/* Gradient Background Fallback */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500 via-pink-500 to-yellow-400" />
+        {/* Transparent Blur Background Fallback */}
+        <div className="absolute inset-0 bg-background/50 backdrop-blur-xl" />
         
         {/* Profile Image */}
         <img
