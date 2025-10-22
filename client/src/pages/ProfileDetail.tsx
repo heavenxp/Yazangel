@@ -161,6 +161,37 @@ export default function ProfileDetail() {
     },
   });
 
+  const unlockMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', `/api/unlocks/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/unlocks/check/${id}`] });
+      toast({
+        title: "Profile Unlocked",
+        description: "You can now view all photos",
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Login Required",
+          description: "Please log in to unlock profiles",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to unlock profile",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmitReview = () => {
     if (!comment.trim() || comment.length < 10) {
       toast({
@@ -231,37 +262,6 @@ export default function ProfileDetail() {
   };
 
   const hasUnlockedPhotos = !shouldBlurPhotos();
-
-  const unlockMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest('POST', `/api/unlocks/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/unlocks/check/${id}`] });
-      toast({
-        title: "Profile Unlocked",
-        description: "You can now view all photos",
-      });
-    },
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Login Required",
-          description: "Please log in to unlock profiles",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to unlock profile",
-        variant: "destructive",
-      });
-    },
-  });
 
   const handleUnlock = () => {
     if (!isAuthenticated) {
