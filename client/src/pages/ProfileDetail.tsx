@@ -1107,12 +1107,12 @@ export default function ProfileDetail() {
         {/* Lightbox Modal - Clean Instagram/Fanvue Style */}
         {lightboxIndex !== null && currentPhoto && (
           <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-            <DialogContent className="max-w-4xl w-full h-[95vh] p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden">
+            <DialogContent className="max-w-full w-screen h-screen p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
               <DialogDescription className="sr-only">View profile photos</DialogDescription>
               
               {/* Header - Profile Info */}
-              <div className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent p-4">
+              <div className="absolute top-0 left-0 right-0 z-50 bg-black p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="w-11 h-11 border-2 border-white/20">
@@ -1140,108 +1140,125 @@ export default function ProfileDetail() {
 
               {/* Main Image Container */}
               <div className="relative w-full h-full flex items-center justify-center">
-                {/* Navigation Arrows */}
-                {lightboxIndex > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
-                    onClick={() => setLightboxIndex(lightboxIndex - 1)}
-                    data-testid="button-prev-image"
-                  >
-                    <ChevronLeft className="w-8 h-8" />
-                  </Button>
-                )}
-
-                {lightboxIndex < profilePhotos.length - 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
-                    onClick={() => setLightboxIndex(lightboxIndex + 1)}
-                    data-testid="button-next-image"
-                  >
-                    <ChevronRight className="w-8 h-8" />
-                  </Button>
-                )}
-
-                {/* Image */}
-                <img
-                  src={currentPhoto.url}
-                  alt={`${profile.name} ${lightboxIndex + 1}`}
-                  className={`max-w-full max-h-full object-contain ${shouldBlurPhotos() ? 'blur-2xl' : ''}`}
-                  data-testid="img-lightbox"
-                />
-
-                {/* Unlock Overlay - Only show if blurred */}
+                {/* Full screen blurred background when locked */}
                 {shouldBlurPhotos() && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Card className="w-96 bg-card/95 backdrop-blur-xl border-2 border-primary/20 shadow-2xl">
-                      <CardContent className="p-8 text-center space-y-6">
-                        <div className="flex justify-center">
-                          <div className="relative">
-                            <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
-                              <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                              <AvatarFallback className="text-2xl bg-primary/20">
-                                {profile.name[0]}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-background border-2 border-primary flex items-center justify-center">
-                              <Lock className="w-5 h-5 text-primary" />
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <h3 className="text-xl font-bold">Unlock to view</h3>
-                          <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                            <Image className="w-4 h-4" />
-                            <span className="text-sm">{profilePhotos.length} {profilePhotos.length === 1 ? 'Image' : 'Images'}</span>
-                          </div>
-                        </div>
+                  <img
+                    src={currentPhoto.url}
+                    alt="Background"
+                    className="absolute inset-0 w-full h-full object-cover blur-3xl"
+                  />
+                )}
 
-                        {profile.blurLockType === 'price' && profile.unlockPrice && (
-                          <Button 
-                            className="w-full" 
-                            size="lg"
-                            onClick={() => unlockMutation.mutate()}
-                            disabled={unlockMutation.isPending}
-                            data-testid="button-unlock-photos"
-                          >
-                            Unlock for ${profile.unlockPrice}
-                          </Button>
-                        )}
-                        
-                        {profile.blurLockType === 'everyone' && (
-                          <p className="text-sm text-muted-foreground">
-                            Contact {profile.name} to unlock photos
-                          </p>
-                        )}
-                      </CardContent>
-                    </Card>
+                {/* Clear image when unlocked */}
+                {!shouldBlurPhotos() && (
+                  <>
+                    {/* Navigation Arrows */}
+                    {lightboxIndex > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
+                        onClick={() => setLightboxIndex(lightboxIndex - 1)}
+                        data-testid="button-prev-image"
+                      >
+                        <ChevronLeft className="w-8 h-8" />
+                      </Button>
+                    )}
+
+                    {lightboxIndex < profilePhotos.length - 1 && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white hover:bg-white/20 w-12 h-12 rounded-full"
+                        onClick={() => setLightboxIndex(lightboxIndex + 1)}
+                        data-testid="button-next-image"
+                      >
+                        <ChevronRight className="w-8 h-8" />
+                      </Button>
+                    )}
+
+                    {/* Image */}
+                    <img
+                      src={currentPhoto.url}
+                      alt={`${profile.name} ${lightboxIndex + 1}`}
+                      className="relative z-10 max-w-full max-h-full object-contain"
+                      data-testid="img-lightbox"
+                    />
+                  </>
+                )}
+
+                {/* Unlock Overlay - Centered card when locked */}
+                {shouldBlurPhotos() && (
+                  <div className="absolute inset-0 flex items-center justify-center z-20">
+                    <div className="bg-black/60 backdrop-blur-xl rounded-3xl p-8 w-96 text-center border border-white/10">
+                      <div className="relative inline-block mb-6">
+                        <Avatar className="w-28 h-28">
+                          <AvatarImage src={profile.imageUrl} alt={profile.name} />
+                          <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-3xl">
+                            {profile.name[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="absolute bottom-0 right-0 bg-white rounded-full p-2.5">
+                          <Lock className="w-6 h-6 text-black" />
+                        </div>
+                      </div>
+                      
+                      <h3 className="text-2xl font-bold text-white mb-3">Unlock to view</h3>
+                      
+                      <p className="text-white/70 mb-6 flex items-center justify-center gap-2">
+                        <span>📷</span>
+                        {profilePhotos.length} {profilePhotos.length === 1 ? 'Image' : 'Images'}
+                      </p>
+
+                      {profile.blurLockType === 'price' && profile.unlockPrice && (
+                        <Button 
+                          className="w-full bg-white text-black hover:bg-white/90 h-12 text-base font-semibold rounded-full"
+                          onClick={() => unlockMutation.mutate()}
+                          disabled={unlockMutation.isPending}
+                          data-testid="button-unlock-photos"
+                        >
+                          {unlockMutation.isPending ? 'Unlocking...' : 'View image'}
+                        </Button>
+                      )}
+                      
+                      {profile.blurLockType === 'everyone' && (
+                        <Button 
+                          className="w-full bg-white text-black hover:bg-white/90 h-12 text-base font-semibold rounded-full"
+                          onClick={() => {
+                            setLightboxIndex(null);
+                            document.getElementById('contact-tab')?.click();
+                          }}
+                          data-testid="button-contact-unlock"
+                        >
+                          View image
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Bottom - Image Counter & CTA */}
-              <div className="absolute bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/80 to-transparent p-6">
-                <div className="flex items-center justify-between">
-                  <div className="bg-black/70 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
-                    {lightboxIndex + 1} / {profilePhotos.length}
+              {/* Bottom - Image Counter & CTA - Only show when unlocked */}
+              {!shouldBlurPhotos() && (
+                <div className="absolute bottom-0 left-0 right-0 z-50 bg-black p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="bg-white/10 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
+                      {lightboxIndex + 1} / {profilePhotos.length}
+                    </div>
+                    
+                    {profile.phoneNumber && (
+                      <Button 
+                        className="bg-white text-black hover:bg-white/90 font-semibold"
+                        onClick={() => window.open(`tel:${profile.phoneNumber}`, '_self')}
+                        data-testid="button-contact-cta"
+                      >
+                        <Phone className="w-4 h-4 mr-2" />
+                        Contact
+                      </Button>
+                    )}
                   </div>
-                  
-                  {!shouldBlurPhotos() && profile.phoneNumber && (
-                    <Button 
-                      className="bg-gradient-to-r from-primary to-pink-500 hover:opacity-90 shadow-lg"
-                      onClick={() => window.open(`tel:${profile.phoneNumber}`, '_self')}
-                      data-testid="button-contact-cta"
-                    >
-                      <Phone className="w-4 h-4 mr-2" />
-                      Contact {profile.name}
-                    </Button>
-                  )}
                 </div>
-              </div>
+              )}
             </DialogContent>
           </Dialog>
         )}
