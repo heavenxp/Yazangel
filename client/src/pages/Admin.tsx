@@ -12,10 +12,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Shield, CheckCircle, XCircle, FileText } from "lucide-react";
+import { Shield, CheckCircle, XCircle, FileText, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import type { VerificationRequest, User } from "@shared/schema";
 import { useState } from "react";
+import { Link } from "wouter";
 
 export default function Admin() {
   const { user, isLoading: isAuthLoading, isAuthenticated } = useAuth();
@@ -142,10 +143,21 @@ export default function Admin() {
       <Header />
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
+        <Link href="/admin">
+          <Button
+            variant="ghost"
+            className="mb-4"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Admin
+          </Button>
+        </Link>
+        
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Shield className="w-8 h-8 text-primary" />
-            <h1 className="font-serif text-4xl font-bold">Admin Dashboard</h1>
+            <h1 className="font-serif text-4xl font-bold">Creator Applications</h1>
           </div>
           <p className="text-muted-foreground text-lg">
             Manage verification requests and user approvals

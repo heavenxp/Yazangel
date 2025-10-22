@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import InstagramProfileCard from "@/components/InstagramProfileCard";
 import type { Profile } from "@shared/schema";
-import { Heart, Lock } from "lucide-react";
+import { Heart, Lock, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import YachtingHeader from "@/components/YachtingHeader";
 
 export default function Favorites() {
   const { isAuthenticated } = useAuth();
@@ -61,8 +62,19 @@ export default function Favorites() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 md:pb-0">
+      <YachtingHeader />
       <div className="max-w-7xl mx-auto px-4 py-8">
+        <Button
+          variant="ghost"
+          onClick={() => window.history.back()}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
             <Heart className="w-8 h-8 text-primary fill-primary" />

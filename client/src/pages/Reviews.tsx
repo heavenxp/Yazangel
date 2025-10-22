@@ -6,7 +6,8 @@ import Header from "@/components/Header";
 import ReviewCard from "@/components/ReviewCard";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MessageSquare, ArrowLeft } from "lucide-react";
 import type { Review, User } from "@shared/schema";
 
 export default function Reviews() {
@@ -36,6 +37,16 @@ export default function Reviews() {
       <Header />
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl py-8">
+        <Button
+          variant="ghost"
+          onClick={() => window.history.back()}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <MessageSquare className="w-8 h-8 text-primary" />

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Settings as SettingsIcon, Shield, User, Bell } from "lucide-react";
+import { Settings as SettingsIcon, Shield, User, Bell, ArrowLeft } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,16 @@ export default function Settings() {
       <YachtingHeader />
       
       <div className="container mx-auto px-4 py-6 max-w-3xl">
+        <Button
+          variant="ghost"
+          onClick={() => window.history.back()}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        
         <h1 className="text-2xl font-bold mb-6 flex items-center gap-2" data-testid="text-settings-title">
           <SettingsIcon className="w-6 h-6" />
           Settings

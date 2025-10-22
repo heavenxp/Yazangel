@@ -8,7 +8,7 @@ import InstagramProfileCard from "@/components/InstagramProfileCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, ArrowLeft } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 export default function YachtingHome() {
@@ -120,6 +120,15 @@ export default function YachtingHome() {
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-6">
+        <Button
+          variant="ghost"
+          onClick={() => window.history.back()}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
         {/* Filters */}
         <div className="mb-6 space-y-3">
           <FilterChips

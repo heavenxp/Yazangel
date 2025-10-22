@@ -7,7 +7,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import type { Profile, User } from "@shared/schema";
 import { calculateMembershipLevel, type MembershipLevel } from "@shared/membership";
-import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users, TrendingUp, DollarSign, Calendar, Plus, Trash2 } from "lucide-react";
+import { Heart, Settings, MapPin, Link as LinkIcon, Instagram as InstagramIcon, Image, Star, BarChart3, Users, TrendingUp, DollarSign, Calendar, Plus, Trash2, ArrowLeft } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -121,6 +121,19 @@ export default function ProfileDashboard() {
       <YachtingHeader />
       
       <div className="max-w-5xl mx-auto">
+        {/* Back Button */}
+        <div className="px-4 md:px-6 pt-4">
+          <Button
+            variant="ghost"
+            onClick={() => window.history.back()}
+            className="mb-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+        </div>
+        
         {/* Cover Photo */}
         <div className="relative w-full h-48 md:h-64 bg-gradient-to-br from-primary/20 via-pink-500/20 to-yellow-400/20">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/80"></div>

@@ -8,7 +8,8 @@ import ProfileCard from "@/components/ProfileCard";
 import VerificationGate from "@/components/VerificationGate";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Crown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Crown, ArrowLeft } from "lucide-react";
 import type { Profile } from "@shared/schema";
 
 export default function Exclusive() {
@@ -93,6 +94,16 @@ export default function Exclusive() {
       <Header />
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
+        <Button
+          variant="ghost"
+          onClick={() => window.history.back()}
+          className="mb-4"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Crown className="w-8 h-8 text-exclusive" />
