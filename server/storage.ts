@@ -15,6 +15,11 @@ import {
   gifts,
   creatorApplications,
   profilePhotos,
+  analyticsEvents,
+  moderationQueue,
+  moderationSettings,
+  adminActions,
+  userSuspensions,
   type User,
   type UpsertUser,
   type Profile,
@@ -40,9 +45,16 @@ import {
   type InsertCreatorApplication,
   type ProfilePhoto,
   type InsertProfilePhoto,
-  analyticsEvents,
   type AnalyticsEvent,
   type InsertAnalyticsEvent,
+  type ModerationQueueItem,
+  type InsertModerationQueueItem,
+  type ModerationSetting,
+  type InsertModerationSetting,
+  type AdminAction,
+  type InsertAdminAction,
+  type UserSuspension,
+  type InsertUserSuspension,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
@@ -137,6 +149,28 @@ export interface IStorage {
   incrementProfileView(profileId: string): Promise<void>;
   recordAnalyticsEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
   getAnalyticsData(profileId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsEvent[]>;
+  
+  // Moderation operations
+  createModerationQueueItem(item: InsertModerationQueueItem): Promise<ModerationQueueItem>;
+  getModerationQueueItems(status?: string): Promise<(ModerationQueueItem & { user?: User })[]>;
+  getModerationQueueItem(id: string): Promise<ModerationQueueItem | undefined>;
+  updateModerationQueueItem(id: string, data: Partial<ModerationQueueItem>): Promise<ModerationQueueItem | undefined>;
+  deleteModerationQueueItem(id: string): Promise<void>;
+  
+  // Moderation settings operations
+  getModerationSetting(key: string): Promise<ModerationSetting | undefined>;
+  getAllModerationSettings(): Promise<ModerationSetting[]>;
+  upsertModerationSetting(setting: InsertModerationSetting): Promise<ModerationSetting>;
+  
+  // Admin action logging
+  logAdminAction(action: InsertAdminAction): Promise<AdminAction>;
+  getAdminActions(adminId?: string, limit?: number): Promise<(AdminAction & { admin?: User })[]>;
+  
+  // User suspension operations
+  suspendUser(suspension: InsertUserSuspension): Promise<UserSuspension>;
+  getUserActiveSuspension(userId: string): Promise<UserSuspension | undefined>;
+  getAllSuspensions(): Promise<(UserSuspension & { user?: User; suspendedBy?: User })[]>;
+  unsuspendUser(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -794,37 +828,169 @@ export class DatabaseStorage implements IStorage {
   }
   
   async getAnalyticsData(profileId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsEvent[]> {
-    let query = db
-      .select()
-      .from(analyticsEvents)
-      .where(eq(analyticsEvents.profileId, profileId));
+    const conditions = [eq(analyticsEvents.profileId, profileId)];
     
-    // Apply date filters if provided
-    if (startDate && endDate) {
-      query = query.where(
-        and(
-          eq(analyticsEvents.profileId, profileId),
-          gte(analyticsEvents.date, startDate),
-          lte(analyticsEvents.date, endDate)
-        )
-      );
-    } else if (startDate) {
-      query = query.where(
-        and(
-          eq(analyticsEvents.profileId, profileId),
-          gte(analyticsEvents.date, startDate)
-        )
-      );
-    } else if (endDate) {
-      query = query.where(
-        and(
-          eq(analyticsEvents.profileId, profileId),
-          lte(analyticsEvents.date, endDate)
-        )
-      );
+    if (startDate) {
+      conditions.push(gte(analyticsEvents.date, startDate));
+    }
+    if (endDate) {
+      conditions.push(lte(analyticsEvents.date, endDate));
     }
     
-    return await query.orderBy(desc(analyticsEvents.date));
+    return await db
+      .select()
+      .from(analyticsEvents)
+      .where(and(...conditions))
+      .orderBy(desc(analyticsEvents.date));
+  }
+  
+  // Moderation operations
+  async createModerationQueueItem(itemData: InsertModerationQueueItem): Promise<ModerationQueueItem> {
+    const [item] = await db.insert(moderationQueue).values(itemData).returning();
+    return item;
+  }
+  
+  async getModerationQueueItems(status?: string): Promise<(ModerationQueueItem & { user?: User })[]> {
+    const conditions = status ? [eq(moderationQueue.status, status)] : [];
+    
+    const results = await db
+      .select({
+        moderationQueue,
+        user: users,
+      })
+      .from(moderationQueue)
+      .leftJoin(users, eq(moderationQueue.userId, users.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(moderationQueue.createdAt));
+    
+    return results.map(row => ({
+      ...row.moderationQueue,
+      user: row.user || undefined,
+    }));
+  }
+  
+  async getModerationQueueItem(id: string): Promise<ModerationQueueItem | undefined> {
+    const [item] = await db.select().from(moderationQueue).where(eq(moderationQueue.id, id));
+    return item;
+  }
+  
+  async updateModerationQueueItem(id: string, data: Partial<ModerationQueueItem>): Promise<ModerationQueueItem | undefined> {
+    const [item] = await db
+      .update(moderationQueue)
+      .set(data)
+      .where(eq(moderationQueue.id, id))
+      .returning();
+    return item;
+  }
+  
+  async deleteModerationQueueItem(id: string): Promise<void> {
+    await db.delete(moderationQueue).where(eq(moderationQueue.id, id));
+  }
+  
+  // Moderation settings operations
+  async getModerationSetting(key: string): Promise<ModerationSetting | undefined> {
+    const [setting] = await db.select().from(moderationSettings).where(eq(moderationSettings.settingKey, key));
+    return setting;
+  }
+  
+  async getAllModerationSettings(): Promise<ModerationSetting[]> {
+    return await db.select().from(moderationSettings).orderBy(moderationSettings.settingKey);
+  }
+  
+  async upsertModerationSetting(settingData: InsertModerationSetting): Promise<ModerationSetting> {
+    const [setting] = await db
+      .insert(moderationSettings)
+      .values(settingData)
+      .onConflictDoUpdate({
+        target: moderationSettings.settingKey,
+        set: {
+          settingValue: settingData.settingValue,
+          updatedBy: settingData.updatedBy,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return setting;
+  }
+  
+  // Admin action logging
+  async logAdminAction(actionData: InsertAdminAction): Promise<AdminAction> {
+    const [action] = await db.insert(adminActions).values(actionData).returning();
+    return action;
+  }
+  
+  async getAdminActions(adminId?: string, limit: number = 100): Promise<(AdminAction & { admin?: User })[]> {
+    const conditions = adminId ? [eq(adminActions.adminId, adminId)] : [];
+    
+    const results = await db
+      .select({
+        adminAction: adminActions,
+        admin: users,
+      })
+      .from(adminActions)
+      .leftJoin(users, eq(adminActions.adminId, users.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(adminActions.createdAt))
+      .limit(limit);
+    
+    return results.map(row => ({
+      ...row.adminAction,
+      admin: row.admin || undefined,
+    }));
+  }
+  
+  // User suspension operations
+  async suspendUser(suspensionData: InsertUserSuspension): Promise<UserSuspension> {
+    const [suspension] = await db.insert(userSuspensions).values(suspensionData).returning();
+    return suspension;
+  }
+  
+  async getUserActiveSuspension(userId: string): Promise<UserSuspension | undefined> {
+    const [suspension] = await db
+      .select()
+      .from(userSuspensions)
+      .where(
+        and(
+          eq(userSuspensions.userId, userId),
+          eq(userSuspensions.isActive, true)
+        )
+      )
+      .orderBy(desc(userSuspensions.createdAt))
+      .limit(1);
+    return suspension;
+  }
+  
+  async getAllSuspensions(): Promise<(UserSuspension & { user?: User; suspendedByUser?: User })[]> {
+    const suspendedByUsers = { ...users };
+    
+    const results = await db
+      .select({
+        suspension: userSuspensions,
+        user: users,
+        suspendedByUser: suspendedByUsers,
+      })
+      .from(userSuspensions)
+      .leftJoin(users, eq(userSuspensions.userId, users.id))
+      .leftJoin(suspendedByUsers, eq(userSuspensions.suspendedBy, suspendedByUsers.id))
+      .orderBy(desc(userSuspensions.createdAt));
+    
+    return results.map(row => ({
+      ...row.suspension,
+      user: row.user || undefined,
+      suspendedByUser: row.suspendedByUser || undefined,
+    }));
+  }
+  
+  async unsuspendUser(userId: string): Promise<void> {
+    await db
+      .update(userSuspensions)
+      .set({ isActive: false })
+      .where(
+        and(
+          eq(userSuspensions.userId, userId),
+          eq(userSuspensions.isActive, true)
+        )
+      );
   }
 }
 
