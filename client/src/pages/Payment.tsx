@@ -1,43 +1,15 @@
 import { useAuth } from "@/hooks/useAuth";
-import { ChevronLeft, CreditCard, Lock, Gift, Sparkles } from "lucide-react";
+import { ChevronLeft, CreditCard, Lock, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import YachtingHeader from "@/components/YachtingHeader";
-
-const GIFT_PACKAGES = [
-  {
-    id: 'starter',
-    credits: 1000, // $10 worth
-    price: 1200, // $12 cost
-    discount: 0,
-    popular: false
-  },
-  {
-    id: 'popular',
-    credits: 5000, // $50 worth
-    price: 5500, // $55 cost
-    discount: 10,
-    popular: true
-  },
-  {
-    id: 'value',
-    credits: 10000, // $100 worth
-    price: 10500, // $105 cost
-    discount: 20,
-    popular: false
-  },
-  {
-    id: 'premium',
-    credits: 25000, // $250 worth
-    price: 25000, // $250 cost
-    discount: 25,
-    popular: false
-  }
-];
+import { useState } from "react";
 
 export default function Payment() {
   const { user, isAuthenticated } = useAuth();
+  const [giftAmount, setGiftAmount] = useState<string>('');
 
   if (!isAuthenticated || !user) {
     return (
@@ -52,6 +24,13 @@ export default function Payment() {
     );
   }
 
+  // Calculate price based on gift amount (10% markup)
+  const calculatePrice = (giftValue: number) => {
+    return Math.round(giftValue * 1.1); // 10% markup
+  };
+
+  const giftValue = parseFloat(giftAmount) || 0;
+  const priceInCents = calculatePrice(giftValue * 100);
   const formatCurrency = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
   return (
@@ -74,58 +53,70 @@ export default function Payment() {
           Add Balance
         </h1>
         <p className="text-muted-foreground mb-6">
-          Purchase gift credits and manage your payment methods
+          Purchase gift credits to send to creators
         </p>
 
-        {/* Gift Packages */}
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            Buy Gift Credits
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {GIFT_PACKAGES.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`relative border rounded-lg p-3 ${
-                  pkg.popular ? 'border-primary bg-primary/5' : 'border-border'
-                }`}
-              >
-                {pkg.popular && (
-                  <Badge className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary text-xs px-2" data-testid={`badge-popular-${pkg.id}`}>
-                    Popular
-                  </Badge>
-                )}
-                <div className="text-center mb-3 mt-2">
-                  <h3 className="text-xl font-bold" data-testid={`text-credits-${pkg.id}`}>
-                    {formatCurrency(pkg.credits)}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">Credits</p>
-                </div>
-                {pkg.discount > 0 && (
-                  <div className="mb-2 text-center">
-                    <Badge variant="secondary" className="text-xs" data-testid={`badge-discount-${pkg.id}`}>
-                      +{pkg.discount}%
-                    </Badge>
+        {/* Gift Purchase */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Gift className="w-4 h-4" />
+              Buy Gift Credits
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="gift-amount" data-testid="label-gift-amount">
+                  Enter Gift Amount
+                </Label>
+                <div className="flex gap-3 mt-2">
+                  <div className="relative flex-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                      $
+                    </span>
+                    <Input
+                      id="gift-amount"
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="0.00"
+                      value={giftAmount}
+                      onChange={(e) => setGiftAmount(e.target.value)}
+                      className="pl-7"
+                      data-testid="input-gift-amount"
+                    />
                   </div>
-                )}
-                <div className="text-center mb-3">
-                  <p className="text-lg font-bold" data-testid={`text-price-${pkg.id}`}>
-                    {formatCurrency(pkg.price)}
-                  </p>
                 </div>
-                <Button 
-                  className="w-full" 
-                  size="sm"
-                  variant={pkg.popular ? 'default' : 'outline'}
-                  data-testid={`button-buy-${pkg.id}`}
-                >
-                  Buy
-                </Button>
               </div>
-            ))}
-          </div>
-        </div>
+
+              {giftValue > 0 && (
+                <div className="p-4 rounded-lg bg-muted">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">Gift Credits</span>
+                    <span className="font-semibold" data-testid="text-gift-credits">
+                      {formatCurrency(giftValue * 100)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t">
+                    <span className="text-sm font-medium">Total Price</span>
+                    <span className="text-xl font-bold text-primary" data-testid="text-total-price">
+                      {formatCurrency(priceInCents)}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <Button 
+                className="w-full"
+                disabled={giftValue <= 0}
+                data-testid="button-purchase"
+              >
+                Purchase Credits
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Payment Methods */}
