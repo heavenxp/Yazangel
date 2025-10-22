@@ -986,7 +986,7 @@ export default function ProfileDetail() {
                         <p className="text-sm leading-relaxed">{review.comment}</p>
                         {review.user && (
                           <p className="text-xs text-muted-foreground mt-2">
-                            by {review.user.firstName}
+                            by @{review.user.username}
                           </p>
                         )}
                       </CardContent>

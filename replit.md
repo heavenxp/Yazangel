@@ -23,7 +23,7 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Mobile Responsiveness**: Adaptive grid layouts (2 columns mobile, 3-4 desktop), compact headers, and horizontally scrolling elements where appropriate.
 
 ### Technical Implementations
-- **User Authentication**: Replit Auth (OIDC) for secure login.
+- **User Authentication**: Local email/password authentication with passport-local and bcrypt. Users create accounts with a unique username, email, and password. Session-based authentication with secure password hashing.
 - **Data Management**: Favorites system allowing users to save profiles, displayed on a dedicated page.
 - **Content Management**: Blurred review previews with a subscribe gate, and a verification system for profiles.
 - **Contact Information**: Integrated display of phone numbers and social media links on profile pages.
@@ -77,7 +77,7 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 
 ## External Dependencies
 - **Database**: Neon (for PostgreSQL)
-- **Authentication**: Replit Auth (OIDC)
+- **Authentication**: Passport.js with local strategy (email/password) and bcrypt for password hashing
 - **Image Carousel**: Embla Carousel (for the picture carousel)
 - **Integrations**:
   - ✅ Stripe: Payment processing (blueprint added - requires STRIPE_SECRET_KEY, VITE_STRIPE_PUBLIC_KEY)

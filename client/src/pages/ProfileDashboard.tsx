@@ -149,9 +149,9 @@ export default function ProfileDashboard() {
                 <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-tr from-primary via-pink-500 to-yellow-400 p-[3px]">
                   <div className="w-full h-full rounded-full bg-background p-[3px]">
                     <Avatar className="w-full h-full">
-                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || 'Profile'} />
+                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.username || 'Profile'} />
                       <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-3xl">
-                        {user.firstName?.[0]}{user.lastName?.[0]}
+                        {user.username?.[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                   </div>
@@ -162,7 +162,7 @@ export default function ProfileDashboard() {
             <div className="flex-1 pb-4 md:pb-0">
               <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-2">
                 <h1 className="text-2xl md:text-3xl font-bold" data-testid="text-user-name">
-                  {user.firstName} {user.lastName}
+                  @{user.username}
                 </h1>
                 <div className="flex gap-2">
                   {user.userType === 'creator' ? (
@@ -550,14 +550,14 @@ export default function ProfileDashboard() {
                       >
                         <div className="flex flex-col items-center text-center gap-3">
                           <Avatar className="w-20 h-20">
-                            <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.firstName || 'User'} />
+                            <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.username || 'User'} />
                             <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20 text-xl">
-                              {fan.firstName?.[0]}{fan.lastName?.[0]}
+                              {fan.username?.[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div>
                             <h3 className="font-semibold" data-testid={`text-fan-name-${fan.id}`}>
-                              {fan.firstName} {fan.lastName}
+                              @{fan.username}
                             </h3>
                             {fan.location && (
                               <p className="text-xs text-muted-foreground flex items-center justify-center gap-1 mt-1">
@@ -852,13 +852,13 @@ export default function ProfileDashboard() {
                 fans.map((fan) => (
                   <div key={fan.id} className="flex items-center gap-3 p-3 rounded-lg hover-elevate" data-testid={`modal-fan-${fan.id}`}>
                     <Avatar className="w-12 h-12">
-                      <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.firstName || 'User'} />
+                      <AvatarImage src={fan.profileImageUrl || undefined} alt={fan.username || 'User'} />
                       <AvatarFallback className="bg-gradient-to-br from-primary/20 to-pink-500/20">
-                        {fan.firstName?.[0]}{fan.lastName?.[0]}
+                        {fan.username?.[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <h4 className="font-semibold">{fan.firstName} {fan.lastName}</h4>
+                      <h4 className="font-semibold">@{fan.username}</h4>
                       {fan.location && (
                         <p className="text-xs text-muted-foreground">{fan.location}</p>
                       )}
