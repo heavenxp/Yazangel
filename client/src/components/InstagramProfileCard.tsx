@@ -61,7 +61,7 @@ export default function InstagramProfileCard({ profile }: InstagramProfileCardPr
     >
       <div className="relative aspect-square overflow-hidden">
         {/* Transparent Blur Background Fallback */}
-        <div className="absolute inset-0 bg-background/50 backdrop-blur-xl" />
+        <div className="absolute inset-0 bg-background/40 backdrop-blur-xl" />
         
         {/* Profile Image */}
         <img
