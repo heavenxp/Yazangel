@@ -52,6 +52,20 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
   - Exclusive ($5000 spent, 365+ days) - Lifetime VIP, networking events, platform perks
 - **Gifting System**: Twitch-style gifting where users buy virtual gifts (Rose $1, Champagne $5, Diamond $25, Yacht $100) to send to creators. Users unlock membership tiers based on total spent on gifts.
 - **Wallet & Progression**: Comprehensive wallet page showing current tier, spending/time progress to next level, requirements checklist with two criteria (spending on gifts, account age), and full tier catalog with benefits.
+- **Social Features**: Full social platform capabilities including:
+  - Post creation with optional service offerings (pricing, availability, duration)
+  - Comments system for post replies and inquiries
+  - Direct messaging between users and creators
+  - Like functionality for posts
+  - Instagram-style feed with integrated social features
+- **Admin & Moderation System** (In Development):
+  - Moderation Queue: AI-flagged content review system
+  - Content Moderation: OpenAI-powered automatic flagging of inappropriate content
+  - User Management: Suspend, verify, and manage users
+  - Profile Approval: Review and approve creator applications
+  - Transaction Management: View gifts, payments, and refunds
+  - Moderation Settings: Configure AI thresholds and auto-actions
+  - Admin Action Logging: Full accountability for all admin actions
 
 ### System Design Choices
 - **Frontend**: React, Wouter for routing, TanStack Query for data fetching, Tailwind CSS and shadcn/ui for styling.
@@ -62,3 +76,8 @@ The platform is built with a modern web stack, emphasizing a mobile-first, Insta
 - **Database**: Neon (for PostgreSQL)
 - **Authentication**: Replit Auth (OIDC)
 - **Image Carousel**: Embla Carousel (for the picture carousel)
+- **Integrations** (In Setup):
+  - Stripe: Payment processing for gifts and memberships
+  - Twilio: SMS verification and notifications
+  - Resend: Transactional emails
+  - OpenAI: Content moderation API

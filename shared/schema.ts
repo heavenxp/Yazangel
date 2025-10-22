@@ -259,6 +259,59 @@ export const analyticsEvents = pgTable("analytics_events", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Moderation queue - Content flagged by AI or users for admin review
+export const moderationQueue = pgTable("moderation_queue", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  contentType: varchar("content_type", { length: 50 }).notNull(), // 'post', 'profile', 'review', 'comment', 'message'
+  contentId: varchar("content_id").notNull(), // ID of the flagged content
+  userId: varchar("user_id").references(() => users.id, { onDelete: 'cascade' }), // Author of flagged content
+  reason: varchar("reason", { length: 100 }).notNull(), // 'ai_flagged', 'user_reported', 'manual_review'
+  category: varchar("category", { length: 50 }), // 'violence', 'sexual', 'harassment', 'hate', 'spam', etc.
+  severity: varchar("severity", { length: 20 }).default('medium').notNull(), // 'low', 'medium', 'high', 'critical'
+  aiScore: real("ai_score"), // Confidence score from OpenAI Moderation API (0-1)
+  aiResponse: jsonb("ai_response"), // Full response from OpenAI for reference
+  content: text("content"), // Snapshot of flagged content for review
+  status: varchar("status", { length: 50 }).default('pending').notNull(), // 'pending', 'approved', 'removed', 'warned'
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Moderation settings - Configure OpenAI moderation thresholds
+export const moderationSettings = pgTable("moderation_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  settingKey: varchar("setting_key", { length: 100 }).unique().notNull(), // 'threshold_sexual', 'threshold_hate', 'auto_remove', etc.
+  settingValue: text("setting_value").notNull(), // JSON string or simple value
+  description: text("description"),
+  updatedBy: varchar("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Admin actions log - Track all admin actions for accountability
+export const adminActions = pgTable("admin_actions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  adminId: varchar("admin_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  action: varchar("action", { length: 100 }).notNull(), // 'suspend_user', 'remove_post', 'approve_profile', etc.
+  targetType: varchar("target_type", { length: 50 }), // 'user', 'post', 'profile', 'review', etc.
+  targetId: varchar("target_id"), // ID of affected entity
+  details: jsonb("details"), // Additional context about the action
+  ipAddress: varchar("ip_address", { length: 50 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User suspensions table - Track suspended users
+export const userSuspensions = pgTable("user_suspensions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  reason: text("reason").notNull(),
+  suspendedBy: varchar("suspended_by").notNull().references(() => users.id),
+  expiresAt: timestamp("expires_at"), // null = permanent ban
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
@@ -419,4 +472,38 @@ export type InsertAnalyticsEvent = typeof analyticsEvents.$inferInsert;
 export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({
   id: true,
   createdAt: true,
+});
+
+export type ModerationQueueItem = typeof moderationQueue.$inferSelect;
+export type InsertModerationQueueItem = typeof moderationQueue.$inferInsert;
+export const insertModerationQueueItemSchema = createInsertSchema(moderationQueue).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  reviewedBy: true,
+  reviewedAt: true,
+  reviewNotes: true,
+});
+
+export type ModerationSetting = typeof moderationSettings.$inferSelect;
+export type InsertModerationSetting = typeof moderationSettings.$inferInsert;
+export const insertModerationSettingSchema = createInsertSchema(moderationSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type AdminAction = typeof adminActions.$inferSelect;
+export type InsertAdminAction = typeof adminActions.$inferInsert;
+export const insertAdminActionSchema = createInsertSchema(adminActions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type UserSuspension = typeof userSuspensions.$inferSelect;
+export type InsertUserSuspension = typeof userSuspensions.$inferInsert;
+export const insertUserSuspensionSchema = createInsertSchema(userSuspensions).omit({
+  id: true,
+  createdAt: true,
+  isActive: true,
 });
