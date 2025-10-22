@@ -112,6 +112,27 @@ export default function CreatorSignup() {
     setSubmitting(false);
   };
 
+  const handleInstantCreator = async () => {
+    try {
+      const response = await fetch('/api/dev/make-me-creator', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await response.json();
+      toast({
+        title: "Success!",
+        description: "You are now a creator. Refreshing...",
+      });
+      setTimeout(() => window.location.reload(), 1000);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Failed",
+        description: "Could not convert to creator",
+      });
+    }
+  };
+
   if (!isAuthenticated || !user) {
     return (
       <>
@@ -220,7 +241,18 @@ export default function CreatorSignup() {
         </Button>
 
         <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-2">Become a Creator</h1>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-2xl font-bold">Become a Creator</h1>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleInstantCreator}
+              className="bg-yellow-500/10 border-yellow-500 text-yellow-600 hover:bg-yellow-500/20"
+              data-testid="button-dev-instant-creator"
+            >
+              ⚡ Dev: Instant Creator
+            </Button>
+          </div>
           <p className="text-muted-foreground">
             Join our platform and start earning from your content. Fill out the application below.
           </p>
