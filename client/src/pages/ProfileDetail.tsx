@@ -1106,7 +1106,10 @@ export default function ProfileDetail() {
 
         {/* Lightbox Modal - Clean Instagram/Fanvue Style */}
         {lightboxIndex !== null && currentPhoto && (
-          <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
+          <Dialog open={lightboxIndex !== null} onOpenChange={() => {
+            console.log("🎯 NEW LIGHTBOX CODE IS RUNNING! Full screen black dialog");
+            setLightboxIndex(null);
+          }}>
             <DialogContent className="max-w-full w-screen h-screen p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
               <DialogDescription className="sr-only">View profile photos</DialogDescription>
