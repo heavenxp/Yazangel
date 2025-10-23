@@ -1110,38 +1110,51 @@ export default function ProfileDetail() {
             console.log("🎯 NEW LIGHTBOX CODE IS RUNNING! Full screen black dialog");
             setLightboxIndex(null);
           }}>
-            <DialogContent className="max-w-full w-screen h-screen p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden">
+            <DialogContent className="max-w-none w-screen h-screen p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden !left-0 !top-0 !translate-x-0 !translate-y-0 fixed inset-0">
               <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
               <DialogDescription className="sr-only">View profile photos</DialogDescription>
               
               {/* Header - Profile Info */}
-              <div className="absolute top-0 left-0 right-0 z-50 bg-black p-4">
-                <div className="flex items-center justify-between mb-3">
+              <div className="absolute top-0 left-0 right-0 z-50 bg-black px-4 py-3 border-b border-white/10">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Avatar className="w-11 h-11 border-2 border-white/20">
+                    <Avatar className="w-10 h-10">
                       <AvatarImage src={profile.imageUrl} alt={profile.name} />
-                      <AvatarFallback className="bg-primary/20 text-white">
+                      <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white">
                         {profile.name[0]}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <p className="font-semibold text-white text-base">{profile.name}</p>
-                      <p className="text-sm text-white/70">@{profile.username}</p>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-white text-sm">{profile.name}</p>
+                      </div>
+                      <p className="text-xs text-white/60">@{profile.username}</p>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                    onClick={() => setLightboxIndex(null)}
-                    data-testid="button-close-lightbox"
-                  >
-                    <X className="w-6 h-6" />
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-white/60">
+                      {new Date(currentPhoto.createdAt).toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric' 
+                      })}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-white hover:bg-white/10"
+                      onClick={() => {
+                        console.log("🎯 Closing lightbox");
+                        setLightboxIndex(null);
+                      }}
+                      data-testid="button-close-lightbox"
+                    >
+                      <X className="w-5 h-5" />
+                    </Button>
+                  </div>
                 </div>
                 {/* Photo Caption */}
                 {currentPhoto.caption && (
-                  <p className="text-white/90 text-sm leading-relaxed" data-testid="text-photo-caption">
+                  <p className="text-white text-sm mt-3 leading-relaxed" data-testid="text-photo-caption">
                     {currentPhoto.caption}
                   </p>
                 )}
@@ -1247,27 +1260,26 @@ export default function ProfileDetail() {
                 )}
               </div>
 
-              {/* Bottom - Image Counter & CTA - Only show when unlocked */}
-              {!shouldBlurPhotos() && (
-                <div className="absolute bottom-0 left-0 right-0 z-50 bg-black p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="bg-white/10 text-white px-4 py-2 rounded-full text-sm backdrop-blur-sm">
-                      {lightboxIndex + 1} / {profilePhotos.length}
-                    </div>
-                    
-                    {profile.phoneNumber && (
-                      <Button 
-                        className="bg-white text-black hover:bg-white/90 font-semibold"
-                        onClick={() => window.open(`tel:${profile.phoneNumber}`, '_self')}
-                        data-testid="button-contact-cta"
-                      >
-                        <Phone className="w-4 h-4 mr-2" />
-                        Contact
-                      </Button>
-                    )}
+              {/* Bottom Navigation Bar - Instagram Style */}
+              <div className="absolute bottom-0 left-0 right-0 z-50 bg-black border-t border-white/10">
+                <div className="flex items-center justify-between px-6 py-4">
+                  {/* Image counter - always show */}
+                  <div className="text-white/60 text-sm">
+                    {lightboxIndex + 1} / {profilePhotos.length}
                   </div>
+                  
+                  {/* Contact button - only when unlocked */}
+                  {!shouldBlurPhotos() && profile.phoneNumber && (
+                    <Button 
+                      className="bg-white text-black hover:bg-white/90 font-semibold rounded-full px-6"
+                      onClick={() => window.open(`tel:${profile.phoneNumber}`, '_self')}
+                      data-testid="button-contact-cta"
+                    >
+                      Contact
+                    </Button>
+                  )}
                 </div>
-              )}
+              </div>
             </DialogContent>
           </Dialog>
         )}
