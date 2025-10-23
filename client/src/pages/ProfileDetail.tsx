@@ -1104,15 +1104,10 @@ export default function ProfileDetail() {
 
 
 
-        {/* Lightbox Modal - Clean Instagram/Fanvue Style */}
+        {/* Lightbox Modal - Instagram/Fanvue Full Screen Style */}
         {lightboxIndex !== null && currentPhoto && (
-          <Dialog open={lightboxIndex !== null} onOpenChange={() => {
-            console.log("🎯 NEW LIGHTBOX CODE IS RUNNING! Full screen black dialog");
-            setLightboxIndex(null);
-          }}>
-            <DialogContent className="max-w-none w-screen h-screen p-0 bg-black overflow-hidden border-0 gap-0 [&>button]:hidden !left-0 !top-0 !translate-x-0 !translate-y-0 fixed inset-0">
-              <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
-              <DialogDescription className="sr-only">View profile photos</DialogDescription>
+          <div className="fixed inset-0 z-[100] bg-black" onClick={() => setLightboxIndex(null)}>
+            <div className="relative w-full h-full" onClick={(e) => e.stopPropagation()}>
               
               {/* Header - Profile Info */}
               <div className="absolute top-0 left-0 right-0 z-50 bg-black px-4 py-3 border-b border-white/10">
@@ -1280,8 +1275,8 @@ export default function ProfileDetail() {
                   )}
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+            </div>
+          </div>
         )}
 
         {/* Share Dialog */}
